@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Subagent routing",
+    "description": "Chooses which model a subagent runs: Flash for exploration and mechanical edits, Pro for planning and refactors, Kimi K3 for review. Adds the dsh-subagent-driven skill, the /dsh-subagent-routing command, and a subagent_route tool that answers with the route for a task kind."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Routing de subagents",
+    "description": "Tria amb quin model corre cada subagent: Flash per explorar i editar, Pro per planificar i refactoritzar, Kimi K3 per revisar. Afegeix la skill dsh-subagent-driven, la comanda /dsh-subagent-routing i l'eina subagent_route, que respon amb la ruta per a cada tipus de tasca."
+  }
+}

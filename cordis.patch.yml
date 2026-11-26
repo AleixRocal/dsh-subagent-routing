@@ -1,0 +1,23 @@
+# Plugin loader entry. The row config is the deployment default; the plugin's
+# configuration page writes user overrides on top of it (see lib/store.js), so
+# editing this file is never required to change routing.
+- insert:
+    - id: dsh-subagent-routing
+      name: "dsh-subagent-routing"
+      config:
+        enabled: true
+        injectTable: true
+        manageGate: false
+        levels:
+          flash: opencode-go/deepseek-v4.1-flash
+          strong: opencode-go/deepseek-v4-pro
+          premium: opencode-go/kimi-k3
+        presets:
+          explore: flash
+          implement: flash
+          test: flash
+          refactor: strong
+          debug: strong
+          plan: strong
+          review: premium
+          migrate: premium
