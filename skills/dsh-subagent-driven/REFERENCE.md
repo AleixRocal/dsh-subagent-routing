@@ -56,12 +56,13 @@
 
 ## Nota sobre DeepSeek Harness
 
-El routing és una decisió, però la selecció real té dos panys que cal obrir:
+El routing és una decisió, però la selecció real té tres panys que cal obrir:
 
 1. **El model ha d'existir** al proveïdor configurat (`llm-pi-ai` → `opencode-go`). En aquesta instal·lació: `deepseek-v4-pro`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `kimi-k3`.
 2. **La sessió ha de permetre la ruta.** La política `subagent-model-selection-settings` (`{ enabled, allowedModels }`) limita què pot triar un subagent; sense política, només es permet la ruta del pare. S'activa a **Settings → Subagents → Model selection** i **aplica només a sessions noves**.
+3. **La ruta s'ha de passar.** Ni `subagent` ni `agent_teams_add_member` consulten aquesta taula: un fill sense `provider`/`model` explícits hereta la ruta del pare. `subagent_route` retorna `permitted` per saber si la ruta passarà el filtre abans de demanar-la.
 
-Comprovació: `list_subagent_models` retorna exactament les rutes permeses. Si només en surt una, la política encara no inclou les altres.
+Comprovació: `list_subagent_models` **no retorna les rutes permeses directament**. Sense arguments només llista els proveïdors autoritzats (`provider — nom`); amb `provider` retorna els models permesos d'aquell proveïdor (`provider/model — nom`), que és la llista que has de comparar amb la taula; amb `provider` i `model` retorna aquell model i els seus esforços de raonament. Si el model que vols no surt a la llista del proveïdor, la política encara no l'inclou.
 
 `glm-5.3-flash` està declarat pel proveïdor però normalment **no** és a la política: si el tries per a un subagent, la crida falla.
 

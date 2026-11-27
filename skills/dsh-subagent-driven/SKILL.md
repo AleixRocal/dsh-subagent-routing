@@ -36,6 +36,24 @@ Quan deleguis a un subagent (`subagent` / `subagent_fork`), tria el seu model se
 
 Pots demanar la decisió a l'eina `subagent_route` amb el tipus de tasca (`explore`, `implement`, `test`, `refactor`, `debug`, `plan`, `review`, `migrate`): retorna la ruta i si la sessió la permet.
 
+## Agent Teams: el model de cada membre
+
+Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explícit: crear l'equip no consulta aquesta taula. Perquè el routing arribi de veritat, calen dues passes:
+
+1. Demanar la ruta a `subagent_route` amb el tipus de feina del membre.
+2. Passar `provider` i `model` explícits a `agent_teams_add_member`, o a cada `plan.members` si l'equip es crea amb el pla.
+
+| Rol habitual del membre | Tipus de feina | Nivell |
+|---|---|---|
+| explorador, investigador | `explore` | flash |
+| implementador, reparador | `implement` | flash |
+| qui escriu o arregla tests | `test` | flash |
+| dissenyador del pla | `plan` | strong |
+| depurador de bugs subtils | `debug` | strong |
+| revisor, segona opinió | `review` | premium |
+
+Si `subagent_route` torna `permitted: "no"` o `"unknown"`, no forcis la ruta: deixa el membre amb el model del pare i digues-ho a l'informe.
+
 ## Configuració
 
 El plugin és la font de veritat d'aquesta taula; la skill només la llegeix.
@@ -55,9 +73,9 @@ El plugin és la font de veritat d'aquesta taula; la skill només la llegeix.
 
 Un subagent **no pot triar qualsevol model del catàleg**: només les rutes permeses per la política de la sessió.
 
-- La política és la fila `subagent-model-selection-settings` (`{ enabled, allowedModels }`), equivalent a **Settings → Subagents → Model selection**.
+- La política és la fila `subagent-model-selection-settings` (`{ enabled, allowedModels }`), equivalent a **Settings → Subagents → Model selection**. El plugin la llegeix del registre de settings del perfil (el namespace és l'id de la fila) i, si cal, del servei viu o de la fila composta.
 - Sense política activa, l'única ruta permesa és la del **agent pare**; un `subagent` amb una altra ruta falla amb `child LLM route "…" is not allowed for this Session`.
 - **Aplica només a sessions noves.** Canviar-la no afecta la sessió en curs.
-- Comprovació: `list_subagent_models` retorna exactament les rutes permeses. Si només en surt una, la política encara no inclou les altres.
+- Comprovació: `list_subagent_models` **sense arguments només llista els proveïdors autoritzats** (`provider — nom`); per veure les rutes permeses cal cridar-la amb `provider`, i llavors retorna els models permesos d'aquell proveïdor (`provider/model — nom`). Si el model que vols no hi surt, la política encara no l'inclou.
 
 Detalls complets de preus, límits i política de retenció: [REFERENCE.md](REFERENCE.md).

@@ -1,7 +1,7 @@
 {
   "name": "dsh-subagent-routing",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
+  "private": false,
   "type": "module",
   "description": "Routing table for subagents plus the dsh-subagent-driven skill: choose the model per task kind (Flash / Pro / Kimi), see what the session actually allows, and write the subagent gate from one configuration page.",
   "icon": "assets/icon.svg",
@@ -17,8 +17,10 @@
     "assets",
     "skills",
     "locale",
+    "docs/images",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "manifestVersion": 1,
@@ -37,8 +39,26 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/config.js && node --check lib/store.js",
-    "test": "node test/config-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/config.js && node --check lib/store.js && node --check lib/gate.js",
+    "test": "node test/config-smoke.mjs && node test/gate-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AleixRocal/dsh-subagent-routing.git"
+  },
+  "homepage": "https://github.com/AleixRocal/dsh-subagent-routing#readme",
+  "bugs": {
+    "url": "https://github.com/AleixRocal/dsh-subagent-routing/issues"
+  },
+  "author": "Aleix Rocal <aleix@rocal.es> (https://github.com/AleixRocal)",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "harness",
+    "subagent",
+    "routing",
+    "model-routing"
+  ],
   "license": "MIT"
 }

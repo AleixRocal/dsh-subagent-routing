@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><title>agent teams</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2b3441;--text:#e6edf3;--muted:#9aa4b2;--dim:#7d8794;--ok:#3fb950;--warn:#d29922}
+*{box-sizing:border-box}
+html,body{margin:0;width:1240px;height:382px;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:32px 36px 0}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:12.5px;margin:7px 0 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.grid{display:grid;grid-template-columns:300px 46px 1fr;margin-top:26px;align-items:start}
+.col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 13px}
+.lead{border-color:#2f4a6d;background:#141d29}
+.who{display:flex;align-items:center;gap:8px}
+.who b{font-size:12.5px;font-weight:600}
+.tag2{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:9.5px;color:#9ecbff;background:#12233a;border:1px solid #1f3b5c;border-radius:5px;padding:1px 6px;margin-left:auto}
+.model{margin-top:9px;font-size:11px;color:var(--muted)}
+.route{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;color:#c9d1d9;background:#0f141b;border:1px solid #222b38;border-radius:6px;padding:5px 8px;margin-top:6px;display:inline-block}
+.arrow{display:flex;align-items:center;justify-content:center;padding-top:34px;color:#3d4a5c}
+.members{display:flex;flex-direction:column;gap:14px}
+.member{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:12px 13px}
+.member .role{font-size:12px;font-weight:600}
+.member .kind{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10px;color:var(--dim);margin-top:4px}
+.steps{font-size:10.5px;color:var(--muted);line-height:1.55}
+.steps b{color:#d7dee8;font-weight:600}
+.ok{color:var(--ok)}
+.warn{color:var(--warn)}
+.note{color:var(--dim);font-size:10.5px;line-height:1.5;margin-top:12px}
+.band{display:flex;align-items:center;gap:12px;margin-top:22px;border:1px solid #212a36;border-left:3px solid #388bfd;border-radius:8px;background:#121821;padding:11px 14px}
+.band b{font-size:12px;font-weight:600;white-space:nowrap}
+.band span{font-size:11.5px;color:var(--muted)}
+</style></head>
+<body><div class="wrap">
+  <h1>Agent Teams: la ruta de cada membre</h1>
+  <p class="tag">Un membre sense <span class="mono">provider</span>/<span class="mono">model</span> expl&#237;cits <b>hereta la ruta del pare</b>. Crear l'equip no consulta la taula: la ruta s'ha de passar.</p>
+
+  <div class="grid">
+    <div>
+      <p class="col-label">Agent pare (lead)</p>
+      <div class="card lead">
+        <div class="who"><b>lead</b><span class="tag2">model actual</span></div>
+        <p class="model">La sessi&#243; que crea l'equip.</p>
+        <span class="route">opencode-go/deepseek-v4-pro</span>
+      </div>
+      <p class="note">Les rutes del dibuix s&#243;n les de la configuraci&#243; per defecte del plugin: <span class="mono">flash</span> = V4.1 Flash, <span class="mono">strong</span> = V4 Pro, <span class="mono">premium</span> = Kimi K3.</p>
+    </div>
+
+    <div class="arrow">
+      <svg width="26" height="18" viewBox="0 0 26 18"><path d="M1 9h18m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div>
+      <p class="col-label">Membres</p>
+      <div class="members">
+        <div class="card member">
+          <div><div class="role">implementer</div><div class="kind">kind: implement</div></div>
+          <div class="steps">
+            <b>1.</b> subagent_route({ kind: "implement" }) &#8594; <span class="ok">flash</span><br>
+            <b>2.</b> agent_teams_add_member(..., provider: "opencode-go", model: "deepseek-v4.1-flash")<br>
+            <b>3.</b> el membre corre amb la ruta passada
+          </div>
+        </div>
+        <div class="card member">
+          <div><div class="role">reviewer</div><div class="kind">sense provider/model</div></div>
+          <div class="steps">
+            <b>1.</b> no rep cap model expl&#237;cit<br>
+            <b>2.</b> hereta el model del pare (<span class="mono">opencode-go/deepseek-v4-pro</span>)<br>
+            <b>3.</b> la taula <span class="warn">no s'aplica</span>: si volies Kimi K3, no hi &#233;s
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <b>Regla pr&#224;ctica</b>
+    <span>Demana la ruta a <span class="mono">subagent_route</span> i passa-la a <span class="mono">agent_teams_add_member</span> o a cada <span class="mono">plan.members</span>. Si torna <span class="mono">permitted: no</span> o <span class="mono">unknown</span>, deixa el membre amb el model del pare i digues-ho a l'informe.</span>
+  </div>
+</div></body></html>
