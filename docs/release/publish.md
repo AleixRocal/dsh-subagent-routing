@@ -207,7 +207,65 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 - Si cal retirar l'entrada del catàleg, és una altra PR a `awesome-dsh-plugin` (editar o treure el YAML).
 - **Mai** no esborreu una versió que un altre paquet pugui estar fent servir.
 
-## 8. Límit explícit
+## 8. Publicació automàtica de versions (trusted publishing)
+
+La versió **0.2.0 es publica manualment ara** (vegeu §4). Per a les **següents**,
+hi ha un workflow `.github/workflows/release.yml` que publica sol en empènyer un tag,
+sense cap token de llarga durada (OIDC / trusted publishing).
+
+### 8.1 Ritual de release
+
+```bash
+# 1. Puja la versió al CHANGELOG i al package.json (patch, minor o major).
+#    `npm version` actualitza package.json + package-lock (si n'hi ha) i crea el commit + tag.
+npm version patch   # o minor / major
+
+# 2. Empeny el commit i el tag plegats. El workflow release.yml s'activa amb el tag v*.
+git push --follow-tags
+```
+
+Què passa sol, un cop el tag `vX.Y.Z` arriba a GitHub:
+
+1. `release.yml` comprova que el tag (sense la `v`) coincideix amb `version` de `package.json`; si no, **falla** abans de publicar.
+2. Executa `npm run check` i `npm test`.
+3. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
+
+### 8.2 Configuració única a npmjs.com (només un cop)
+
+A la pàgina del paquet a npmjs.com:
+
+1. **package → Settings → Trusted Publishing → GitHub Actions** (o *Add a new Trusted Publisher*).
+2. Omple: **Owner** = `AleixRocal`, **Repository** = `dsh-subagent-routing`, **Workflow** = `release.yml`.
+3. **Environment**: deixa-ho **buit** (el workflow no fa servir cap environment).
+4. Desa. Des d'aquest moment, només aquest repo i aquest workflow poden publicar sense token.
+
+### 8.3 Alternativa si OIDC no està disponible
+
+Si el compte npm o l'organització no permet trusted publishing:
+
+1. Crea un **token d'automatització granular** (type `automation`) i guarda'l com a secret del repo:
+   `gh secret set NPM_TOKEN` (o a *Settings → Secrets and variables → Actions*).
+2. Al pas de publicació de `release.yml`, substitueix el pas OIDC per:
+
+   ```yaml
+   - name: Publish to npm
+     env:
+       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+     run: npm publish --access public
+   ```
+
+   (Amb token no cal `--provenance`, i cal que `setup-node` tingui `registry-url` — ja hi és.)
+
+### 8.4 Si el workflow falla
+
+| Símptoma | Causa probable | Què fer |
+|---|---|---|
+| `Verify tag matches package version` falla | el tag no coincideix amb `version` de package.json | `npm version` ja sincronitza els dos; si has fet el tag a mà, esborra'l (`git tag -d vX.Y.Z`) i torna a fer `npm version` |
+| `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
+| `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
+| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.2.1`) |
+
+## 9. Límit explícit
 
 Aquest runbook **no** publica res: totes les comandes de §4, §5 i §7 són propostes que
 **l'usuari aprova i executa**. La preparació (paquet publicable, CI, tests, README, aquest
