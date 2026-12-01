@@ -1,0 +1,67 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); return 'ok' })()",
+  "label": "notice"
+ },
+ {
+  "eval": "(async () => { for(let i=0;i<20;i++){ const r=[...document.querySelectorAll('div[class*=sessionRow]')].find(x=>/Contrast fosc i gate/.test(x.textContent||'')); if(r){ r.click(); return 'session-clicked' } await new Promise(x=>setTimeout(x,250)) } return 'no-session' })()",
+  "label": "session"
+ },
+ {
+  "wait": 3500
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  }
+ },
+ {
+  "wait": 400
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const r=b.getBoundingClientRect(); return JSON.stringify({cx:Math.round(r.left+r.width/2), cy:Math.round(r.top+r.height/2), bg:getComputedStyle(b).backgroundColor, border:getComputedStyle(b).borderColor, shadow:getComputedStyle(b).boxShadow}) })()",
+  "label": "badge-before"
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const r=b.getBoundingClientRect(); b.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+5,clientY:r.top+5})); return 'clicked' })()",
+  "label": "click"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "JSON.stringify({menuOpen:document.querySelectorAll('.sr-menu').length, expanded:document.querySelector('.sr-ind-btn').getAttribute('aria-expanded')})",
+  "label": "after-open-click"
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); return JSON.stringify({cursor:getComputedStyle(b).cursor}) })()",
+  "label": "badge-cursor"
+ },
+ {
+  "eval": "(() => { const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); s.value='strong'; s.dispatchEvent(new Event('change',{bubbles:true})); const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Save|Desa/i.test(x.textContent||'')); return JSON.stringify({saveDisabled:save.disabled, saveCursor:getComputedStyle(save).cursor, saveBg:getComputedStyle(save).backgroundColor, selectCursor:getComputedStyle(s).cursor}) })()",
+  "label": "dirty"
+ },
+ {
+  "eval": "(() => { const b=document.body; b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:300,clientY:300})); b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:300,clientY:300})); return 'outside-dispatched' })()",
+  "label": "outside"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "JSON.stringify({menuAfterOutside:document.querySelectorAll('.sr-menu').length})",
+  "label": "outside-result"
+ },
+ {
+  "shot": "docs/verification/r3-12-menu-pointer.png"
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({patch:{presets:{explore:'flash',implement:'flash',test:'flash',refactor:'strong',debug:'strong',plan:'strong',review:'premium',migrate:'premium'}}})}).then(r=>r.json()).then(j=>JSON.stringify({restored:j.ok}))",
+  "label": "restore"
+ }
+]

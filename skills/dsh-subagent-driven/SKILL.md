@@ -34,14 +34,16 @@ Quan deleguis a un subagent (`subagent` / `subagent_fork`), tria el seu model se
 - **Diagnosi de bug difícil / refactor / disseny** → Strong.
 - **Review independent / decisió d'alt impacte / segona opinió** → Premium.
 
-Pots demanar la decisió a l'eina `subagent_route` amb el tipus de tasca (`explore`, `implement`, `test`, `refactor`, `debug`, `plan`, `review`, `migrate`): retorna la ruta i si la sessió la permet.
+Pots demanar la ruta configurada a l'eina `subagent_route` amb el tipus de tasca (`explore`, `implement`, `test`, `refactor`, `debug`, `plan`, `review`, `migrate`) **o** amb un rol amb nom (`role`); no passis mai `kind` i `role` alhora. Un rol és un nom que apunta a un nivell (fix o personalitzat): `subagent_route` el resol a la mateixa ruta. No dedueix permisos de sessió a partir del gate del perfil: consulta `list_subagent_models` per confirmar-los.
+
+`subagent_route` també retorna `reasoning_effort` (o `null` quan el nivell no en fixa cap). Passa'l sempre que no sigui `null`, juntament amb `provider` i `model`, al camp `reasoning_effort` de `subagent`, `subagent_fork` i `agent_teams_add_member`. `null` vol dir «el valor per defecte del model» i llavors no cal passar-lo.`
 
 ## Agent Teams: el model de cada membre
 
 Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explícit: crear l'equip no consulta aquesta taula. Perquè el routing arribi de veritat, calen dues passes:
 
 1. Demanar la ruta a `subagent_route` amb el tipus de feina del membre.
-2. Passar `provider` i `model` explícits a `agent_teams_add_member`, o a cada `plan.members` si l'equip es crea amb el pla.
+2. Passar `provider`, `model` i el `reasoning_effort` retornat (si no és `null`) explícits a `agent_teams_add_member`, o a cada `plan.members` si l'equip es crea amb el pla.
 
 | Rol habitual del membre | Tipus de feina | Nivell |
 |---|---|---|
@@ -52,14 +54,14 @@ Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explíci
 | depurador de bugs subtils | `debug` | strong |
 | revisor, segona opinió | `review` | premium |
 
-Si `subagent_route` torna `permitted: "no"` o `"unknown"`, no forcis la ruta: deixa el membre amb el model del pare i digues-ho a l'informe.
+`subagent_route` retorna `permitted: "unknown"` quan no pot acreditar els permisos de la sessió. Consulta `list_subagent_models` amb el proveïdor per comprovar la ruta exacta abans de passar-la al membre. Aquesta eina filtra per autorització: no és el catàleg complet del selector del plugin. Si no pots confirmar la ruta, deixa el membre amb el model del pare i digues-ho a l'informe.
 
 ## Configuració
 
 El plugin és la font de veritat d'aquesta taula; la skill només la llegeix.
 
 - **Menú:** Settings → Plugins → Plugin configuration → **Subagent routing**. Canvia els tres nivells, els presets per tipus de tasca i els interruptors; el botó *Aplica al gate* escriu la política de subagents del perfil (si està permès).
-- **Comanda:** `/dsh-subagent-routing` mostra l'estat; admet `presets`, `verify` (comprova les rutes contra el catàleg viu), `set <nivell> <provider/model>`, `gate` i `reset`.
+- **Comanda:** `/dsh-subagent-routing` mostra l'estat; admet `presets`, `verify` (comprova les rutes contra el catàleg viu), `set <nivell> <provider/model>`, `role <nom> <nivell>`, `gate` i `reset`.
 - Els canvis de configuració del plugin s'apliquen de seguida; els del **gate** de subagents, només a sessions noves.
 
 ## Regla d'or

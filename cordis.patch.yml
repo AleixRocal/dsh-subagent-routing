@@ -21,3 +21,6 @@
           plan: strong
           review: premium
           migrate: premium
+        customLevels: {}
+        roles: {}
+        efforts: {}

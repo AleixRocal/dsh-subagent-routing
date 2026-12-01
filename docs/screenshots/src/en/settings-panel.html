@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>settings panel</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:780px;height:1010px;overflow:hidden}
+body{background:#0d1117;color:#e6edf3;font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.frame{padding:28px 30px 0}
+.crumb{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7d8794;font-weight:700;margin:0 0 12px}
+.host{background:#11161d;border:1px solid #2b3441;border-radius:12px;padding:18px 18px 20px}
+.sr-page{display:flex;flex-direction:column;gap:16px;font-size:12px;color:inherit;padding:2px 0}
+.sr-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sr-title{font-size:13px;font-weight:600;letter-spacing:.01em;margin:0}
+.sr-hint{font-size:12px;line-height:1.45;opacity:.72;margin:0}
+.sr-block{display:flex;flex-direction:column;gap:8px}
+.sr-legend{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.sr-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sr-row>span{min-width:76px}
+.sr-input,.sr-select{font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;
+  border:1px solid rgba(128,128,128,.36);border-color:color-mix(in srgb,currentColor 50%,transparent);
+  background:rgba(128,128,128,.08);color:inherit;flex:1;min-width:0}
+.sr-table{width:100%;border-collapse:collapse;font-size:12px}
+.sr-table td{padding:3px 6px;border-bottom:1px solid rgba(128,128,128,.13);
+  border-bottom-color:color-mix(in srgb,currentColor 18%,transparent)}
+.sr-table td:first-child{white-space:nowrap;opacity:.85}
+.sr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sr-btn{font:inherit;font-size:12px;padding:5px 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(128,128,128,.4);border-color:color-mix(in srgb,currentColor 50%,transparent);
+  background:rgba(128,128,128,.1);color:inherit}
+.sr-btn:disabled{opacity:.5;cursor:default}
+.sr-btn--primary{border-color:#388bfd;background:rgba(56,139,253,.16)}
+.sr-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;
+  border:1px solid rgba(128,128,128,.34);font-size:11px;opacity:.9}
+.sr-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sr-ok{color:#3fb950}
+.sr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.sr-check{display:flex;align-items:center;gap:8px;font-size:12px}
+.sr-check input{margin:0;accent-color:#388bfd}
+.foot{margin:16px 0 0;font-size:10.5px;color:#7d8794}
+</style></head>
+<body><div class="frame">
+  <p class="crumb">Settings &#8594; Plugins &#8594; Subagent routing</p>
+  <div class="host">
+    <section class="sr-page">
+      <div class="sr-head">
+        <h3 class="sr-title">Subagent routing</h3>
+        <span class="sr-pill"><span class="sr-dot sr-ok"></span>enabled</span>
+      </div>
+      <p class="sr-hint">The gate only changes for new sessions: open one for the new policy to apply.</p>
+
+      <div class="sr-block">
+        <span class="sr-legend">Routes per level</span>
+        <label class="sr-row"><span>flash</span><input class="sr-input" value="opencode-go/deepseek-v4.1-flash" readonly><span class="sr-ok">&#10003;</span></label>
+        <label class="sr-row"><span>strong</span><input class="sr-input" value="opencode-go/deepseek-v4-pro" readonly><span class="sr-ok">&#10003;</span></label>
+        <label class="sr-row"><span>premium</span><input class="sr-input" value="opencode-go/kimi-k3" readonly><span class="sr-ok">&#10003;</span></label>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">Presets per task kind</span>
+        <table class="sr-table"><tbody>
+          <tr><td>explore</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>implement</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>test</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>refactor</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>debug</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>plan</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>review</td><td><select class="sr-select"><option>premium</option></select></td></tr>
+          <tr><td>migrate</td><td><select class="sr-select"><option>premium</option></select></td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">Options</span>
+        <label class="sr-check"><input type="checkbox" checked>Serve the table to the skill, the command and the tool</label>
+        <label class="sr-check"><input type="checkbox" checked>Generate the table inside the skill</label>
+        <label class="sr-check"><input type="checkbox">Allow writing the model gate</label>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">Subagent gate</span>
+        <p class="sr-hint">enabled &#183; opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3 &#183; declared row value</p>
+        <div class="sr-actions"><button class="sr-btn" disabled>Apply to the gate</button></div>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">Verification</span>
+        <ul class="sr-list">
+          <li class="sr-ok">&#10003; flash opencode-go/deepseek-v4.1-flash &#8212; exists</li>
+          <li class="sr-ok">&#10003; strong opencode-go/deepseek-v4-pro &#8212; exists</li>
+          <li class="sr-ok">&#10003; premium opencode-go/kimi-k3 &#8212; exists</li>
+        </ul>
+      </div>
+
+      <div class="sr-actions">
+        <button class="sr-btn sr-btn--primary">Save</button>
+        <button class="sr-btn">Discard my changes</button>
+        <button class="sr-btn">Refresh catalog</button>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Rebuild of the component with its own CSS and text (lib/client.js) &#8212; not a screenshot of the running app.</p>
+</div></body></html>

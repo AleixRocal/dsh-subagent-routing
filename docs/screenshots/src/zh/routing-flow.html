@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>routing flow</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2b3441;--text:#e6edf3;--muted:#9aa4b2;--dim:#7d8794;--accent:#388bfd}
+*{box-sizing:border-box}
+html,body{margin:0;width:1240px;height:512px;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:30px 36px 0}
+.head{display:flex;align-items:center;gap:14px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:650;letter-spacing:-.015em}
+.tag{color:var(--muted);font-size:13px;margin:7px 0 0}
+.cols{display:grid;grid-template-columns:236px 44px 320px 44px 264px 44px 216px;margin-top:26px;align-items:start}
+.col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:0 0 10px}
+.chip{display:flex;align-items:baseline;gap:8px;background:#141a23;border:1px solid #212a36;border-radius:8px;padding:5px 9px;margin-bottom:6px}
+.chip b{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:11.5px;font-weight:600}
+.chip span{color:var(--dim);font-size:11px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.tool{padding:12px 13px}
+.tool-name{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:13px;font-weight:600;color:#e6edf3}
+.sig{color:var(--dim);font-size:11px;margin-top:4px}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:11px;line-height:1.55;color:#c9d1d9;white-space:pre;background:#0f141b;border:1px solid #222b38;border-radius:9px;padding:9px 10px;margin-top:11px}
+.note{color:var(--dim);font-size:10.5px;line-height:1.45;margin-top:10px}
+.lvlrow{display:flex;align-items:center;gap:8px}
+.lvlrow + .lvlrow{margin-top:12px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.lvl{font-size:11.5px;font-weight:600}
+.model{font-size:11.5px;color:#d7dee8}
+.rt{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;color:var(--dim);margin:3px 0 4px 17px}
+.mini{padding:9px 11px;margin-bottom:9px}
+.mini h4{margin:0;font-size:11.5px;font-weight:600}
+.mini p{margin:5px 0 0;font-size:10.5px;color:var(--dim);line-height:1.4}
+.slot{display:inline-block;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10px;color:#9ecbff;background:#12233a;border:1px solid #1f3b5c;border-radius:5px;padding:2px 6px;margin-top:7px}
+.arrow{display:flex;align-items:center;justify-content:center;padding-top:52px;color:#3d4a5c}
+.band{display:flex;align-items:center;gap:12px;margin-top:24px;border:1px solid #212a36;border-left:3px solid var(--accent);border-radius:8px;background:#121821;padding:11px 14px}
+.band b{font-size:12px;font-weight:600}
+.band span{font-size:11.5px;color:var(--muted)}
+.pill{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;border-radius:999px;padding:2px 9px;border:1px solid #2b3441;color:#c9d1d9;margin-left:auto}
+</style></head>
+<body><div class="wrap">
+  <div class="head">
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#101828" stroke="#263043"/>
+      <rect x="11" y="13" width="20" height="8" rx="4" fill="#34d399"/>
+      <rect x="11" y="28" width="20" height="8" rx="4" fill="#fbbf24"/>
+      <rect x="11" y="43" width="20" height="8" rx="4" fill="#a78bfa"/>
+      <path d="M31 17h6a6 6 0 0 1 6 6v5M31 32h12M31 47h6a6 6 0 0 0 6-6v-5" fill="none" stroke="#93a4bd" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="47" cy="32" r="6" fill="#e4e7ec"/>
+    </svg>
+    <div>
+      <h1>dsh-subagent-routing</h1>
+      <p class="tag">一张路由表、三个入口，以及决定会话是否接受该路由的 gate。</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <p class="col-label">任务类型</p>
+      <div class="chip"><b>explore</b><span>探索</span></div>
+      <div class="chip"><b>implement</b><span>实现</span></div>
+      <div class="chip"><b>test</b><span>测试</span></div>
+      <div class="chip"><b>refactor</b><span>重构</span></div>
+      <div class="chip"><b>debug</b><span>调试</span></div>
+      <div class="chip"><b>plan</b><span>规划</span></div>
+      <div class="chip"><b>review</b><span>审查</span></div>
+      <div class="chip"><b>migrate</b><span>迁移</span></div>
+    </div>
+
+    <div class="arrow">
+      <svg width="26" height="18" viewBox="0 0 26 18"><path d="M1 9h18m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div>
+      <p class="col-label">工具的回答</p>
+      <div class="card tool">
+        <div class="tool-name">subagent_route</div>
+        <div class="sig">kind &#8594; level, provider, model, route, permitted</div>
+        <div class="code">subagent_route({ kind: "review" })
+
+{
+  "kind": "review",
+  "level": "premium",
+  "provider": "opencode-go",
+  "model": "kimi-k3",
+  "route": "opencode-go/kimi-k3",
+  "permitted": "yes"
+}</div>
+        <p class="note">路由表来自实时配置。<b>permitted</b> 不来自路由表：它来自 gate。</p>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <svg width="26" height="18" viewBox="0 0 26 18"><path d="M1 9h18m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div>
+      <p class="col-label">级别 &#8594; 路由</p>
+      <div class="card" style="padding:12px 13px">
+        <div class="lvlrow"><span class="dot" style="background:#34d399"></span><span class="lvl">flash</span><span class="model">DeepSeek V4.1 Flash</span></div>
+        <div class="rt">opencode-go/deepseek-v4.1-flash</div>
+        <div class="lvlrow"><span class="dot" style="background:#fbbf24"></span><span class="lvl">strong</span><span class="model">DeepSeek V4 Pro</span></div>
+        <div class="rt">opencode-go/deepseek-v4-pro</div>
+        <div class="lvlrow"><span class="dot" style="background:#a78bfa"></span><span class="lvl">premium</span><span class="model">Kimi K3</span></div>
+        <div class="rt">opencode-go/kimi-k3</div>
+      </div>
+      <p class="note">每个 kind 都有一个预设（flash、strong 或 premium）。改动级别会改变所有使用该级别的 kind 的路由。</p>
+    </div>
+
+    <div class="arrow">
+      <svg width="26" height="18" viewBox="0 0 26 18"><path d="M1 9h18m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div>
+      <p class="col-label">谁接收路由</p>
+      <div class="card mini">
+        <h4>subagent / subagent_fork</h4>
+        <p>把它传给 subagent 调用。</p>
+        <span class="slot">provider + model</span>
+      </div>
+      <div class="card mini">
+        <h4>Agent Teams &#183; 成员</h4>
+        <p><b>add_member</b> 或 <b>plan.members</b>，带上每个角色的路由。</p>
+        <span class="slot">provider + model</span>
+      </div>
+      <p class="note">没有显式的 <b>provider</b>/<b>model</b> 时，成员会继承父级路由：路由表不会自动生效。</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <b>gate 拥有最终决定权</b>
+    <span>路由表选择模型；gate（<i>subagent-model-selection</i>）决定会话是否允许它。</span>
+    <span class="pill">permitted: yes / no / unknown</span>
+  </div>
+</div></body></html>

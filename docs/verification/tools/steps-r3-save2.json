@@ -1,0 +1,45 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const p=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); if(p) p.click(); return 'ok' })()",
+  "label": "boot"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(async () => { for (let i=0;i<40;i++){ const t=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Subagent routing'); if(t){ t.click(); return 'opened' } await new Promise(r=>setTimeout(r,250)) } return 'not-found' })()",
+  "label": "open"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const sels=[...document.querySelectorAll('select')].filter(s=>!s.getAttribute('aria-label') && [...s.options].map(o=>o.value).join(',')==='flash,strong,premium'); const s=sels[0]; if(!s) return 'no-preset-select'; s.value='strong'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'drafted:'+s.value+' presetCount:'+sels.length })()",
+  "label": "edit"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "(() => { const save=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save'); if(!save) return 'no-save'; if(save.disabled) return 'disabled'; save.click(); return 'saved' })()",
+  "label": "save"
+ },
+ {
+  "wait": 2200
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({explore:j.config.presets.explore, overrides:j.overrides&&j.overrides.presets&&j.overrides.presets.explore}))",
+  "label": "config"
+ },
+ {
+  "shot": "docs/verification/r3-05-settings-saved.png"
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({patch:{presets:{explore:'flash',implement:'flash',test:'flash',refactor:'strong',debug:'strong',plan:'strong',review:'premium',migrate:'premium'}}})}).then(r=>r.json()).then(j=>JSON.stringify({restored:j.ok, explore:j.config.presets.explore}))",
+  "label": "restore"
+ }
+]

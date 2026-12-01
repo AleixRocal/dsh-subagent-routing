@@ -1,0 +1,41 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const p=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); if(p) p.click(); return 'ok' })()",
+  "label": "boot"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(async () => { for (let i=0;i<40;i++){ const t=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Subagent routing'); if(t){ t.click(); return 'opened at '+i } await new Promise(r=>setTimeout(r,250)) } return 'not-found' })()",
+  "label": "open"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "document.body.innerText",
+  "label": "text"
+ },
+ {
+  "shot": "docs/verification/r3-03-settings-light.png"
+ },
+ {
+  "eval": "(() => { document.body.setAttribute('data-ds-dark-theme',''); document.documentElement.style.colorScheme='dark'; const s=[...document.querySelectorAll('select')].find(x=>/Reasoning effort: flash/.test(x.getAttribute('aria-label')||'')); if(!s) return 'no-effort-select'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'toggled' })()",
+  "label": "dark"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "eval": "(() => { const sels=[...document.querySelectorAll('select')]; const eff=sels.find(x=>/Reasoning effort: flash/.test(x.getAttribute('aria-label')||'')); const model=sels.find(x=>/Model catalog: flash/.test(x.getAttribute('aria-label')||'')); return JSON.stringify({bodyDark:document.body.hasAttribute('data-ds-dark-theme'), effort: eff?{scheme:eff.style.colorScheme, bg:eff.options[0]&&eff.options[0].style.backgroundColor, col:eff.options[0]&&eff.options[0].style.color}:null, model: model?{scheme:model.style.colorScheme, optBg:model.options[1]&&model.options[1].style.backgroundColor, optCol:model.options[1]&&model.options[1].style.color}:null}) })()",
+  "label": "styles"
+ },
+ {
+  "shot": "docs/verification/r3-04-settings-dark.png"
+ }
+]

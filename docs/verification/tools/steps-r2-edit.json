@@ -1,0 +1,125 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 6500
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const t=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||'')); if(t) t.click(); return 'ok' })()",
+  "label": "session"
+ },
+ {
+  "wait": 4000
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "closed"
+ },
+ {
+  "eval": "(() => { if (!document.querySelector('.sr-menu')) { document.querySelector('.sr-ind-btn').click(); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "open"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); if(!s) return 'no-select'; s.value='strong'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'picked' })()",
+  "label": "pick"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "(() => { const row=document.querySelector('.sr-menu-row[data-kind=explore]'); const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); return JSON.stringify({hint:row.querySelector('.sr-menu-route').textContent, sel:row.querySelector('select').value, saveText:save&&save.textContent.trim(), saveDisabled:save&&save.disabled}) })()",
+  "label": "dirty"
+ },
+ {
+  "shot": "docs/verification/r2-08-menu-edit-dirty.png"
+ },
+ {
+  "eval": "(() => { const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); if(!save||save.disabled) return 'no-save'; save.click(); return 'saved' })()",
+  "label": "save"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({explore:j.config.presets.explore, overrides:j.overrides&&j.overrides.presets&&j.overrides.presets.explore, levels:j.config.levels}))",
+  "label": "config-after"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "close1"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "(() => { if (!document.querySelector('.sr-menu')) { document.querySelector('.sr-ind-btn').click(); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "reopen"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "JSON.stringify({exploreAfterReopen:(document.querySelector('.sr-menu-row[data-kind=explore] select')||{}).value, hintAfterReopen:(document.querySelector('.sr-menu-row[data-kind=explore] .sr-menu-route')||{}).textContent})",
+  "label": "reopen"
+ },
+ {
+  "eval": "(() => { const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); s.value='premium'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'drafted-premium' })()",
+  "label": "draft-discard"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "close-discard"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "(() => { if (!document.querySelector('.sr-menu')) { document.querySelector('.sr-ind-btn').click(); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "reopen2"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "JSON.stringify({exploreAfterDiscard:(document.querySelector('.sr-menu-row[data-kind=explore] select')||{}).value})",
+  "label": "discard"
+ },
+ {
+  "eval": "(() => { window.__origFetch=window.fetch; window.fetch=(u,o)=> (String(u).includes('/api/subagent-routing/config') && o && o.method==='POST') ? Promise.resolve(new Response(JSON.stringify({ok:false,error:'induced failure for test'}),{status:500,headers:{'content-type':'application/json'}})) : window.__origFetch(u,o); const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); s.value='premium'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'patched' })()",
+  "label": "induce"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "(() => { const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); if(!save) return 'no-save'; save.click(); return 'save-clicked' })()",
+  "label": "save-fail"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "eval": "(() => { const err=document.querySelector('.sr-menu-error'); const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); return JSON.stringify({error:err&&err.textContent, draftValue:s&&s.value, saveDisabled:save&&save.disabled, menuOpen:document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "error-inline"
+ },
+ {
+  "shot": "docs/verification/r2-09-menu-save-error.png"
+ },
+ {
+  "eval": "(() => { window.fetch=window.__origFetch; return 'restored-fetch' })()",
+  "label": "restore-fetch"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); } return document.querySelectorAll('.sr-menu').length })()",
+  "label": "close-final"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({patch:{presets:{explore:'flash',implement:'flash',test:'flash',refactor:'strong',debug:'strong',plan:'strong',review:'premium',migrate:'premium'}}})}).then(r=>r.json()).then(j=>JSON.stringify({restored:j.ok, explore:j.config.presets.explore}))",
+  "label": "restore-config"
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 7000
+ },
+ {
+  "eval": "JSON.stringify({heroBadges:document.querySelectorAll('.sr-ind').length, editables:document.querySelectorAll('[contenteditable=true]').length, body:document.body.innerText.slice(0,120)})",
+  "label": "hero"
+ },
+ {
+  "shot": "docs/verification/r2-00-hero-no-badge.png"
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const target=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||''))||rows[rows.length-1]; if(!target) return 'no-row'; target.click(); return 'clicked:'+(target.textContent||'').slice(0,40) })()",
+  "label": "open-old-session"
+ },
+ {
+  "wait": 5000
+ },
+ {
+  "eval": "JSON.stringify({badges:document.querySelectorAll('.sr-ind').length, label:(document.querySelector('.sr-ind-btn')||{}).ariaLabel||null, failed:/Failed to load history/.test(document.body.innerText), body:document.body.innerText.slice(0,160)})",
+  "label": "session-state"
+ },
+ {
+  "shot": "docs/verification/r2-06-session-state.png"
+ }
+]

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>gate</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2b3441;--text:#e6edf3;--muted:#9aa4b2;--dim:#7d8794;--accent:#388bfd;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}
+html,body{margin:0;width:1240px;height:548px;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:32px 36px 0}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:12.5px;margin:7px 0 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.cols{display:grid;grid-template-columns:392px 356px 372px;gap:32px;margin-top:26px;align-items:start}
+.col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 13px}
+.sup{display:flex;gap:10px;padding:7px 0;border-top:1px solid #222b38}
+.sup:first-child{border-top:0;padding-top:0}
+.num{flex:none;width:17px;height:17px;border-radius:5px;background:#1b2534;border:1px solid #2b3a50;color:#9ecbff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.sup b{font-size:11.5px;font-weight:600;display:block}
+.sup span{font-size:10.5px;color:var(--dim);line-height:1.45;display:block;margin-top:2px}
+.sup span b{display:inline;color:#d7dee8;font-weight:600}
+.state{padding:9px 0;border-top:1px solid #222b38}
+.state:first-of-type{border-top:0;padding-top:2px}
+.state .head{display:flex;align-items:center;gap:8px}
+.state .label{font-size:11.5px;font-weight:600}
+.state .val{font-size:10.5px;color:var(--dim);margin:4px 0 0 0;line-height:1.4}
+.verdict{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:9.5px;border-radius:999px;padding:1px 7px;margin-left:auto;border:1px solid #2b3441}
+.v-yes{color:var(--ok);border-color:#1f4d2e;background:#0d1f14}
+.v-no{color:var(--bad);border-color:#4d1f1f;background:#1f0d0d}
+.v-unk{color:var(--warn);border-color:#4d3d1f;background:#1f1a0d}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot-off{background:#4b5563}
+.dot-on{background:var(--ok)}
+.dot-null{background:#6b7280}
+.note{color:var(--dim);font-size:10.5px;line-height:1.5;margin-top:10px}
+.band{display:flex;align-items:center;gap:12px;margin-top:24px;border:1px solid #212a36;border-left:3px solid var(--warn);border-radius:8px;background:#121821;padding:11px 14px}
+.band b{font-size:12px;font-weight:600;white-space:nowrap}
+.band span{font-size:11.5px;color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;color:#9ecbff;background:#12233a;border:1px solid #1f3b5c;border-radius:4px;padding:0 4px;white-space:nowrap}
+</style></head>
+<body><div class="wrap">
+  <h1>How the subagent gate is read</h1>
+  <p class="tag"><span class="mono">subagent-model-selection-settings</span> &#183; <span class="mono">{ enabled, allowedModels }</span> &#183; the row belongs to another plugin: this one only reads it and, when allowed, asks for it to be written.</p>
+
+  <div class="cols">
+    <div>
+      <p class="col-label">Four surfaces, most to least reliable</p>
+      <div class="card">
+        <div class="sup"><span class="num">1</span><div><b>Settings registry</b><span>settings.describe(); the namespace is the <b>row id</b>, not the plugin name.</span></div></div>
+        <div class="sup"><span class="num">2</span><div><b>Live service</b><span>subagentModelSelection.current(): the value the session has loaded.</span></div></div>
+        <div class="sup"><span class="num">3</span><div><b>Composed row</b><span>configEditor.entries(): the flat list of the profile rows, and the entry needed to write.</span></div></div>
+        <div class="sup"><span class="num">4</span><div><b>Loader tree</b><span>Tolerant walk, for compositions that expose none of the above.</span></div></div>
+      </div>
+      <p class="note">If no surface returns anything, the gate is <b>null</b>. The page shows it as &#8220;not readable in this profile&#8221; and adds which services exist (settings, row, service) so the next step is obvious.</p>
+    </div>
+
+    <div>
+      <p class="col-label">The value, and what it means</p>
+      <div class="card">
+        <div class="state">
+          <div class="head"><span class="dot dot-null"></span><span class="label">null</span><span class="verdict v-unk">unknown</span></div>
+          <p class="val">not readable in this profile &#8594; do not force any route</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-off"></span><span class="label">enabled: false</span><span class="verdict v-no">no</span></div>
+          <p class="val">disabled (parent route only)</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-on"></span><span class="label">enabled: true + allowedModels</span><span class="verdict v-yes">yes</span></div>
+          <p class="val">enabled &#183; N routes: if the table route is among them &#8594; permitted: yes</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-on"></span><span class="label">enabled: true, route outside the list</span><span class="verdict v-no">no</span></div>
+          <p class="val">the session does not accept it: choose an allowed route or keep the parent model</p>
+        </div>
+      </div>
+      <p class="note">allowedRoutes() returns <b>null</b> when the gate allows nothing, and the route list when it does. The difference between &#8220;no&#8221; and &#8220;I don't know&#8221; is what keeps the page from lying.</p>
+    </div>
+
+    <div>
+      <p class="col-label">How to change it</p>
+      <div class="card">
+        <div class="sup"><span class="num">1</span><div><b>Turn on &#8220;Allow writing the model gate&#8221;</b><span>manageGate: false leaves the row read-only; the button stays disabled.</span></div></div>
+        <div class="sup"><span class="num">2</span><div><b>Apply to the gate</b><span>The three level routes are proposed as allowedModels.</span></div></div>
+        <div class="sup"><span class="num">3</span><div><b>The Host writes with the config editor</b><span>Never by editing the profile YAML by hand. With no editor, the page states the reason.</span></div></div>
+      </div>
+      <p class="note">Gate changes <b>only affect new sessions</b>: the running session keeps the policy it was opened with. Check: <code>/dsh-subagent-routing gate</code> and <code>list_subagent_models</code>.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <b>With no active policy</b>
+    <span>the only allowed route is the parent's. A subagent with another route fails with <code>child LLM route &#8230; is not allowed for this Session</code>.</span>
+  </div>
+</div></body></html>

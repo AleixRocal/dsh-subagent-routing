@@ -1,0 +1,38 @@
+[
+ {
+  "goto": "http://127.0.0.1:58592/?token=g08suSpuS7daMrVCpO_6IDWPhPNAWNfb8wUoPZK3ODw",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const all=[...document.querySelectorAll('*')].filter(e=>e.children.length===0 && /Correcció i README/.test(e.textContent||'')); return JSON.stringify(all.slice(0,5).map(e=>({tag:e.tagName, cls:e.className, role:e.getAttribute('role'), text:(e.textContent||'').slice(0,40), parent:e.parentElement&&e.parentElement.tagName+'.'+e.parentElement.className}))) })()",
+  "label": "sidebar-probe"
+ },
+ {
+  "eval": "(() => { const all=[...document.querySelectorAll('*')].filter(e=>e.children.length===0 && /Correcció i README/.test(e.textContent||'')); if(!all.length) return 'none'; let el=all[0]; for(let i=0;i<6 && el;i++){ if(el.tagName==='BUTTON'||el.getAttribute('role')==='button'||el.onclick){ el.click(); return 'clicked '+el.tagName+'.'+el.className } el=el.parentElement } all[0].closest('[role=button],button,li,div').click(); return 'clicked-closest' })()",
+  "label": "open-session"
+ },
+ {
+  "wait": 5000
+ },
+ {
+  "eval": "JSON.stringify({href:location.href, badges:document.querySelectorAll('.sr-ind').length, label:(document.querySelector('.sr-ind-btn')||{}).ariaLabel||null, transcript:document.body.innerText.slice(0,300)})",
+  "label": "session"
+ },
+ {
+  "shot": "docs/verification/08-real-session-badge-1440x900.png"
+ },
+ {
+  "eval": "(() => { const b=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); if(!b) return 'no-plugins-btn'; b.click(); return 'plugins-clicked' })()",
+  "label": "open-plugins"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "JSON.stringify({href:location.href, text: document.body.innerText.slice(0,900), buttons: [...document.querySelectorAll('button')].map(b=>(b.getAttribute('aria-label')||b.textContent||'').trim()).filter(Boolean).slice(0,40)})",
+  "label": "plugins-page"
+ },
+ {
+  "shot": "docs/verification/09-plugins-page.png"
+ }
+]

@@ -1,0 +1,31 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const b=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); b&&b.click(); return 'ok' })()",
+  "label": "open"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const t=[...document.querySelectorAll('*')].find(e=>e.children.length===0 && (e.textContent||'').trim()==='Subagent routing'); if(!t) return 'no-title'; const chain=[]; let el=t; for(let i=0;i<7&&el;i++){ const r=el.getBoundingClientRect(); chain.push({tag:el.tagName, cls:String(el.className).slice(0,50), role:el.getAttribute('role'), tab:el.getAttribute('tabindex'), top:+r.top.toFixed(0), h:+r.height.toFixed(0)}); el=el.parentElement } return JSON.stringify({chain, links:[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')).filter(h=>h&&/plugin|subagent/i.test(h)).slice(0,5)}) })()",
+  "label": "title-chain"
+ },
+ {
+  "eval": "(() => { const t=[...document.querySelectorAll('*')].find(e=>e.children.length===0 && (e.textContent||'').trim()==='Subagent routing'); let el=t; for(let i=0;i<6&&el;i++){ if(el.getAttribute('role')==='button'||el.tabIndex===0||el.tagName==='A'){ el.click(); return 'clicked '+el.tagName+'.'+String(el.className).slice(0,40) } el=el.parentElement } return 'no-clickable' })()",
+  "label": "click"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "JSON.stringify({text:document.body.innerText.slice(-1200), hasSettings:/Settings/.test(document.body.innerText), buttons:[...document.querySelectorAll('button')].map(b=>(b.getAttribute('aria-label')||b.textContent||'').trim()).filter(Boolean).slice(-20)})",
+  "label": "after-click"
+ },
+ {
+  "shot": "docs/verification/r3-01-plugin-detail.png"
+ }
+]

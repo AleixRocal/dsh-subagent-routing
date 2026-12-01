@@ -1,0 +1,234 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 7000
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const t=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||'')); if(!t) return 'no-row'; t.click(); return 'clicked' })()",
+  "label": "open-session"
+ },
+ {
+  "wait": 4500
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  }
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "first-open-1440"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "first-1440"
+ },
+ {
+  "shot": "docs/verification/r2-01-first-1440.png"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "esc1"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "reopen-1440"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "reopen-1440"
+ },
+ {
+  "shot": "docs/verification/r2-02-reopen-1440.png"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "esc2"
+ },
+ {
+  "wait": 200
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "c1o"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "c1"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "c1x"
+ },
+ {
+  "wait": 120
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "c2o"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "c2"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "c2x"
+ },
+ {
+  "wait": 120
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "c3o"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "c3"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "c3x"
+ },
+ {
+  "wait": 120
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "c4o"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "c4"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "c4x"
+ },
+ {
+  "wait": 120
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "c5o"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "c5"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "c5x"
+ },
+ {
+  "wait": 120
+ },
+ {
+  "eval": "window.scrollTo(0, 400); 'scrolled'",
+  "label": "scroll"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "scroll-open"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "after-scroll"
+ },
+ {
+  "shot": "docs/verification/r2-03-after-scroll-1440.png"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "sx"
+ },
+ {
+  "eval": "window.scrollTo(0,0); 'top'",
+  "label": "top"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "viewport": {
+   "width": 1280,
+   "height": 800
+  }
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "open-1280"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "first-1280"
+ },
+ {
+  "shot": "docs/verification/r2-04-first-1280.png"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "x1280"
+ },
+ {
+  "wait": 250
+ },
+ {
+  "eval": "(document.querySelector('.sr-ind-btn').click(), 'open')",
+  "label": "reopen-1280"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); if(!b) return JSON.stringify({badge:false}); const br=b.getBoundingClientRect(); const mr=m?m.getBoundingClientRect():null; const ce=document.querySelector('[contenteditable=true]'); const card=ce?(ce.closest('[data-composer-seat]')||ce.closest('[data-conversation-region=composer]')||ce.parentElement):null; const cr=card?card.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), badgeT:+br.top.toFixed(1), menu: mr?{l:+mr.left.toFixed(1),t:+mr.top.toFixed(1),r:+mr.right.toFixed(1),b:+mr.bottom.toFixed(1),w:+mr.width.toFixed(1),h:+mr.height.toFixed(1)}:null, cardT: cr?+cr.top.toFixed(1):null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr?(mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight):null, leftAligned: mr?Math.abs(mr.left-br.left)<=1.5:null, aboveCard: (mr&&cr)?mr.bottom<=cr.top+1:null, coversInput: (mr&&ce)?mr.bottom>ce.getBoundingClientRect().top:null, expanded: b.getAttribute('aria-expanded'), menuCount: document.querySelectorAll('.sr-menu').length}) })()",
+  "label": "reopen-1280"
+ },
+ {
+  "shot": "docs/verification/r2-05-reopen-1280.png"
+ },
+ {
+  "eval": "(() => { if (document.querySelector('.sr-menu')) document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return document.querySelectorAll('.sr-menu').length })()",
+  "label": "x1280b"
+ }
+]

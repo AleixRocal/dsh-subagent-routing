@@ -1,0 +1,92 @@
+[
+ {
+  "goto": "http://127.0.0.1:58592/?token=g08suSpuS7daMrVCpO_6IDWPhPNAWNfb8wUoPZK3ODw",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const ind=document.querySelector('.sr-ind'); return JSON.stringify({label:b&&b.getAttribute('aria-label'), title:b&&b.getAttribute('title'), status:ind&&ind.getAttribute('data-subagent-routing'), open:ind&&ind.getAttribute('data-open'), expanded:b&&b.getAttribute('aria-expanded'), badgeCount:document.querySelectorAll('.sr-ind').length}) })()",
+  "label": "badge"
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({enabled:j.config.enabled, presets:j.config.presets, levels:j.config.levels, kinds:Object.keys(j.config.presets)}))",
+  "label": "live-config"
+ },
+ {
+  "eval": "document.querySelector('.sr-ind-btn').click(); 'clicked'",
+  "label": "open"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn').getBoundingClientRect(); const m=document.querySelector('.sr-menu'); const mr=m.getBoundingClientRect(); const rows=[...document.querySelectorAll('.sr-menu-row')]; const icons=rows.map(r=>r.querySelector('.sr-menu-icon')?.innerHTML||''); const composer=document.querySelector('[contenteditable=true]'); const cr=composer?composer.getBoundingClientRect():null; return JSON.stringify({badge:{top:b.top,bottom:b.bottom,left:b.left,right:b.right}, menu:{top:mr.top,bottom:mr.bottom,left:mr.left,right:mr.right,width:mr.width,height:mr.height}, menuAboveBadge: mr.bottom <= b.top + 1, menuRight: mr.right, viewport:{w:innerWidth,h:innerHeight}, overlapsComposer: cr ? (mr.bottom > cr.top) : null, composer:{top:cr&&cr.top,bottom:cr&&cr.bottom}, rows: rows.length, kinds: rows.map(r=>r.getAttribute('data-kind')), iconDistinct: new Set(icons).size, role: m.getAttribute('role'), aria: m.getAttribute('aria-label'), expanded: document.querySelector('.sr-ind-btn').getAttribute('aria-expanded')}) })()",
+  "label": "geometry-1440x900"
+ },
+ {
+  "shot": "docs/verification/02-composer-menu-1440x900.png"
+ },
+ {
+  "key": "Escape",
+  "wait": 500
+ },
+ {
+  "eval": "JSON.stringify({menuAfterEscape: document.querySelectorAll('.sr-menu').length, focusBackOnBadge: document.activeElement === document.querySelector('.sr-ind-btn'), expanded: document.querySelector('.sr-ind-btn').getAttribute('aria-expanded')})",
+  "label": "escape"
+ },
+ {
+  "eval": "document.querySelector('.sr-ind-btn').click(); 'reopened'",
+  "label": "reopen"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "mouse": {
+   "x": 8,
+   "y": 8
+  },
+  "wait": 500
+ },
+ {
+  "eval": "JSON.stringify({menuAfterOutsideClick: document.querySelectorAll('.sr-menu').length})",
+  "label": "outside-click"
+ },
+ {
+  "viewport": {
+   "width": 1280,
+   "height": 800
+  }
+ },
+ {
+  "eval": "document.querySelector('.sr-ind-btn').click(); 'open-1280'",
+  "label": "open-1280"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn').getBoundingClientRect(); const m=document.querySelector('.sr-menu').getBoundingClientRect(); const composer=document.querySelector('[contenteditable=true]'); const cr=composer?composer.getBoundingClientRect():null; return JSON.stringify({badgeTop:b.top, menuTop:m.top, menuBottom:m.bottom, menuLeft:m.left, menuRight:m.right, viewport:{w:innerWidth,h:innerHeight}, menuAboveBadge: m.bottom <= b.top+1, overlapsComposer: cr ? (m.bottom > cr.top) : null, withinViewport: m.left>=0 && m.right<=innerWidth && m.top>=0}) })()",
+  "label": "geometry-1280x800"
+ },
+ {
+  "shot": "docs/verification/03-composer-menu-1280x800.png"
+ },
+ {
+  "key": "Escape",
+  "wait": 400
+ },
+ {
+  "eval": "(() => { const btn=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||'')==='New session'); if(!btn) return 'no-new-session'; btn.click(); return 'clicked-new-session' })()",
+  "label": "new-session"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "JSON.stringify({badgesInHero: document.querySelectorAll('.sr-ind').length, href: location.href, textareas: document.querySelectorAll('textarea').length, editables: document.querySelectorAll('[contenteditable=true]').length, bodyText: document.body.innerText.slice(0,200)})",
+  "label": "hero"
+ },
+ {
+  "shot": "docs/verification/04-hero-state.png"
+ }
+]

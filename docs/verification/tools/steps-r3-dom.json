@@ -1,0 +1,17 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const b=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); b&&b.click(); return 'ok' })()",
+  "label": "open-plugins"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const heading=[...document.querySelectorAll('*')].find(e=>e.children.length===0 && /^Installed plugins$/.test((e.textContent||'').trim())); if(!heading) return 'no-heading'; const section=heading.parentElement; const rows=[...section.querySelectorAll('*')].filter(e=>e.getAttribute('role')==='button'||e.tagName==='BUTTON'||e.tagName==='A'); return JSON.stringify({sectionHtml: section.outerHTML.slice(0,1500), clickables: rows.slice(0,10).map(e=>({t:e.tagName, role:e.getAttribute('role'), cls:String(e.className).slice(0,60), aria:e.getAttribute('aria-label'), txt:(e.textContent||'').slice(0,60)}))}) })()",
+  "label": "installed-dom"
+ }
+]

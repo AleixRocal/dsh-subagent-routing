@@ -1,0 +1,42 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 5000
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const t=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||'')); if(t) t.click(); return 'ok' })()",
+  "label": "session"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(() => { document.querySelector('.sr-ind-btn').click(); return 'open' })()",
+  "label": "open"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "(() => { const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); if(!s) return 'no-select'; s.value='strong'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'picked' })()",
+  "label": "pick"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "(() => { const row=document.querySelector('.sr-menu-row[data-kind=explore]'); const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); return JSON.stringify({hint:row.querySelector('.sr-menu-route').textContent, selected:row.querySelector('select').value, saveDisabled:save.disabled}) })()",
+  "label": "dirty"
+ },
+ {
+  "eval": "(() => { const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Desa|Save/i.test(x.textContent||'')); save.click(); return 'save' })()",
+  "label": "save"
+ },
+ {
+  "wait": 2000
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({explore:j.config.presets.explore, overrides:j.overrides&&j.overrides.presets&&j.overrides.presets.explore}))",
+  "label": "config-after"
+ }
+]

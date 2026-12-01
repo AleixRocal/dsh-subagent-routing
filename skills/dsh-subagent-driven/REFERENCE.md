@@ -34,6 +34,16 @@
 | Pipeline multi-agent | Flash (subagents) | Strong (checkpoints) | Eines, tokens i retries acotats? |
 | Canvi sensible a seguretat | Strong (disseny + review) | Review independent + eines reals | Autorització i flux de dades verificats independentment? |
 
+## Nivells personalitzats i rols
+
+A més dels tres nivells fixos, el plugin admet **nivells personalitzats** (`customLevels`) i **rols amb nom** (`roles`), dos mapes ordenats que no toquen els presets per tipus de tasca:
+
+- `customLevels` — nom → `provider/model`, additiu als tres de sempre; aquests no es poden renunciar ni reanomenar.
+- `roles` — nom de rol → nom de nivell (fix o personalitzat). Un rol és un àlies que selecciona un preset de routing.
+- `efforts` — nom de nivell → id d'esforç de raonament (`[a-z0-9][a-z0-9_-]{0,31}`); un valor buit vol dir el valor per defecte del model. El selector de la pàgina ofereix els esforços que anuncia el model triat i marca com a `no verificat` un esforç desat que el model ja no anunciï.
+
+L'eina `subagent_route` accepta `kind` **o** `role` (mai tots dos). Amb `role` resol el nom al nivell i retorna la ruta. Les tres seccions (`customLevels`, `roles`, `efforts`) es desen per **reemplaçament complet**: una clau omesa s'esborra, i `{}` buida tota la secció, de manera que la supressió persisteix després de reiniciar encara que `cordis.patch.yml` declarés la clau. L'API rebutja amb `400` qualsevol edició que deixi un rol o un esforç penjat (`dangling-level-reference`), esborri un nivell en ús (`level-in-use`), usi noms reservats/col·lidint (`invalid-name`), rutes mal formades (`malformed-route`) o un id d'esforç insegur (`invalid-effort`). Els noms només admeten minúscules, guions i guions baixos; `__proto__` i semblants queden exclosos.
+
 ## Política de retenció i confidencialitat
 
 - **DeepSeek V4.1 Flash i V4 Pro** → `zdr: true` (retenció 0 dies), `training: false`. Apte per a codi confidencial, subjecte a la teva pròpia revisió.
@@ -60,7 +70,7 @@ El routing és una decisió, però la selecció real té tres panys que cal obri
 
 1. **El model ha d'existir** al proveïdor configurat (`llm-pi-ai` → `opencode-go`). En aquesta instal·lació: `deepseek-v4-pro`, `deepseek-v4.1-flash`, `glm-5.3-flash`, `kimi-k3`.
 2. **La sessió ha de permetre la ruta.** La política `subagent-model-selection-settings` (`{ enabled, allowedModels }`) limita què pot triar un subagent; sense política, només es permet la ruta del pare. S'activa a **Settings → Subagents → Model selection** i **aplica només a sessions noves**.
-3. **La ruta s'ha de passar.** Ni `subagent` ni `agent_teams_add_member` consulten aquesta taula: un fill sense `provider`/`model` explícits hereta la ruta del pare. `subagent_route` retorna `permitted` per saber si la ruta passarà el filtre abans de demanar-la.
+3. **La ruta s'ha de passar.** Ni `subagent` ni `agent_teams_add_member` consulten aquesta taula: un fill sense `provider`/`model` explícits hereta la ruta del pare. `subagent_route` retorna la ruta configurada amb `permitted: "unknown"`: el gate del perfil no acredita l’autorització de la sessió. Retorna també `reasoning_effort` (o `null`), que s'ha de passar a la crida quan no sigui `null`. Comprova-la amb `list_subagent_models` abans de demanar una ruta explícita.
 
 Comprovació: `list_subagent_models` **no retorna les rutes permeses directament**. Sense arguments només llista els proveïdors autoritzats (`provider — nom`); amb `provider` retorna els models permesos d'aquell proveïdor (`provider/model — nom`), que és la llista que has de comparar amb la taula; amb `provider` i `model` retorna aquell model i els seus esforços de raonament. Si el model que vols no surt a la llista del proveïdor, la política encara no l'inclou.
 

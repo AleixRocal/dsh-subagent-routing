@@ -1,10 +1,10 @@
 # Runbook de publicació: dsh-subagent-routing
 
 > Aquest document és l'única font de passos per publicar el plugin al registre npm
-> i al mercat DSH. **Cap pas no s'executa automàticament**: la publicació real
-> (npm publish, PR al catàleg) requereix **confirmació explícita de l'usuari** i queda
-> fora de l'abast del treball de preparació. Cada comanda d'aquí és una proposta que
-> l'usuari aprova i executa quan ho decideixi.
+> i al mercat DSH. **Cap pas no s'executa automàticament**: `npm publish`, l'empenta
+> del tag de release i la PR al catàleg requereixen **confirmació explícita de l'usuari**
+> i queden fora de l'abast del treball de preparació. Cada comanda d'aquí és una proposta
+> que l'usuari aprova i executa quan ho decideixi.
 
 Fonts de veritat: `docs/research/market-publishing.md` (recerca de la via de publicació)
 i els `contributing.md` d'awesome-dsh-plugin. Quan aquest runbook contradigui la
@@ -30,63 +30,70 @@ No hi ha cap formulari ni cap keyword d'npm: aquestes dues passes són el camí 
 | P1 | **Compte npm** amb 2FA i token de publicació (type `automation` o `publish`) | `npm whoami`; el token es passa per `NPM_TOKEN` o `npm login` |
 | P2 | **Repo públic** `AleixRocal/dsh-subagent-routing` | és públic (`private: false` a GitHub) |
 | P3 | **Topic `dsh-plugin`** al repo | el coordina el captain amb l'usuari; **no executar-ho aquí** |
-| P4 | **Edat del repo ≥ 24 h** | creat **2026-11-27T10:50Z** → la PR al catàleg no passa la CI fins **no abans de 2026-11-28T10:50Z** |
+| P4 | **Edat del repo ≥ 24 h** | creat **2026-11-27T10:50Z**; la finestra de 24 h es va complir el **2026-11-28T10:50Z**, així que ja no bloqueja la PR |
 | P5 | Canvis del repo **comessos i empesos** (gate fix + routing Agent Teams) | `git status` net excepte `.agent-teams/` (que està a `.gitignore`) |
 | P6 | CI verd al repo (check + test) | `.github/workflows/ci.yml` |
 | P7 | `npm pack --dry-run` llista el contingut esperat | vegeu §3 |
 
 > **Precondició amb data (P4):** la PR al catàleg es refusa automàticament fins que el
-> repo tingui 24 h. Com que es va crear el **2026-11-27T10:50Z**, no obris la PR abans de
-> **2026-11-28T10:50Z**. Publicar a npm **sí** es pot fer abans d'aquesta data.
+> repo tingui 24 h. Es va crear el **2026-11-27T10:50Z**, així que la finestra es va
+> complir el **2026-11-28T10:50Z** i a data d'avui (2026-12-01) ja no bloqueja res.
 
 ## 3. Contingut del tarball (verificació prèvia)
 
 ```bash
 npm run check   # node --check dels mòduls de lib/
-npm test        # 4 smoke suites
+npm test        # 5 smoke suites
 npm pack --dry-run
 ```
 
-El tarball ha de llistar (verificat el 2026-11-27):
+El tarball ha de llistar (verificat el 2026-12-01, versió 0.3.0):
 
-- `README.md`, `LICENSE`, `package.json`, `cordis.patch.yml`
+- `README.md` (anglès, l'idioma per defecte), `README.ca.md` (català), `README.zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `package.json`, `cordis.patch.yml`
 - `lib/` (index, client, config, gate, store, skill)
 - `skills/dsh-subagent-driven/` (SKILL.md, REFERENCE.md)
 - `locale/` (en.json, ca.json)
 - `assets/` (icon.svg per al bundle, icon.png **384×384** per al catàleg)
-- `docs/images/` (4 PNG: routing-flow, settings-panel, gate-read, agent-teams) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
+- `docs/images/` (4 PNG en català: routing-flow, settings-panel, gate-read, agent-teams) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
+- `docs/images/en/` i `docs/images/zh/` (les mateixes 4 PNG traduïdes a l'anglès i al xinès simplificat; 12 PNG en total)
+
+El camp `files` de `package.json` és exactament, en aquest ordre: `lib`, `assets`, `skills`,
+`locale`, `docs/images`, `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`,
+`CHANGELOG.md`, `LICENSE`.
 
 I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels renders, fora del paquet),
-`docs/research/`, `test/`, `.github/`, `.agent-teams/`, `.gitignore`. El camp `files` de
-`package.json` ja ho delimita; `docs/images` hi és i `docs/screenshots` no.
+`docs/verification/`, `docs/notes/`, `docs/research/`, `test/`, `.github/`,
+`.agent-teams/`, `.gitignore`. El camp `files` de `package.json` ja ho delimita;
+`docs/images` hi és i `docs/screenshots` no.
 
 ## 4. Publicació a npm (requereix confirmació explícita de l'usuari)
 
 ```bash
-# 1. Comprova la identitat i la versió (ha de ser 0.2.0, mai publicada abans)
+# 1. Comprova la identitat i la versió (ha de ser 0.3.0, mai publicada abans)
 npm whoami
 npm view dsh-subagent-routing version    # esperat: 404 fins a la primera publicació
 
 # 2. Verifica el tarball una última vegada
 npm pack --dry-run
 
-# 3. Publica el paquet unscoped (public per defecte; no cal publishConfig)
+# 3. Publica el paquet unscoped (publishConfig.access ja és "public"; --access public
+#    és redundant i explícit)
 npm publish --access public
 
 # 4. Verifica
-npm view dsh-subagent-routing version    # esperat: 0.2.0
+npm view dsh-subagent-routing version    # esperat: 0.3.0
 curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/dsh-subagent-routing
 # esperat: 200
 ```
 
 Notes:
 
-- El paquet és **unscoped**, així que `--access public` és redundant però explícit.
-- `private` ja és `false` a `package.json`; sense això npm refusaria publicar.
+- El paquet és **unscoped** i `publishConfig.access` és `public` a `package.json`; `--access public` és redundant però explícit.
+- `private` és `false` a `package.json`; sense això npm refusaria publicar.
 - `repository` és a `package.json` (necessari perquè les imatges relatives del README es renderitzin a npmjs.com).
 - Si el compte demana OTP (2FA), npm el sol·licitarà interactivament.
 
-## 5. PR al catàleg (requereix confirmació explícita; no abans de 2026-11-28T10:50Z)
+## 5. PR al catàleg (requereix confirmació explícita de l'usuari)
 
 ### 5.1 Contingut EXACT del fitxer (llest per enganxar)
 
@@ -152,6 +159,9 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
      - category: model
      ```
 
+> **Obrir aquesta PR és una acció de l'usuari**: aquest runbook no crea el fork, no
+> empeny la branca i no obre la PR. Cal confirmació explícita abans de fer res d'això.
+
 ### 5.3 Què comprova la CI de l'awesome
 
 - Nom del fitxer = slug de `url` (`AleixRocal__dsh-subagent-routing`).
@@ -169,12 +179,17 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
 ### 6.1 npm
 
 ```bash
-npm view dsh-subagent-routing version          # 0.2.0
+npm view dsh-subagent-routing version          # 0.3.0
 npm view dsh-subagent-routing repository.url   # git+https://github.com/AleixRocal/dsh-subagent-routing.git
 curl -s https://registry.npmjs.org/dsh-subagent-routing | head -c 200
 ```
 
-Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que les imatges del README es veuen.
+Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que:
+
+- La fila de badges de `README.md` (npm version, llicència MIT, `dsh-plugin`, Node ≥ 22, CI) es veu i enllaça on toca.
+- Els enllaços d'idioma (`README.md` / `README.ca.md` / `README.zh.md`) obren cada versió i no donen 404.
+- Les quatre imatges del README es veuen: les rutes `docs/images/...` viatgen dins del tarball.
+- El camp `icon` és `assets/icon.png`, el raster **384×384** que dibuixa la fitxa del catàleg (el catàleg refusa SVG).
 
 ### 6.2 Instal·lació en un perfil de prova
 
@@ -200,18 +215,22 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 
 | Situació | Comanda | Nota |
 |---|---|---|
-| Versió acabada de publicar amb un bug greu, encara sense usuaris | `npm unpublish dsh-subagent-routing@0.2.0` | npm només ho permet en una finestra curta (72 h) i si cap altre paquet en depèn; preferiu la deprecació |
-| Marcar una versió com a no recomanada | `npm deprecate dsh-subagent-routing@0.2.0 "Superseded by 0.2.1"` | La forma segura: no esborra res |
-| Publicar la correcció | `npm version patch && npm publish --access public` | puja a 0.2.1 i publica la correcció |
+| Versió acabada de publicar amb un bug greu, encara sense usuaris | `npm unpublish dsh-subagent-routing@0.3.0` | npm només ho permet en una finestra curta (72 h) i si cap altre paquet en depèn; preferiu la deprecació |
+| Marcar una versió com a no recomanada | `npm deprecate dsh-subagent-routing@0.3.0 "Superseded by 0.3.1"` | La forma segura: no esborra res |
+| Publicar la correcció | `npm version patch && npm publish --access public` | puja a 0.3.1 i publica la correcció |
 
 - Si cal retirar l'entrada del catàleg, és una altra PR a `awesome-dsh-plugin` (editar o treure el YAML).
 - **Mai** no esborreu una versió que un altre paquet pugui estar fent servir.
 
 ## 8. Publicació automàtica de versions (trusted publishing)
 
-La versió **0.2.0 es publica manualment ara** (vegeu §4). Per a les **següents**,
+La versió **0.3.0 es publica manualment ara** (vegeu §4). Per a les **següents**,
 hi ha un workflow `.github/workflows/release.yml` que publica sol en empènyer un tag,
 sense cap token de llarga durada (OIDC / trusted publishing).
+
+> **Empènyer el tag és una acció de l'usuari.** `npm version` crea el commit i el tag, i
+> `git push --follow-tags` dispara la publicació automàtica a npm: les dues requereixen
+> **confirmació explícita**. Aquest runbook no les executa.
 
 ### 8.1 Ritual de release
 
@@ -228,7 +247,8 @@ Què passa sol, un cop el tag `vX.Y.Z` arriba a GitHub:
 
 1. `release.yml` comprova que el tag (sense la `v`) coincideix amb `version` de `package.json`; si no, **falla** abans de publicar.
 2. Executa `npm run check` i `npm test`.
-3. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
+3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
+4. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
 
 ### 8.2 Configuració única a npmjs.com (només un cop)
 
@@ -263,11 +283,13 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `Verify tag matches package version` falla | el tag no coincideix amb `version` de package.json | `npm version` ja sincronitza els dos; si has fet el tag a mà, esborra'l (`git tag -d vX.Y.Z`) i torna a fer `npm version` |
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
-| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.2.1`) |
+| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.3.1`) |
 
 ## 9. Límit explícit
 
-Aquest runbook **no** publica res: totes les comandes de §4, §5 i §7 són propostes que
-**l'usuari aprova i executa**. La preparació (paquet publicable, CI, tests, README, aquest
-document) és l'únic que queda dins de l'abast del treball.
+Aquest runbook **no** publica res. `npm publish` (§4), l'empenta del tag de release (§8)
+i la PR al catàleg awesome-dsh-plugin (§5) són **tres accions independents i cadascuna
+requereix confirmació explícita de l'usuari**; les comandes de rollback de §7 també. La
+preparació (paquet publicable, CI, tests, README i aquest document) és l'únic que queda
+dins de l'abast del treball.
 

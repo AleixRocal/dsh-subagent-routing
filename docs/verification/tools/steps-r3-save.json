@@ -1,0 +1,63 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const p=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); if(p) p.click(); return 'ok' })()",
+  "label": "boot"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(async () => { for (let i=0;i<40;i++){ const t=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Subagent routing'); if(t){ t.click(); return 'opened' } await new Promise(r=>setTimeout(r,250)) } return 'not-found' })()",
+  "label": "open"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('[class*=row]')].filter(r=>/^explore/.test((r.textContent||'').trim())); const row=rows[0]; if(!row) return 'no-row'; const s=row.querySelector('select'); if(!s) return 'no-select'; s.value='strong'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'preset-drafted:'+s.value })()",
+  "label": "edit-preset"
+ },
+ {
+  "wait": 600
+ },
+ {
+  "eval": "(() => { const save=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save'); if(!save) return 'no-save'; if(save.disabled) return 'save-disabled'; save.click(); return 'save-clicked' })()",
+  "label": "save"
+ },
+ {
+  "wait": 2200
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({explore:j.config.presets.explore, overrides:j.overrides&&j.overrides.presets&&j.overrides.presets.explore}))",
+  "label": "config-after-save"
+ },
+ {
+  "eval": "(() => { const cb=[...document.querySelectorAll('input[type=checkbox]')].find(c=>{ const l=c.closest('label')||c.parentElement; return /Allow writing the model gate/.test((l&&l.textContent)||'') }); if(!cb) return 'no-checkbox'; if(!cb.checked) cb.click(); return 'checked:'+cb.checked })()",
+  "label": "manage-gate"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "(() => { const b=[...document.querySelectorAll('button')].find(x=>/Apply to the gate/.test(x.textContent||'')); if(!b) return 'no-apply'; if(b.disabled) return 'apply-disabled'; b.click(); return 'apply-clicked' })()",
+  "label": "apply"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config').then(r=>r.json()).then(j=>JSON.stringify({manageGate:j.config.manageGate, gate:j.gate, gateSource:j.gateSource, writable:j.config.manageGate}))",
+  "label": "gate-after"
+ },
+ {
+  "shot": "docs/verification/r3-05-settings-saved-gate.png"
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({patch:{presets:{explore:'flash',implement:'flash',test:'flash',refactor:'strong',debug:'strong',plan:'strong',review:'premium',migrate:'premium'}}})}).then(r=>r.json()).then(j=>JSON.stringify({restored:j.ok, explore:j.config.presets.explore}))",
+  "label": "restore"
+ }
+]

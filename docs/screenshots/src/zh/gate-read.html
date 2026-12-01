@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>gate</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2b3441;--text:#e6edf3;--muted:#9aa4b2;--dim:#7d8794;--accent:#388bfd;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}
+html,body{margin:0;width:1240px;height:548px;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:32px 36px 0}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:12.5px;margin:7px 0 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.cols{display:grid;grid-template-columns:392px 356px 372px;gap:32px;margin-top:26px;align-items:start}
+.col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 13px}
+.sup{display:flex;gap:10px;padding:7px 0;border-top:1px solid #222b38}
+.sup:first-child{border-top:0;padding-top:0}
+.num{flex:none;width:17px;height:17px;border-radius:5px;background:#1b2534;border:1px solid #2b3a50;color:#9ecbff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.sup b{font-size:11.5px;font-weight:600;display:block}
+.sup span{font-size:10.5px;color:var(--dim);line-height:1.45;display:block;margin-top:2px}
+.sup span b{display:inline;color:#d7dee8;font-weight:600}
+.state{padding:9px 0;border-top:1px solid #222b38}
+.state:first-of-type{border-top:0;padding-top:2px}
+.state .head{display:flex;align-items:center;gap:8px}
+.state .label{font-size:11.5px;font-weight:600}
+.state .val{font-size:10.5px;color:var(--dim);margin:4px 0 0 0;line-height:1.4}
+.verdict{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:9.5px;border-radius:999px;padding:1px 7px;margin-left:auto;border:1px solid #2b3441}
+.v-yes{color:var(--ok);border-color:#1f4d2e;background:#0d1f14}
+.v-no{color:var(--bad);border-color:#4d1f1f;background:#1f0d0d}
+.v-unk{color:var(--warn);border-color:#4d3d1f;background:#1f1a0d}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot-off{background:#4b5563}
+.dot-on{background:var(--ok)}
+.dot-null{background:#6b7280}
+.note{color:var(--dim);font-size:10.5px;line-height:1.5;margin-top:10px}
+.band{display:flex;align-items:center;gap:12px;margin-top:24px;border:1px solid #212a36;border-left:3px solid var(--warn);border-radius:8px;background:#121821;padding:11px 14px}
+.band b{font-size:12px;font-weight:600;white-space:nowrap}
+.band span{font-size:11.5px;color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;color:#9ecbff;background:#12233a;border:1px solid #1f3b5c;border-radius:4px;padding:0 4px;white-space:nowrap}
+</style></head>
+<body><div class="wrap">
+  <h1>子代理 gate 如何被读取</h1>
+  <p class="tag"><span class="mono">subagent-model-selection-settings</span> &#183; <span class="mono">{ enabled, allowedModels }</span> &#183; 这一行属于另一个插件：本插件只负责读取它，并在被允许时请求写入。</p>
+
+  <div class="cols">
+    <div>
+      <p class="col-label">四个读取面，按可靠性从高到低</p>
+      <div class="card">
+        <div class="sup"><span class="num">1</span><div><b>settings 注册表</b><span>settings.describe()；命名空间是<b>行 id</b>，不是插件名。</span></div></div>
+        <div class="sup"><span class="num">2</span><div><b>实时服务</b><span>subagentModelSelection.current()：会话当前已加载的值。</span></div></div>
+        <div class="sup"><span class="num">3</span><div><b>组合行</b><span>configEditor.entries()：配置档的扁平行列表，以及写入所需的条目。</span></div></div>
+        <div class="sup"><span class="num">4</span><div><b>loader 树</b><span>宽容遍历，用于未暴露上述任何来源的组合。</span></div></div>
+      </div>
+      <p class="note">如果四个读取面都没有结果，gate 就是 <b>null</b>。页面会显示「在此配置档中不可读」，并列出存在哪些服务（settings、行、服务），让下一步显而易见。</p>
+    </div>
+
+    <div>
+      <p class="col-label">取值及其含义</p>
+      <div class="card">
+        <div class="state">
+          <div class="head"><span class="dot dot-null"></span><span class="label">null</span><span class="verdict v-unk">unknown</span></div>
+          <p class="val">在此配置档中不可读 &#8594; 不要强行指定任何路由</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-off"></span><span class="label">enabled: false</span><span class="verdict v-no">no</span></div>
+          <p class="val">已停用（只允许父级的模型）</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-on"></span><span class="label">enabled: true + allowedModels</span><span class="verdict v-yes">yes</span></div>
+          <p class="val">已启用 &#183; N 条路由：如果路由表中的路由在其中 &#8594; permitted: yes</p>
+        </div>
+        <div class="state">
+          <div class="head"><span class="dot dot-on"></span><span class="label">enabled: true，路由不在列表中</span><span class="verdict v-no">no</span></div>
+          <p class="val">会话不接受它：选择一条被允许的路由，或保留父级的模型</p>
+        </div>
+      </div>
+      <p class="note">当 gate 不允许任何路由时 allowedRoutes() 返回 <b>null</b>，允许时返回路由列表。「no」与「不知道」之间的区别，正是页面不说谎的原因。</p>
+    </div>
+
+    <div>
+      <p class="col-label">如何修改</p>
+      <div class="card">
+        <div class="sup"><span class="num">1</span><div><b>开启「允许写入模型 gate」</b><span>manageGate: false 时该行保持只读；按钮保持禁用。</span></div></div>
+        <div class="sup"><span class="num">2</span><div><b>应用到 gate</b><span>三个级别的路由会被提议为 allowedModels。</span></div></div>
+        <div class="sup"><span class="num">3</span><div><b>由 Host 通过 config editor 写入</b><span>绝不手工编辑配置档的 YAML。如果没有编辑器，页面会说明原因。</span></div></div>
+      </div>
+      <p class="note">gate 改动<b>只影响新会话</b>：当前会话保持它打开时的策略。核验方式：<code>/dsh-subagent-routing gate</code> 与 <code>list_subagent_models</code>。</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <b>没有生效策略时</b>
+    <span>唯一允许的路由就是父级的路由。使用其他路由的 subagent 会以 <code>child LLM route &#8230; is not allowed for this Session</code> 失败。</span>
+  </div>
+</div></body></html>

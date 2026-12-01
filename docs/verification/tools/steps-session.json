@@ -1,0 +1,74 @@
+[
+ {
+  "goto": "http://127.0.0.1:58592/?token=g08suSpuS7daMrVCpO_6IDWPhPNAWNfb8wUoPZK3ODw",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c){c.click(); return 'dismissed'} return 'no-modal' })()",
+  "label": "dismiss"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "(() => { const el=[...document.querySelectorAll('button,[role=button],a')].find(e=>(e.textContent||'').includes('Correcció i README')); if(!el) return 'not-found'; el.click(); return 'opened:'+el.tagName })()",
+  "label": "open-session"
+ },
+ {
+  "wait": 4000
+ },
+ {
+  "eval": "JSON.stringify({badges: document.querySelectorAll('.sr-ind').length, label: (document.querySelector('.sr-ind-btn')||{}).ariaLabel || null, href: location.href, modal: !!document.querySelector('[class*=modal], [role=dialog][aria-label=Preview]'), body: document.body.innerText.slice(0,150)})",
+  "label": "session-state"
+ },
+ {
+  "shot": "docs/verification/05-session-composer-badge-1440x900.png"
+ },
+ {
+  "eval": "document.querySelector('.sr-ind-btn').click(); 'open'",
+  "label": "open-menu"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn').getBoundingClientRect(); const m=document.querySelector('.sr-menu').getBoundingClientRect(); const cr=document.querySelector('[contenteditable=true]'); const c=cr?cr.getBoundingClientRect():null; return JSON.stringify({badge:{top:b.top,bottom:b.bottom,left:b.left}, menu:{top:m.top,bottom:m.bottom,left:m.left,right:m.right,width:m.width,height:m.height}, viewport:{w:innerWidth,h:innerHeight}, menuAboveBadge:m.bottom<=b.top+1, overlapsComposer:c?(m.bottom>c.top):null, inViewport:m.left>=0&&m.right<=innerWidth&&m.top>=0&&m.bottom<=innerHeight, active:document.activeElement?document.activeElement.className:null, rows:document.querySelectorAll('.sr-menu-row').length, kinds:[...document.querySelectorAll('.sr-menu-row')].map(r=>r.getAttribute('data-kind')), iconsDistinct:new Set([...document.querySelectorAll('.sr-menu-icon')].map(i=>i.innerHTML)).size}) })()",
+  "label": "geo"
+ },
+ {
+  "shot": "docs/verification/06-menu-session-1440x900.png"
+ },
+ {
+  "key": "Escape",
+  "wait": 600
+ },
+ {
+  "eval": "JSON.stringify({afterEscape: document.querySelectorAll('.sr-menu').length, expanded: document.querySelector('.sr-ind-btn').getAttribute('aria-expanded'), focusOnBadge: document.activeElement===document.querySelector('.sr-ind-btn')})",
+  "label": "escape-cdp"
+ },
+ {
+  "eval": "(() => { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return 'dispatched' })()",
+  "label": "escape-synthetic"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "JSON.stringify({afterSyntheticEscape: document.querySelectorAll('.sr-menu').length})",
+  "label": "escape-synthetic-result"
+ },
+ {
+  "eval": "(() => { const el=[...document.querySelectorAll('button,[role=button],a')].find(e=>(e.textContent||'').trim()==='New Session'); if(!el) return 'no-new'; el.click(); return 'new-session-clicked' })()",
+  "label": "new-session"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "JSON.stringify({badgesInNewSession: document.querySelectorAll('.sr-ind').length, label:(document.querySelector('.sr-ind-btn')||{}).ariaLabel||null, href:location.href, editables:document.querySelectorAll('[contenteditable=true]').length})",
+  "label": "new-session-state"
+ },
+ {
+  "shot": "docs/verification/07-new-session-state-1440x900.png"
+ }
+]

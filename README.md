@@ -1,126 +1,153 @@
 <p align="center">
-  <img src="assets/icon.svg" width="72" height="72" alt="Icona del plugin: tres nivells connectats a una mateixa ruta">
+  <img src="assets/icon.svg" width="72" height="72" alt="Plugin icon: three levels connected to the same route">
 </p>
 
 # dsh-subagent-routing
 
-<p align="center"><b>Tria amb quin model corre cada subagent, i comprova que la sessió ho permet.</b></p>
-
 <p align="center">
-  <img src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5" alt="Plugin de DeepSeek Harness">
-  <img src="https://img.shields.io/badge/license-MIT-3fb950" alt="Llicència MIT">
-  <img src="https://img.shields.io/badge/node-%E2%89%A5%2022-388bfd" alt="Node 22 o superior">
+  <a href="README.md"><b>English</b></a> · <a href="README.ca.md">Català</a> · <a href="README.zh.md">中文</a>
 </p>
 
-El plugin aporta tres superfícies sobre la mateixa taula de routing, i una pàgina per editar-la:
+<p align="center">
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
+  <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
+  <img alt="DeepSeek Harness plugin" src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5">
+</p>
 
-- **La skill `dsh-subagent-driven`**, servida pel plugin amb la taula de routing generada a partir de la configuració viva.
-- **`/dsh-subagent-routing`** per veure l'estat, llistar presets, verificar les rutes contra el catàleg del proveïdor i fixar un nivell.
-- **L'eina `subagent_route`**, que respon amb la ruta d'un tipus de tasca i si la sessió la permet.
-- **La pàgina de configuració** a *Settings → Plugins*, per canviar els tres nivells, els presets i els interruptors, i per aplicar la taula al gate de subagents.
+<p align="center"><b>Choose which model each subagent runs with, and check that the session allows it.</b></p>
 
-La mateixa ruta és la que cal passar a cada membre d'Agent Teams: sense `provider`/`model` explícits, el membre hereta el model del pare.
+The plugin brings three surfaces over the same routing table, and one page to edit it:
 
-![Flux de routing](docs/images/routing-flow.png)
+- **The `dsh-subagent-driven` skill**, served by the plugin with the routing table generated from the live configuration.
+- **`/dsh-subagent-routing`** to see the status, list presets, verify the routes against the provider catalog and pin a level.
+- **The `subagent_route` tool**, which answers with the configured route for a task kind; session authorization is checked separately.
+- **The configuration page** under *Settings → Plugins*, to change the three levels, the presets and the toggles, and to apply the table to the subagent gate.
 
-<sub>**Diagrama del flux** (fet per a aquest README, no és una captura de l'app): un tipus de tasca entra a `subagent_route`, que retorna nivell, `provider/model` i `permitted`; la ruta es passa al `subagent`/`subagent_fork` o a cada membre d'Agent Teams. Font editable: `docs/screenshots/src/routing-flow.html`.</sub>
+That same route is what you have to pass to each Agent Teams member: without explicit `provider`/`model`, the member inherits the parent's model.
 
-> **In English:** a routing table for DSH subagents. Every task kind resolves to a level and a `provider/model` route; the plugin serves that table as a skill, a slash command and a `subagent_route` tool, and tells you whether the session's subagent gate allows the route.
+![Routing flow](docs/images/en/routing-flow.png)
 
-Si delegues feina a subagents (o a un equip d'Agent Teams) i vols que el cost segueixi la regla *plan strong, implement cheap, review strong* sense repetir el model a cada crida, aquest plugin és la taula i el control: la decisió es pren un cop, es llegeix de la configuració viva i arriba a l'agent.
+<sub>**Flow diagram** (made for this README, not a screenshot of the app): a task kind enters `subagent_route`, which returns the level, the `provider/model` and `permitted`; the route is passed to `subagent`/`subagent_fork` or to each Agent Teams member. Editable source: `docs/screenshots/src/en/routing-flow.html`.</sub>
 
-## Instal·lació
+> **In short:** a routing table for DSH subagents. Every task kind resolves to a level and a `provider/model` route; the plugin serves that table as a skill, a slash command and a `subagent_route` tool, and tells you whether the session's subagent gate allows the route.
 
-### Des del codi (l'única via disponible avui)
+If you delegate work to subagents (or to an Agent Teams team) and want the cost to keep following the *plan strong, implement cheap, review strong* rule without repeating the model on every call, this plugin is the table and the control: the decision is made once, it is read from the live configuration and it reaches the agent.
+
+## Installation
+
+### From source (the only way available today)
 
 ```bash
 git clone https://github.com/AleixRocal/dsh-subagent-routing.git
-# Linux i macOS
-dsh plugin --profile <perfil> add link:/ruta/al/clone
+# Linux and macOS
+dsh plugin --profile <profile> add link:/path/to/clone
 # Windows
-dsh plugin --profile <perfil> add link:C:/Users/<usuari>/pluguins_dsh/dsh-subagent-routing
+dsh plugin --profile <profile> add link:C:/Users/<user>/pluguins_dsh/dsh-subagent-routing
 ```
 
-`dsh plugin` passa els arguments a pnpm dins del directori del perfil, així que l'especificador `link:` deixa una dependència que apunta al checkout: els canvis al codi es veuen sense reinstal·lar. Comprova que el bundle queda llistat a `dsh.profile.bundles` del perfil (si no hi és, afegeix-hi `dsh-subagent-routing`) i obre una **sessió nova** perquè es recompongui i apareguin la comanda, la skill i la pàgina.
+`dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout: code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (if it is not there, add `dsh-subagent-routing`) and open a **new session** so that it is recomposed and the command, the skill and the page show up.
 
-### Des d'npm i del mercat (prevista)
+### From npm and the market (planned)
 
-> Encara **no publicat**: el paquet no és a npm ni al catàleg del mercat DSH. Quan ho sigui, la instal·lació serà la mateixa que la de qualsevol plugin publicat:
+> **Not published yet**: the package is not on npm or in the DSH market catalog. Once it is, installation will be the same as for any published plugin:
 
 ```bash
-dsh plugin --profile <perfil> add dsh-subagent-routing
+dsh plugin --profile <profile> add dsh-subagent-routing
 ```
 
-i l'entrada apareixerà a *Settings → Plugins → Discover* quan el catàleg la inclogui. Fins llavors, la via del codi és l'única que funciona.
+and the entry will appear under *Settings → Plugins → Discover* when the catalog includes it. Until then, the source route is the only one that works.
 
-Requereix DSH amb els serveis `skills`, `commands` i `webServer` (l'eina `subagent_route` s'afegeix si hi ha `tools`) i Node ≥ 22. El plugin no té dependències de runtime.
+Requires DSH with the `skills`, `commands` and `webServer` services (the `subagent_route` tool is added when `tools` is present) and Node ≥ 22. The plugin has no runtime dependencies.
 
-## Taula de routing
+## Routing table
 
-| Tipus de tasca (`kind`) | Què inclou | Nivell | Ruta |
+| Task kind (`kind`) | What it covers | Level | Route |
 |---|---|---|---|
-| `explore` | explorar repo, cerca, lectura | `flash` | `opencode-go/deepseek-v4.1-flash` |
-| `implement` | edició mecànica acotada | `flash` | `opencode-go/deepseek-v4.1-flash` |
-| `test` | escriure o reparar tests | `flash` | `opencode-go/deepseek-v4.1-flash` |
-| `refactor` | refactor multi-fitxer | `strong` | `opencode-go/deepseek-v4-pro` |
-| `debug` | bug subtil o causa desconeguda | `strong` | `opencode-go/deepseek-v4-pro` |
-| `plan` | planning i disseny | `strong` | `opencode-go/deepseek-v4-pro` |
-| `review` | review de diff o decisió crítica | `premium` | `opencode-go/kimi-k3` |
-| `migrate` | migració d'alt risc o segona opinió | `premium` | `opencode-go/kimi-k3` |
+| `explore` | explore repo, search, reading | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `implement` | scoped mechanical editing | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `test` | writing or repairing tests | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `refactor` | multi-file refactor | `strong` | `opencode-go/deepseek-v4-pro` |
+| `debug` | subtle bug or unknown cause | `strong` | `opencode-go/deepseek-v4-pro` |
+| `plan` | planning and design | `strong` | `opencode-go/deepseek-v4-pro` |
+| `review` | diff review or critical decision | `premium` | `opencode-go/kimi-k3` |
+| `migrate` | high-risk migration or second opinion | `premium` | `opencode-go/kimi-k3` |
 
-I els tres nivells:
+And the three levels:
 
-| Nivell | Model | Cost | Per a què |
+| Level | Model | Cost | For what |
 |---|---|---|---|
-| `flash` | DeepSeek V4.1 Flash | baix / volum | exploració, edicions simples, tests, boilerplate |
-| `strong` | DeepSeek V4 Pro | mitjà | refactors, bugs subtils, planning |
-| `premium` | Kimi K3 | alt / selectiu | review final, segona opinió, problemes encallats |
+| `flash` | DeepSeek V4.1 Flash | low / volume | exploration, simple edits, tests, boilerplate |
+| `strong` | DeepSeek V4 Pro | medium | refactors, subtle bugs, planning |
+| `premium` | Kimi K3 | high / selective | final review, second opinion, stuck problems |
 
-Aquesta és la configuració **per defecte** (la de `cordis.patch.yml`). La que mana és la viva: canviar un nivell canvia la ruta de tots els `kind` que el fan servir, i la taula de la skill es regenera quan la skill es carrega.
+This is the **default** configuration (the one in `cordis.patch.yml`). The one that rules is the live one: changing a level changes the route of every `kind` that uses it, and the skill's table is regenerated when the skill loads.
 
-## Configuració
+## Custom levels and roles
 
-![Pàgina de configuració del plugin](docs/images/settings-panel.png)
+Besides the three fixed levels, you can declare **custom levels** (`customLevels`) and **named roles** (`roles`) that point at them. They are two ordered maps, separate from the presets per task kind:
 
-<sub>**Render del component, no una captura de l'app en marxa:** el dibuix surt del CSS i del text reals de `lib/client.js`, amb els valors declarats al perfil. Font: `docs/screenshots/src/settings-panel.html`.</sub>
+- `customLevels` — *name → `provider/model`* map: new levels added to the usual three (`flash`/`strong`/`premium`), which cannot be removed or renamed (their route can be changed, though).
+- `roles` — *role name → level name* map: a name that selects a routing preset. The referenced level can be one of the three fixed ones or a custom one.
 
-| Control | Què fa |
+The `subagent_route` tool accepts `kind` **or** `role` (never both at once): with `role`, it resolves the role to its level and returns the route. Both sections are saved by **full replacement**: an omitted key deletes the entry, and an empty `{}` map deletes the whole section — the deletion persists after a restart, even if `cordis.patch.yml` declared the same key. The API rejects with `400` and a list of errors (`invalid`) any edit that would leave a role pointing at a level that does not exist (`dangling-level-reference`), that would delete a level still referenced by a role (`level-in-use`), unsafe or reserved names (`invalid-name`), collisions with the fixed levels/`kind`s, or malformed routes (`malformed-route`). Level and role names start with a lowercase letter and allow up to 64 characters: lowercase letters, digits, hyphens and underscores; `__proto__` and the like are excluded.
+
+## Configuration
+
+![Plugin configuration page](docs/images/en/settings-panel.png)
+
+<sub>**Component render, not a screenshot of the running app:** the drawing comes from the real CSS and text of `lib/client.js`, with the values declared in the profile. Source: `docs/screenshots/src/en/settings-panel.html`.</sub>
+
+| Control | What it does |
 |---|---|
-| Rutes per nivell | El model de cada nivell `flash` / `strong` / `premium`, com a `provider/model` |
-| Presets per tipus de tasca | Quin nivell toca per explorar, implementar, tests, refactor, debug, planificar, revisar i migrar |
-| Serveix la taula | Si la skill, la comanda i l'eina responen amb la taula o es queden neutres |
-| Genera la taula dins de la skill | Si la skill incrusta la taula generada en carregar-se |
-| Permet escriure el gate de models | Si el botó *Aplica al gate* pot tocar la política de subagents del perfil |
+| Routes per level | The model for each `flash` / `strong` / `premium` level, as `provider/model` |
+| Custom levels | Add a name and a route, edit the route or remove the level if no role uses it |
+| Roles | Add a name, select a fixed or custom level, change the level or remove the role |
+| Presets per task kind | Which level applies to exploring, implementing, tests, refactor, debug, planning, review and migrate |
+| Serve the table | Whether the skill, the command and the tool answer with the table or stay neutral |
+| Generate the table inside the skill | Whether the skill embeds the generated table when it loads |
+| Allow writing the model gate | Whether the *Apply to the gate* button may touch the profile's subagent policy |
 
-Els canvis es desen com a sobreescriptures de l'usuari a `~/.local/state/dsh-subagent-routing/settings.json`, per sobre del `config` declarat a `cordis.patch.yml`. El botó *Descartar els meus canvis* esborra aquest fitxer. El directori es pot canviar amb `DSH_SUBAGENT_ROUTING_STATE`.
+The route selectors keep every model in the catalog and accept hand-written routes, including ids with slashes (`custom/org/model`). Reassign or remove the roles before removing a level in use. *Save* persists both complete maps; *Apply to the gate* includes the fixed and custom routes, without duplicates. The presets per task kind keep pointing at the three fixed levels.
 
-### La comanda
+Changes are stored as user overrides in `~/.local/state/dsh-subagent-routing/settings.json`, on top of the `config` declared in `cordis.patch.yml`. The *Discard my changes* button deletes that file. The directory can be changed with `DSH_SUBAGENT_ROUTING_STATE`.
+
+Saving replaces the configuration file atomically. If the write or the replacement fails, the previous content is kept and the API/command returns an error; the page does not announce "Saved". A failed reset also returns an error. Only `ENOENT` initializes an empty configuration: read errors (`EACCES`, `EIO`), a directory where the file should be, invalid JSON or a JSON value that is not an object block the read and the merge without overwriting unknown data. An explicit reset without a patch may delete the corrupt file; a reset with a patch requires recovering the previous state first.
+
+`verify` distinguishes advertised routes (`✓`), models absent from the advertised catalog (`✗`, without discarding an exact lookup) and providers/catalogs that cannot be verified (`?`). None of these results proves session permissions.
+
+### The command
 
 ```text
-/dsh-subagent-routing — estat del routing de subagents
-  (sense arguments)  estat actual
-  presets            taula tasca → nivell → ruta
-  verify             comprova les 3 rutes contra el catàleg viu
-  set <nivell> <ruta>  fixa flash|strong|premium a provider/model
-  gate               estat del gate de subagents i com canviar-lo
-  reset              descarta les meves sobreescriptures
+/dsh-subagent-routing — subagent routing status
+  (no arguments)      current status
+  presets             task → level → route table
+  verify              checks the fixed and custom routes against the live catalog
+  set <level> <route>   pins flash|strong|premium to provider/model
+  role <name> <level>   pins a role to an existing level
+  gate                subagent gate status and how to change it
+  reset               discards my overrides
 ```
 
-Exemple de sortida amb la configuració per defecte i un gate que permet les tres rutes:
+Example output with the default configuration and a gate that allows the three routes:
 
 ```text
 $ /dsh-subagent-routing
-Routing: actiu
+Routing: active
   flash    opencode-go/deepseek-v4.1-flash
   strong   opencode-go/deepseek-v4-pro
   premium  opencode-go/kimi-k3
-Gate de subagents: activat · 3 ruta(es): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
+Subagent gate: enabled · 3 route(s): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
 Presets: explore=flash implement=flash test=flash refactor=strong debug=strong plan=strong review=premium migrate=premium
 ```
 
 ```text
 $ /dsh-subagent-routing presets
-Tasca        Nivell   Ruta
+Task         Level    Route
   explore    flash    opencode-go/deepseek-v4.1-flash
   implement  flash    opencode-go/deepseek-v4.1-flash
   test       flash    opencode-go/deepseek-v4.1-flash
@@ -131,109 +158,123 @@ Tasca        Nivell   Ruta
   migrate    premium  opencode-go/kimi-k3
 ```
 
-## El gate de subagents
+## The subagent gate
 
-![Com es llegeix el gate de subagents](docs/images/gate-read.png)
+![How the subagent gate is read](docs/images/en/gate-read.png)
 
-<sub>**Diagrama del gate** (fet per a aquest README): les quatre superfícies de lectura, què significa cada valor i el camí d'escriptura. Font: `docs/screenshots/src/gate-read.html`.</sub>
+<sub>**Gate diagram** (made for this README): the four read surfaces, what each value means and the write path. Source: `docs/screenshots/src/en/gate-read.html`.</sub>
 
-Que una ruta existeixi i que la sessió la permeti són dues coses diferents. Qui decideix la segona és la política `subagent-model-selection` (`{ enabled, allowedModels }`), una fila d'un altre plugin:
+Whether a route exists and whether the session allows it are two different things. The one that decides the second is the `subagent-model-selection` policy (`{ enabled, allowedModels }`), a row from another plugin:
 
-- Si està desactivada, un subagent només pot córrer amb el model del pare.
-- Si està activada, només amb les rutes que enumera.
-- Si no es pot llegir en aquest perfil, el plugin ho diu i no endevina: `permitted: "unknown"`.
-- **Els canvis de gate només afecten sessions noves.** La pàgina ho recorda i la comanda `/dsh-subagent-routing gate` ho explica.
+- If it is disabled, a subagent can only run with the parent's model.
+- If it is enabled, only with the routes it lists.
+- If it cannot be read in this profile, the plugin says so and does not guess: `permitted: "unknown"`.
+- **Gate changes only affect new sessions.** The page reminds you of it and the `/dsh-subagent-routing gate` command explains it.
 
-El plugin llegeix el gate per quatre vies, de la més fiable a la menys: el registre de settings (on el namespace és l'**id de la fila**, no el nom del plugin), el servei viu `subagentModelSelection`, la llista plana de files de l'editor de configuració, i finalment un recorregut tolerant de l'arbre del loader. La línia *Llegit de:* distingeix aquestes quatre superfícies amb etiquetes diferents (`registre de settings`, `servei viu`, `fila composta` i `arbre del loader`). Quan *Permet escriure el gate* està activat, el botó *Aplica al gate* el desa mitjançant l'editor de configuració del perfil; si el perfil no en té, la pàgina reporta el motiu i no toca cap fitxer de perfil a mà.
+The plugin reads the gate through four surfaces, from the most reliable to the least: the settings registry (where the namespace is the **row id**, not the plugin name), the live `subagentModelSelection` service, the flat list of rows in the configuration editor, and finally a tolerant walk of the loader tree. The *Read from:* line distinguishes these four surfaces with different labels (`settings registry`, `live service`, `composed row` and `loader tree`). When *Allow writing the model gate* is on, the *Apply to the gate* button saves it through the profile's configuration editor; if the profile has none, the page reports the reason and does not touch any profile file by hand.
 
 ```text
 $ /dsh-subagent-routing gate
-Gate de subagents: activat · 3 ruta(es): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
-Llegit de: registre de settings del perfil
-Rutes que vol aquesta taula: opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
-Canvia'l a Settings → Plugins → Plugin configuration → Subagent, o activa «manageGate» i fes-ho des de la pàgina d'aquest plugin.
-Els canvis de gate apliquen a sessions noves.
+Subagent gate: enabled · 3 route(s): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
+Read from: profile settings registry
+Routes this table wants: opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
+Change it in Settings → Plugins → Plugin configuration → Subagent, or turn on `manageGate` and do it from this plugin's page.
+Gate changes apply to new sessions.
 ```
 
-La línia *Llegit de:* diu quina de les quatre superfícies ha respost. Si no en respon cap, el gate surt com a *no llegible en aquest perfil* i la pàgina afegeix quins serveis existeixen perquè el següent pas sigui obvi.
+The *Read from:* line says which of the four surfaces answered. If none answers, the gate shows as *not readable in this profile* and the page adds which services exist so that the next step is obvious.
 
 ## Agent Teams
 
-![Agent Teams: la ruta de cada membre](docs/images/agent-teams.png)
+![Agent Teams: each member's route](docs/images/en/agent-teams.png)
 
-<sub>**Diagrama d'herència** (fet per a aquest README): un membre sense `provider`/`model` explícits hereta la ruta del pare, encara que la taula digui una altra cosa. Font: `docs/screenshots/src/agent-teams.html`.</sub>
+<sub>**Inheritance diagram** (made for this README): a member without explicit `provider`/`model` inherits the parent's route, even if the table says otherwise. Source: `docs/screenshots/src/en/agent-teams.html`.</sub>
 
-Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explícit: crear l'equip no consulta aquesta taula. Perquè el routing arribi de veritat, calen dues passes:
+An Agent Teams member **inherits the parent's route** if it receives no explicit model: creating the team does not consult this table. For routing to actually arrive, two steps are needed:
 
-1. Demanar la ruta a `subagent_route` amb el tipus de feina del membre.
-2. Passar `provider` i `model` explícits a `agent_teams_add_member`, o a cada `plan.members` si l'equip es crea amb el pla.
+1. Ask `subagent_route` for the route with the member's kind of work.
+2. Pass explicit `provider` and `model` to `agent_teams_add_member`, or to each `plan.members` if the team is created with the plan.
 
-| Rol habitual del membre | Tipus de feina (`kind`) | Nivell |
+| Usual member role | Kind of work (`kind`) | Level |
 |---|---|---|
-| explorador, investigador | `explore` | `flash` |
-| implementador, reparador | `implement` | `flash` |
-| qui escriu o arregla tests | `test` | `flash` |
-| dissenyador del pla | `plan` | `strong` |
-| depurador de bugs subtils | `debug` | `strong` |
-| revisor, segona opinió | `review` | `premium` |
+| explorer, investigator | `explore` | `flash` |
+| implementer, fixer | `implement` | `flash` |
+| whoever writes or repairs tests | `test` | `flash` |
+| plan designer | `plan` | `strong` |
+| subtle-bug debugger | `debug` | `strong` |
+| reviewer, second opinion | `review` | `premium` |
 
-Si `subagent_route` torna `permitted: "no"` o `"unknown"`, no forcis la ruta: deixa el membre amb el model del pare i digues-ho a l'informe.
+If `subagent_route` returns `permitted: "unknown"`, check `list_subagent_models` to confirm the session authorization. If you cannot confirm the exact route, do not force it: leave the member with the parent's model and say so in the report.
 
-## Verificació i desenvolupament
+## Verification and development
 
 ```bash
-npm run check   # node --check de lib/index.js, client.js, config.js, store.js i gate.js
-npm test        # config-smoke, gate-smoke, store-smoke i skill-smoke
+npm run check   # node --check of lib/index.js, client.js, config.js, store.js and gate.js
+npm test        # config-smoke, gate-smoke, store-smoke and skill-smoke
 ```
 
-Els tests no necessiten cap Harness en marxa:
+The tests need no running Harness:
 
-- `config-smoke` — routing pur: valors per defecte, rutes mal formades, resolució de presets, verificació contra un catàleg fals i taula de la skill.
-- `gate-smoke` — les quatre superfícies de lectura del gate, els diagnòstics i l'escriptura a través de l'editor (amb serveis falsos).
-- `store-smoke` — sobreescriptures i fusió parcial, en un directori temporal, sense tocar l'estat real.
-- `skill-smoke` — la skill serveix el Markdown del paquet amb el marcador de la taula substituït i segueix la configuració.
+- `config-smoke` — pure routing: default values, malformed routes, preset resolution, verification against a fake catalog and the skill table.
+- `gate-smoke` — the four gate read surfaces, the diagnostics and the write through the editor (with fake services).
+- `store-smoke` — overrides and partial merge, in a temporary directory, without touching the real state.
+- `skill-smoke` — the skill serves the package Markdown with the table marker replaced and follows the configuration.
 
-Abans de publicar, mira què viatjarà al paquet:
+Before publishing, look at what will travel in the package:
 
 ```bash
 npm pack --dry-run
 ```
 
-El tarball ha de llistar `lib/`, `skills/`, `locale/`, `assets/`, `cordis.patch.yml`, `README.md` i les quatre imatges de `docs/images/`: una imatge del README que no viatgi al paquet surt trencada al detall del plugin a npm i a Discover.
+The tarball must list `lib/`, `skills/`, `locale/`, `assets/`, `cordis.patch.yml`, `README.md` and the four images in `docs/images/`: a README image that does not travel in the package shows up broken on the plugin detail page on npm and in Discover.
 
-## Limitacions conegudes
+## Catalog and authorization
 
-- El catàleg de models surt del proveïdor configurat; si el perfil no n'exposa cap, la pàgina accepta rutes escrites a mà.
-- *Verificar* comprova que la ruta **existeixi**; no fa una crida real al model. La prova de foc real és llençar un `subagent` amb la ruta i veure que no falla amb `is not allowed for this Session`.
-- Un gate que no es pot llegir en aquest perfil és un fet, no un error: `permitted` queda en `unknown` i el plugin no l'endevina mai.
-- `kimi-k3` no té la retenció zero verificada en aquesta instal·lació: tracta'l com a no-ZDR.
+The plugin's selector enumerates the adapters registered with `llm.listProviders()` and all their advertised models with `llm.listModels(provider)`; it does not filter by the presets or by the gate. The `listConfigurableProviders()` directory only adds configurable providers that are not registered yet. Those have no adapter available to enumerate models. A catalog that fails is distinguished from an empty catalog, and the other providers stay available. If `listProviders()` fails or is unavailable, entries known only from the directory have `registered: null` (registration unknown), not `false`; only a successful enumeration can confirm that a provider is not registered.
 
-## Estructura del repositori
+Ids are kept exact: in `custom/org/model`, the provider is `custom` and the model is `org/model`. You can write custom routes supported by the adapter even if they are not advertised; verification only confirms presence in the catalog, not absence or runnability. Registering an adapter does not prove valid credentials either.
+
+`list_subagent_models` shows only the routes authorized for the session, **not** the full catalog. The page shows the profile gate, not a proof of the current session's permissions. To avoid false positives, `subagent_route` returns `permitted: "unknown"` while the plugin has no reliable read of the session authorization; check the route with `list_subagent_models` before delegating explicitly. Selecting or saving a route does not modify the gate. Writing the gate still requires `manageGate` and the host editor.
+
+Contracts checked against the DSH `0.2.2-rc.5` installation: `@deepseek-ai/dsh-llm/lib/index.js` (`listProviders`, `listConfigurableProviders`, `listModels`) and `@deepseek-ai/dsh-tool-subagent/lib/index.js` (policy in the session projection and filtered discovery). The upstream `master` consulted reads the live gate, whereas this installation keeps the policy in a session projection. Other versions may enforce the gate differently; the plugin does not replace the host's decision. This change only affects the plugin's route selector, not the native DSH selector.
+
+## Known limitations
+
+- The model catalog comes from the configured provider; if the profile exposes none, the page accepts hand-written routes.
+- *Verify* checks that the route is **advertised in the catalog**; it does not make a real call to the model. The real test is launching a `subagent` with the route and seeing that it does not fail with `is not allowed for this Session`.
+- A gate that cannot be read in this profile is a fact, not an error: `permitted` stays `unknown` and the plugin never guesses it.
+- `kimi-k3` does not have zero retention verified in this installation: treat it as non-ZDR.
+
+## Repository structure
 
 ```text
 lib/
-  index.js     host: skill, comanda, API de la pàgina i eina subagent_route
-  client.js    pàgina de configuració (slots plugins.row.config i plugins.bundle.config)
-  config.js    lògica pura: nivells, presets, rutes, taula de la skill, verificació
-  gate.js      lectura i escriptura del gate de subagents
-  store.js     sobreescriptures de l'usuari
-  skill.js     provider de la skill, amb la taula generada
-skills/dsh-subagent-driven/  cos de la skill i REFERENCE.md
-locale/        metadades de visualització (en, ca)
-assets/        icona SVG (bundle) i PNG raster (catàleg)
-docs/images/   imatges del README, amb rutes relatives
-docs/screenshots/src/  fonts HTML dels renders
-test/          smoke tests sense Harness
-cordis.patch.yml  fila del loader i configuració per defecte
+  index.js     host: skill, command, page API and the subagent_route tool
+  client.js    configuration page (plugins.row.config and plugins.bundle.config slots)
+  config.js    pure logic: levels, presets, routes, skill table, verification
+  gate.js      subagent gate read and write
+  store.js     user overrides
+  skill.js     skill provider, with the generated table
+skills/dsh-subagent-driven/  skill body and REFERENCE.md
+locale/        display metadata (en, ca)
+assets/        SVG icon (bundle) and raster PNG (catalog)
+docs/images/   README images, with relative paths
+docs/screenshots/src/  HTML sources of the renders
+test/          smoke tests without a Harness
+cordis.patch.yml  loader row and default configuration
 ```
 
-## Contribució
+## Contributing
 
-- Fes `npm run check && npm test` abans d'obrir una PR.
-- La lògica de routing viu només a `lib/config.js`: si un canvi afecta la taula, els presets o el veredicte, l'ha de poder provar el smoke test sense serveis.
-- Els textos de la pàgina van en parelles: les claus catalanes a `lib/client.js` i la traducció a `locale/`; les metadades, a `locale/en.json` i `locale/ca.json`.
-- Les imatges del README es generen des de `docs/screenshots/src/`; la comanda és a `docs/screenshots/README.md`. No editïs els PNG a mà.
+- Run `npm run check && npm test` before opening a PR.
+- The routing logic lives only in `lib/config.js`: if a change affects the table, the presets or the verdict, the smoke test must be able to prove it without services.
+- The page texts come in pairs: the Catalan keys in `lib/client.js` and the translation in `locale/`; the metadata, in `locale/en.json` and `locale/ca.json`.
+- The README images are generated from `docs/screenshots/src/`; the command is in `docs/screenshots/README.md`. Do not edit the PNGs by hand.
 
-## Llicència
+## License
 
-MIT (camp `license` de `package.json`). Issues i propostes: [github.com/AleixRocal/dsh-subagent-routing/issues](https://github.com/AleixRocal/dsh-subagent-routing/issues).
+MIT (the `license` field of `package.json`). Issues and proposals: [github.com/AleixRocal/dsh-subagent-routing/issues](https://github.com/AleixRocal/dsh-subagent-routing/issues).
+
+<p align="center">
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh"></a>
+</p>
