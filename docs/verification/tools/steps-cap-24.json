@@ -1,0 +1,31 @@
+[
+ {
+  "goto": "http://127.0.0.1:49592/?token=B9RGqdorE8R38i85z8oykcQzzXrEYdz9i7Eblk-70Gs",
+  "wait": 11000
+ },
+ {
+  "label": "picker",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/Choose workspace/i.test(x.textContent||''));if(!b)return 'no-picker';b.click();return 'ok'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "items",
+  "eval": "JSON.stringify([...document.querySelectorAll('[role=menuitem],button,li')].map(e=>(e.textContent||'').trim()).filter(t=>t&&t.length<40).slice(0,20))"
+ },
+ {
+  "label": "add",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=menuitem],li')].find(x=>/Add workspace/i.test(x.textContent||''));if(!b)return 'no-add';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "label": "dialog",
+  "eval": "JSON.stringify({dialogs:[...document.querySelectorAll('[role=dialog]')].map(d=>d.innerText.slice(0,300)), inputs:[...document.querySelectorAll('input')].map(i=>({ph:i.placeholder,type:i.type}))})"
+ },
+ {
+  "shot": "docs/verification/cap-20-addws.png"
+ }
+]

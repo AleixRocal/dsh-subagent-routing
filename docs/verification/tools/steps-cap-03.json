@@ -1,0 +1,20 @@
+[
+ {
+  "goto": "http://127.0.0.1:51573/?token=E9fKi3lDyZ2fyaaaysAxDIu8-nYm2IFZbPWeFAI2je0",
+  "wait": 6000
+ },
+ {
+  "label": "open-picker",
+  "eval": "(()=>{const e=[...document.querySelectorAll('button,[role=button]')].find(x=>/Choose workspace/i.test(x.textContent||''));if(!e)return 'no-picker';e.click();return 'ok'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "label": "items",
+  "eval": "JSON.stringify([...document.querySelectorAll('[role=menuitem],[role=option],li,button')].map(e=>(e.textContent||'').trim()).filter(t=>t&&t.length<60).slice(0,60))"
+ },
+ {
+  "shot": "docs/verification/cap-01-picker.png"
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "goto": "http://127.0.0.1:64938/?token=bawDWyc_U7OqZaKcJLdjVMq8Fx4yyfiuHMGLyYFRHA0",
+  "wait": 9000
+ },
+ {
+  "label": "urls",
+  "eval": "JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/\\/plugins\\//.test(n)))"
+ }
+]

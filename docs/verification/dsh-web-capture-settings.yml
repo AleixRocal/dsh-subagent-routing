@@ -1,0 +1,6 @@
+# Capture-only overlay for the installed-profile host (t7): the plugin arrives as
+# a profile dependency (see .capture/home/profiles/capture/package.json); this
+# overlay only turns on the Agent Teams panel so member routes can be captured.
+- id: agent-teams
+  config:
+    enabled: true

@@ -1,0 +1,27 @@
+[
+ {
+  "locale": "en-US"
+ },
+ {
+  "goto": "http://127.0.0.1:62513/?token=IWfE-6X22oog3rBRpCPWsdgkeTEkS1IiSKCHKCqFpKY",
+  "wait": 10000
+ },
+ {
+  "label": "lang",
+  "eval": "JSON.stringify({nav:navigator.language, btn:[...document.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')).filter(Boolean).filter(t=>/session/i.test(t)).slice(0,4)})"
+ },
+ {
+  "label": "new",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/New session in dsh-subagent-routing/i.test(x.getAttribute('aria-label')||''));if(!b)return 'no-btn';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 8000
+ },
+ {
+  "label": "state",
+  "eval": "JSON.stringify({badge:document.querySelectorAll('.sr-ind').length, label:document.querySelector('.sr-ind-btn')?.getAttribute('aria-label')?.slice(0,200), tail:document.body.innerText.slice(-300)})"
+ },
+ {
+  "shot": "docs/verification/cap-07-en-session.png"
+ }
+]

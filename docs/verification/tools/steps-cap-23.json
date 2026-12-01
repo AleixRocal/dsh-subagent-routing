@@ -1,0 +1,56 @@
+[
+ {
+  "goto": "http://127.0.0.1:59779/?token=5094bN9Faq5eNaw0eqACwIRTU8yTJvpnWJI7JvegHbg",
+  "wait": 11000
+ },
+ {
+  "label": "focus",
+  "eval": "(()=>{const ed=document.querySelector('[contenteditable=true],textarea');if(!ed)return 'no-editor';ed.focus();ed.click();return 'focused'})()"
+ },
+ {
+  "type": "hola"
+ },
+ {
+  "press": "Enter",
+  "wait": 1000
+ },
+ {
+  "wait": 14000
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "badge",
+  "eval": "JSON.stringify({n:document.querySelectorAll('.sr-ind').length, label:document.querySelector('.sr-ind-btn')?.getAttribute('aria-label'), box:(()=>{const r=document.querySelector('.sr-ind')?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}:null})()})"
+ },
+ {
+  "shot": "docs/images/en/composer-badge.png"
+ },
+ {
+  "label": "open",
+  "eval": "(()=>{const b=document.querySelector('.sr-ind-btn');if(!b)return 'no-badge';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "label": "menu",
+  "eval": "JSON.stringify({rows:document.querySelectorAll('.sr-menu-row').length, text:document.querySelector('.sr-menu')?.innerText})"
+ },
+ {
+  "shot": "docs/images/en/composer-menu.png"
+ },
+ {
+  "shotSelector": ".sr-menu",
+  "file": "docs/verification/crop-menu-en.png",
+  "scale": 3
+ }
+]

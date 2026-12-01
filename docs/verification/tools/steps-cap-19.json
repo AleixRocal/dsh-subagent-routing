@@ -1,0 +1,20 @@
+[
+ {
+  "goto": "http://127.0.0.1:62513/?token=IWfE-6X22oog3rBRpCPWsdgkeTEkS1IiSKCHKCqFpKY",
+  "wait": 10000
+ },
+ {
+  "label": "new",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/New session in dsh-subagent-routing/.test(x.getAttribute('aria-label')||''));if(!b)return 'no-btn';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 8000
+ },
+ {
+  "label": "state",
+  "eval": "JSON.stringify({badge:document.querySelectorAll('.sr-ind').length, tail:document.body.innerText.slice(-500)})"
+ },
+ {
+  "shot": "docs/verification/cap-06-session.png"
+ }
+]

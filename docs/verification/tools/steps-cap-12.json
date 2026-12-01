@@ -1,0 +1,10 @@
+[
+ {
+  "goto": "http://127.0.0.1:64938/?token=bawDWyc_U7OqZaKcJLdjVMq8Fx4yyfiuHMGLyYFRHA0",
+  "wait": 10000
+ },
+ {
+  "label": "scripts",
+  "eval": "(async()=>{const srcs=[...document.querySelectorAll('script[src]')].map(x=>x.src);const out=[];for(const s of srcs){let hit='';try{const t=await (await fetch(s)).text();hit=JSON.stringify({len:t.length,sub:t.includes('subagent-routing'),ind:t.includes('subagent-routing:indicator'),srInd:t.includes('sr-ind')});}catch(e){hit='err '+e.message}out.push({s:s.slice(0,120),hit})}return JSON.stringify(out)})()"
+ }
+]

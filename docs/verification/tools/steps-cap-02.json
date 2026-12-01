@@ -1,0 +1,24 @@
+[
+ {
+  "goto": "http://127.0.0.1:51573/?token=E9fKi3lDyZ2fyaaaysAxDIu8-nYm2IFZbPWeFAI2je0",
+  "wait": 6000
+ },
+ {
+  "label": "cands",
+  "eval": "JSON.stringify([...document.querySelectorAll('a,button,[role=button],[role=treeitem]')].filter(e=>/dsh-subagent-routing/.test(e.textContent||'')).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,80),txt:(e.textContent||'').trim().slice(0,60)})))"
+ },
+ {
+  "label": "click",
+  "eval": "(()=>{const e=[...document.querySelectorAll('a,button,[role=button],[role=treeitem]')].find(x=>/dsh-subagent-routing/.test(x.textContent||''));if(!e)return 'none';e.click();return 'clicked '+e.tagName})()"
+ },
+ {
+  "wait": 5000
+ },
+ {
+  "label": "after",
+  "eval": "JSON.stringify({badge:!!document.querySelector('.sr-ind'),text:document.body.innerText.slice(0,600),composer:[...document.querySelectorAll('textarea,[contenteditable=true]')].length})"
+ },
+ {
+  "shot": "docs/verification/cap-00-check.png"
+ }
+]

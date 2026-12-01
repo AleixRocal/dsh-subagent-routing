@@ -1,0 +1,28 @@
+# Capture-only overlay (t7): boots a real DSH Web host from this working tree
+# with the plugin mounted, and moves the session log root to a temp directory.
+- id: session-persistence-jsonl
+  config:
+    root: "C:/Users/Aleix/AppData/Local/Temp/dsh-subagent-routing-capture/sessions"
+- insert:
+    - id: dsh-subagent-routing
+      name: "C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing/lib/index.js"
+      config:
+        enabled: true
+        injectTable: true
+        manageGate: true
+        levels:
+          flash: opencode-go/deepseek-v4.1-flash
+          strong: opencode-go/deepseek-v4-pro
+          premium: opencode-go/kimi-k3
+        presets:
+          explore: flash
+          implement: flash
+          test: flash
+          refactor: strong
+          debug: strong
+          plan: strong
+          review: premium
+          migrate: premium
+        customLevels: {}
+        roles: {}
+        efforts: {}

@@ -1,0 +1,38 @@
+[
+ {
+  "goto": "http://127.0.0.1:57024/?token=0oIbDpW49kq_19qZHBvvPs92cTiP6EyHyzy7JX4afXg",
+  "wait": 12000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));if(!b)return 'no';b.click();return 'ok'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/Subagent routing/i.test(x.textContent||''));if(!b)return 'no-row';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "scroll",
+  "eval": "(()=>{const m=document.querySelector('[class*=scroller],[class*=content],main');if(m)m.scrollTop=m.scrollHeight;window.scrollTo(0,document.body.scrollHeight);return 'ok'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "label": "page",
+  "eval": "JSON.stringify({sr:document.querySelectorAll('[class*=sr-]').length, selects:document.querySelectorAll('select').length, text:document.body.innerText.slice(0,1200)})"
+ },
+ {
+  "shot": "docs/verification/cap-24-detail.png"
+ }
+]

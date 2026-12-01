@@ -1,0 +1,38 @@
+[
+ {
+  "goto": "http://127.0.0.1:49592/?token=B9RGqdorE8R38i85z8oykcQzzXrEYdz9i7Eblk-70Gs",
+  "wait": 11000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it|Close|Entendido|Continuar/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}const c=document.querySelector('[role=dialog] button[aria-label]');if(c){c.click();return 'closed-x'}return 'none'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));if(!b)return 'no-plugins';b.click();return 'ok'})()"
+ },
+ {
+  "wait": 3500
+ },
+ {
+  "label": "page",
+  "eval": "document.body.innerText.slice(0,1600)"
+ },
+ {
+  "label": "row",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/Subagent routing/i.test(x.textContent||''));if(!b)return 'no-row';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 4000
+ },
+ {
+  "label": "settings",
+  "eval": "JSON.stringify({sr:document.querySelectorAll('[class*=sr-]').length, text:document.body.innerText.slice(0,1800)})"
+ },
+ {
+  "shot": "docs/verification/cap-21-settings-raw.png"
+ }
+]

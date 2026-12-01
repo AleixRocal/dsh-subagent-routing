@@ -1,0 +1,17 @@
+[
+ {
+  "hook": "window.__errs=[];addEventListener('error',e=>__errs.push('error: '+(e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('reject: '+(e.reason&&e.reason.message||e.reason)));"
+ },
+ {
+  "goto": "http://127.0.0.1:64938/?token=bawDWyc_U7OqZaKcJLdjVMq8Fx4yyfiuHMGLyYFRHA0",
+  "wait": 9000
+ },
+ {
+  "label": "errs",
+  "eval": "JSON.stringify(window.__errs||[])"
+ },
+ {
+  "label": "slot",
+  "eval": "document.querySelector('[data-slot=\"conversation.input.left\"]')?.innerHTML?.length"
+ }
+]
