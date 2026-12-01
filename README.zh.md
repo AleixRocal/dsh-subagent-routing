@@ -212,7 +212,7 @@ gate 改动应用于新会话。
 
 ```bash
 npm run check   # 对 lib/index.js、client.js、config.js、store.js 与 gate.js 执行 node --check
-npm test        # config-smoke、gate-smoke、store-smoke 与 skill-smoke
+npm test        # config-smoke、gate-smoke、store-smoke、skill-smoke 与 client-smoke
 ```
 
 测试不需要任何运行中的 Harness：
@@ -221,6 +221,7 @@ npm test        # config-smoke、gate-smoke、store-smoke 与 skill-smoke
 - `gate-smoke` — gate 的四个读取面、诊断信息，以及通过编辑器写入（使用伪造服务）。
 - `store-smoke` — 在临时目录中测试覆盖与部分合并，不触碰真实状态。
 - `skill-smoke` — skill 提供包内的 Markdown，替换表标记，并跟随配置。
+- `client-smoke` — 配置页 bundle 通过桩模块加载器载入，用伪造的 React 与 Cordis 上下文固定组合区徽标、其类型菜单与注册契约。
 
 发布之前，看看包里会带上什么：
 
@@ -228,7 +229,7 @@ npm test        # config-smoke、gate-smoke、store-smoke 与 skill-smoke
 npm pack --dry-run
 ```
 
-tarball 应列出 `lib/`、`skills/`、`locale/`、`assets/`、`cordis.patch.yml`、`README.md` 以及 `docs/images/` 中的四张图片：如果 README 引用的图片没有随包发布，它在 npm 的插件详情页与 Discover 中就会显示为破图。
+tarball 应列出 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `icon.svg` 与 catalog 用的 **384×384** `icon.png`）、`cordis.patch.yml`、`README.md`、`README.ca.md`、`README.zh.md`、`CHANGELOG.md`、`LICENSE`，以及 `docs/images/` 中的 12 张图片（`docs/images/`、`docs/images/en/` 与 `docs/images/zh/` 各四张）：如果 README 引用的图片没有随包发布，它在 npm 的插件详情页与 Discover 中就会显示为破图。
 
 ## 目录与授权
 

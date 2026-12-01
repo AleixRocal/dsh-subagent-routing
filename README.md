@@ -210,7 +210,7 @@ If `subagent_route` returns `permitted: "unknown"`, check `list_subagent_models`
 
 ```bash
 npm run check   # node --check of lib/index.js, client.js, config.js, store.js and gate.js
-npm test        # config-smoke, gate-smoke, store-smoke and skill-smoke
+npm test        # config-smoke, gate-smoke, store-smoke, skill-smoke and client-smoke
 ```
 
 The tests need no running Harness:
@@ -219,6 +219,7 @@ The tests need no running Harness:
 - `gate-smoke` — the four gate read surfaces, the diagnostics and the write through the editor (with fake services).
 - `store-smoke` — overrides and partial merge, in a temporary directory, without touching the real state.
 - `skill-smoke` — the skill serves the package Markdown with the table marker replaced and follows the configuration.
+- `client-smoke` — the settings-page bundle loads through a stub module loader, and the composer badge, its kind menu and the registration contract are pinned with a fake React and a fake Cordis context.
 
 Before publishing, look at what will travel in the package:
 
@@ -226,7 +227,7 @@ Before publishing, look at what will travel in the package:
 npm pack --dry-run
 ```
 
-The tarball must list `lib/`, `skills/`, `locale/`, `assets/`, `cordis.patch.yml`, `README.md` and the four images in `docs/images/`: a README image that does not travel in the package shows up broken on the plugin detail page on npm and in Discover.
+The tarball must list `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE` and the 12 images in `docs/images/` (four in `docs/images/`, four in `docs/images/en/` and four in `docs/images/zh/`): a README image that does not travel in the package shows up broken on the plugin detail page on npm and in Discover.
 
 ## Catalog and authorization
 
