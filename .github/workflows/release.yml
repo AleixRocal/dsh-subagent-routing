@@ -57,6 +57,7 @@ jobs:
             const set = new Set(files);
             const required = [
               "README.md", "README.ca.md", "README.zh.md", "CHANGELOG.md", "LICENSE",
+              "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md",
               "package.json", "cordis.patch.yml",
               "lib/index.js", "lib/client.js", "lib/config.js", "lib/gate.js", "lib/store.js", "lib/skill.js",
               "assets/icon.svg", "assets/icon.png",

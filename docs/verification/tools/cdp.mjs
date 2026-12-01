@@ -30,7 +30,6 @@ async function newTarget(url) {
   return await res.json()
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
-function textOf(args) { return JSON.stringify(args) }
 
 async function main() {
   const [url, stepsFile] = process.argv.slice(2)
@@ -44,15 +43,54 @@ async function main() {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   const results = []
   for (const step of steps) {
-    if (step.goto) { await call('Page.navigate', { url: step.goto }); await sleep(step.wait ?? 4000) }
+    // Installed before any navigation, so page-level errors are captured too.
+    if (step.type) {
+      await call('Input.insertText', { text: step.type })
+      await sleep(step.wait ?? 300)
+    } else if (step.press) {
+      const codes = { Enter: 13, Escape: 27 }
+      const vk = codes[step.press] ?? 0
+      await call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: step.press, code: step.press, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk })
+      await call('Input.dispatchKeyEvent', { type: 'char', key: step.press === 'Enter' ? '\r' : step.press, text: step.press === 'Enter' ? '\r' : undefined, windowsVirtualKeyCode: vk })
+      await call('Input.dispatchKeyEvent', { type: 'keyUp', key: step.press, code: step.press, windowsVirtualKeyCode: vk })
+      await sleep(step.wait ?? 500)
+    } else if (step.hook) await call('Page.addScriptToEvaluateOnNewDocument', { source: step.hook })
+    else if (step.locale) {
+      // The client follows the browser language; override it before any navigation.
+      await call('Network.enable')
+      await call('Network.setExtraHTTPHeaders', { headers: { 'Accept-Language': step.locale } })
+      try { await call('Emulation.setLocaleOverride', { locale: step.locale }) } catch {}
+    }
+    else if (step.goto) { await call('Page.navigate', { url: step.goto }); await sleep(step.wait ?? 4000) }
     else if (step.wait) await sleep(step.wait)
     else if (step.eval) {
       const r = await call('Runtime.evaluate', { expression: step.eval, awaitPromise: true, returnByValue: true })
       results.push({ label: step.label ?? 'eval', value: r.result?.value ?? r.result?.description ?? null, exception: r.exceptionDetails?.text })
+    } else if (step.scroll) {
+      await call('Runtime.evaluate', {
+        expression: '(()=>{const e=document.querySelector(' + JSON.stringify(step.scroll.selector) + ');if(!e)return "missing";e.scrollIntoView({block:' + JSON.stringify(step.scroll.block ?? 'center') + '});return "ok"})()',
+        returnByValue: true,
+      })
+      await sleep(step.wait ?? 500)
     } else if (step.shot) {
       const r = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
       writeFileSync(step.shot, Buffer.from(r.data, 'base64'))
       results.push({ label: 'shot', path: step.shot })
+    } else if (step.shotSelector) {
+      // Element crop: real pixels from the live page, at step.scale (2 = retina).
+      const box = await call('Runtime.evaluate', {
+        expression: '(()=>{const e=document.querySelector(' + JSON.stringify(step.shotSelector) + ');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()',
+        returnByValue: true,
+      })
+      const b = box.result?.value
+      if (!b || !b.width) { results.push({ label: 'shot', path: step.file, error: 'selector missing' }); continue }
+      const r = await call('Page.captureScreenshot', {
+        format: 'png',
+        captureBeyondViewport: false,
+        clip: { x: b.x, y: b.y, width: b.width, height: b.height, scale: step.scale ?? 2 },
+      })
+      writeFileSync(step.file, Buffer.from(r.data, 'base64'))
+      results.push({ label: 'element-shot', path: step.file, box: b })
     } else if (step.mouse) {
       await call('Input.dispatchMouseEvent', { type: 'mousePressed', x: step.mouse.x, y: step.mouse.y, button: 'left', clickCount: 1 })
       await call('Input.dispatchMouseEvent', { type: 'mouseReleased', x: step.mouse.x, y: step.mouse.y, button: 'left', clickCount: 1 })
@@ -62,7 +100,7 @@ async function main() {
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: step.key, code: step.key, windowsVirtualKeyCode: step.key === 'Escape' ? 27 : 0 })
       await sleep(step.wait ?? 500)
     } else if (step.viewport) {
-      await call('Emulation.setDeviceMetricsOverride', { width: step.viewport.width, height: step.viewport.height, deviceScaleFactor: 1, mobile: false })
+      await call('Emulation.setDeviceMetricsOverride', { width: step.viewport.width, height: step.viewport.height, deviceScaleFactor: step.viewport.dpr ?? 1, mobile: false })
       await sleep(500)
     }
   }
