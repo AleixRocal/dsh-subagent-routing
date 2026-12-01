@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>settings panel</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:780px;height:1010px;overflow:hidden}
+body{background:#0d1117;color:#e6edf3;font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.frame{padding:28px 30px 0}
+.crumb{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7d8794;font-weight:700;margin:0 0 12px}
+.host{background:#11161d;border:1px solid #2b3441;border-radius:12px;padding:18px 18px 20px}
+.sr-page{display:flex;flex-direction:column;gap:16px;font-size:12px;color:inherit;padding:2px 0}
+.sr-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sr-title{font-size:13px;font-weight:600;letter-spacing:.01em;margin:0}
+.sr-hint{font-size:12px;line-height:1.45;opacity:.72;margin:0}
+.sr-block{display:flex;flex-direction:column;gap:8px}
+.sr-legend{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.sr-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sr-row>span{min-width:76px}
+.sr-input,.sr-select{font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;
+  border:1px solid rgba(128,128,128,.36);border-color:color-mix(in srgb,currentColor 50%,transparent);
+  background:rgba(128,128,128,.08);color:inherit;flex:1;min-width:0}
+.sr-table{width:100%;border-collapse:collapse;font-size:12px}
+.sr-table td{padding:3px 6px;border-bottom:1px solid rgba(128,128,128,.13);
+  border-bottom-color:color-mix(in srgb,currentColor 18%,transparent)}
+.sr-table td:first-child{white-space:nowrap;opacity:.85}
+.sr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sr-btn{font:inherit;font-size:12px;padding:5px 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(128,128,128,.4);border-color:color-mix(in srgb,currentColor 50%,transparent);
+  background:rgba(128,128,128,.1);color:inherit}
+.sr-btn:disabled{opacity:.5;cursor:default}
+.sr-btn--primary{border-color:#388bfd;background:rgba(56,139,253,.16)}
+.sr-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;
+  border:1px solid rgba(128,128,128,.34);font-size:11px;opacity:.9}
+.sr-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sr-ok{color:#3fb950}
+.sr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.sr-check{display:flex;align-items:center;gap:8px;font-size:12px}
+.sr-check input{margin:0;accent-color:#388bfd}
+.foot{margin:16px 0 0;font-size:10.5px;color:#7d8794}
+</style></head>
+<body><div class="frame">
+  <p class="crumb">Settings &#8594; Plugins &#8594; Subagent routing</p>
+  <div class="host">
+    <section class="sr-page">
+      <div class="sr-head">
+        <h3 class="sr-title">Subagent routing</h3>
+        <span class="sr-pill"><span class="sr-dot sr-ok"></span>已启用</span>
+      </div>
+      <p class="sr-hint">gate 只对新会话生效：打开一个新会话以应用新策略。</p>
+
+      <div class="sr-block">
+        <span class="sr-legend">各层级路由</span>
+        <label class="sr-row"><span>flash</span><input class="sr-input" value="opencode-go/deepseek-v4.1-flash" readonly><span class="sr-ok">&#10003;</span></label>
+        <label class="sr-row"><span>strong</span><input class="sr-input" value="opencode-go/deepseek-v4-pro" readonly><span class="sr-ok">&#10003;</span></label>
+        <label class="sr-row"><span>premium</span><input class="sr-input" value="opencode-go/kimi-k3" readonly><span class="sr-ok">&#10003;</span></label>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">各任务类型的预设</span>
+        <table class="sr-table"><tbody>
+          <tr><td>explore</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>implement</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>test</td><td><select class="sr-select"><option>flash</option></select></td></tr>
+          <tr><td>refactor</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>debug</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>plan</td><td><select class="sr-select"><option>strong</option></select></td></tr>
+          <tr><td>review</td><td><select class="sr-select"><option>premium</option></select></td></tr>
+          <tr><td>migrate</td><td><select class="sr-select"><option>premium</option></select></td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">选项</span>
+        <label class="sr-check"><input type="checkbox" checked>向 skill、命令和工具提供路由表</label>
+        <label class="sr-check"><input type="checkbox" checked>在 skill 内生成路由表</label>
+        <label class="sr-check"><input type="checkbox">允许写入模型 gate</label>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">Subagent gate</span>
+        <p class="sr-hint">已启用 &#183; opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3 &#183; 声明行值</p>
+        <div class="sr-actions"><button class="sr-btn" disabled>应用到 gate</button></div>
+      </div>
+
+      <div class="sr-block">
+        <span class="sr-legend">校验</span>
+        <ul class="sr-list">
+          <li class="sr-ok">&#10003; flash opencode-go/deepseek-v4.1-flash &#8212; 存在</li>
+          <li class="sr-ok">&#10003; strong opencode-go/deepseek-v4-pro &#8212; 存在</li>
+          <li class="sr-ok">&#10003; premium opencode-go/kimi-k3 &#8212; 存在</li>
+        </ul>
+      </div>
+
+      <div class="sr-actions">
+        <button class="sr-btn sr-btn--primary">保存</button>
+        <button class="sr-btn">丢弃我的更改</button>
+        <button class="sr-btn">刷新目录</button>
+      </div>
+    </section>
+  </div>
+  <p class="foot">按组件自身的 CSS 与文本（lib/client.js）重建 &#8212; 这不是运行中应用的截图。</p>
+</div></body></html>

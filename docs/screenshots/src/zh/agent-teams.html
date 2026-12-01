@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>agent teams</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2b3441;--text:#e6edf3;--muted:#9aa4b2;--dim:#7d8794;--ok:#3fb950;--warn:#d29922}
+*{box-sizing:border-box}
+html,body{margin:0;width:1240px;height:382px;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:32px 36px 0}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+.tag{color:var(--muted);font-size:12.5px;margin:7px 0 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.grid{display:grid;grid-template-columns:300px 46px 1fr;margin-top:26px;align-items:start}
+.col-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 13px}
+.lead{border-color:#2f4a6d;background:#141d29}
+.who{display:flex;align-items:center;gap:8px}
+.who b{font-size:12.5px;font-weight:600}
+.tag2{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:9.5px;color:#9ecbff;background:#12233a;border:1px solid #1f3b5c;border-radius:5px;padding:1px 6px;margin-left:auto}
+.model{margin-top:9px;font-size:11px;color:var(--muted)}
+.route{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10.5px;color:#c9d1d9;background:#0f141b;border:1px solid #222b38;border-radius:6px;padding:5px 8px;margin-top:6px;display:inline-block}
+.arrow{display:flex;align-items:center;justify-content:center;padding-top:34px;color:#3d4a5c}
+.members{display:flex;flex-direction:column;gap:14px}
+.member{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:12px 13px}
+.member .role{font-size:12px;font-weight:600}
+.member .kind{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:10px;color:var(--dim);margin-top:4px}
+.steps{font-size:10.5px;color:var(--muted);line-height:1.55}
+.steps b{color:#d7dee8;font-weight:600}
+.ok{color:var(--ok)}
+.warn{color:var(--warn)}
+.note{color:var(--dim);font-size:10.5px;line-height:1.5;margin-top:12px}
+.band{display:flex;align-items:center;gap:12px;margin-top:22px;border:1px solid #212a36;border-left:3px solid #388bfd;border-radius:8px;background:#121821;padding:11px 14px}
+.band b{font-size:12px;font-weight:600;white-space:nowrap}
+.band span{font-size:11.5px;color:var(--muted)}
+</style></head>
+<body><div class="wrap">
+  <h1>Agent Teams：每个成员的路由</h1>
+  <p class="tag">没有显式 <span class="mono">provider</span>/<span class="mono">model</span> 的成员会<b>继承父级路由</b>。创建团队不会查询路由表：路由必须显式传入。</p>
+
+  <div class="grid">
+    <div>
+      <p class="col-label">父级 agent（lead）</p>
+      <div class="card lead">
+        <div class="who"><b>lead</b><span class="tag2">当前模型</span></div>
+        <p class="model">创建团队的会话。</p>
+        <span class="route">opencode-go/deepseek-v4-pro</span>
+      </div>
+      <p class="note">图中的路由来自插件的默认配置：<span class="mono">flash</span> = V4.1 Flash，<span class="mono">strong</span> = V4 Pro，<span class="mono">premium</span> = Kimi K3。</p>
+    </div>
+
+    <div class="arrow">
+      <svg width="26" height="18" viewBox="0 0 26 18"><path d="M1 9h18m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div>
+      <p class="col-label">成员</p>
+      <div class="members">
+        <div class="card member">
+          <div><div class="role">实现者</div><div class="kind">kind: implement</div></div>
+          <div class="steps">
+            <b>1.</b> subagent_route({ kind: "implement" }) &#8594; <span class="ok">flash</span><br>
+            <b>2.</b> agent_teams_add_member(..., provider: "opencode-go", model: "deepseek-v4.1-flash")<br>
+            <b>3.</b> 成员按传入的路由运行
+          </div>
+        </div>
+        <div class="card member">
+          <div><div class="role">审查者</div><div class="kind">没有 provider/model</div></div>
+          <div class="steps">
+            <b>1.</b> 没有收到任何显式模型<br>
+            <b>2.</b> 继承父级模型（<span class="mono">opencode-go/deepseek-v4-pro</span>）<br>
+            <b>3.</b> 路由表<span class="warn">不会生效</span>：想要 Kimi K3，这里没有
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <b>实用规则</b>
+    <span>向 <span class="mono">subagent_route</span> 请求路由，再传给 <span class="mono">agent_teams_add_member</span> 或每个 <span class="mono">plan.members</span>。如果返回 <span class="mono">permitted: no</span> 或 <span class="mono">unknown</span>，就让成员保留父级模型，并在报告中说明。</span>
+  </div>
+</div></body></html>
