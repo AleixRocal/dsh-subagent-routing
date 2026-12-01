@@ -44,7 +44,7 @@ A sibling DSH web host of the same user profile, with this plugin mounted read-o
 
 ```
 dsh --patch docs/verification/dsh-web-patch.yml --profile web --no-open --port 0
--> http://127.0.0.1:58592/?token=<token>
+-> http://127.0.0.1:<port>/?token=<token>
 ```
 
 The index HTML of that host lists `dsh-subagent-routing/client.js` in its client-plugin injections, i.e. the real plugin client bundle ran in a real DSH GUI. Browser automation: `tools/cdp.mjs` (raw CDP) + headless shell; screenshots written by the same script.

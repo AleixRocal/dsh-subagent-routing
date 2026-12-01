@@ -13,7 +13,7 @@ with `hook`, `type`, `press`, `locale`, `scroll` and element-clip steps).
 
 ```
 dsh --patch docs/verification/dsh-web-capture.yml --profile web --no-open --port 0
--> http://127.0.0.1:59779/?token=<token>
+-> http://127.0.0.1:<port>/?token=<token>
 ```
 
 The CLI that runs first on this machine is `dsh 0.2.1-rc.2` (global npm). The plugin's
@@ -54,7 +54,7 @@ is what the host rendered.
 DSH_HOME='C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing/.capture/home' \
   node C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js --profile capture \
   --patch docs/verification/dsh-web-capture-settings.yml --no-open --port 0
--> http://127.0.0.1:57024/?token=<token>
+-> http://127.0.0.1:<port>/?token=<token>
 ```
 
 The profile is inside the workspace (`.capture/home/profiles/capture`), a copy of the

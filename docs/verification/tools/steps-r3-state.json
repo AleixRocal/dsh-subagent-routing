@@ -1,6 +1,6 @@
 [
  {
-  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "goto": "http://127.0.0.1:<port>/?token=<token>",
   "wait": 6000
  },
  {
