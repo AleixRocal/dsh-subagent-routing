@@ -1,18 +1,33 @@
 # Shipped README images
 
-Every file below is listed with its source. Only the two first rows are real captures of
-the running app; the rest are still renders of the HTML mockups (the t7 capture pass did
-not replace them — see `docs/notes/capture-live-gui.md`).
+All nine files below are **live captures** of this plugin's running UI (DeepSeek Harness
+Web, English), taken from a real host booted from this working tree at plugin version
+**0.3.0**. Nothing here is a render of an HTML mockup; the old mockup PNGs are gone.
 
-| Path | Shows | UI locale | App version | Capture command | Live capture or diagram |
+Host: `DSH_HOME=.capture/home`, profile `capture` (a copy of the shipped web template
+whose `package.json` links `dsh-subagent-routing` to this working tree), booted with
+`node C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js --profile capture --no-open --port 0`
+(dsh 0.2.2-rc.5), driven by `chrome-headless-shell 156` over raw CDP
+(`docs/verification/tools/cdp.mjs`). Full commands and the rendered values are in
+`docs/notes/capture-live-gui.md`.
+
+| Path | What it shows | UI locale | App version | Capture command | Kind |
 |---|---|---|---|---|---|
-| `docs/images/en/composer-badge.png` | Composer tool row of a real session with the subagent-routing badge | en (UI), plugin copy en | 0.3.0 plugin / dsh 0.2.2-rc.5 host | `dsh --patch docs/verification/dsh-web-capture.yml --profile web --no-open --port 0` + `node docs/verification/tools/cdp.mjs <url> <steps>.json` | **live capture** (2880x1800) |
-| `docs/images/en/composer-menu.png` | Same badge open: the 8-kind routing menu over the conversation | en | 0.3.0 / dsh 0.2.2-rc.5 | same run, second screenshot | **live capture** (2880x1800) |
-| `docs/images/routing-flow.png` | Route resolution flow: kind → level → provider/model → subagent | ca | 0.3.0 | `docs/screenshots/README.md` (headless Chromium over `src/routing-flow.html`) | render of an HTML diagram |
-| `docs/images/settings-panel.png` | Configuration page drawing | ca | 0.3.0 | same, `src/settings-panel.html` | render of an HTML mockup (**obsolete: not a screenshot**) |
-| `docs/images/gate-read.png` | Gate read/write diagram | ca | 0.3.0 | same, `src/gate-read.html` | render of an HTML diagram |
-| `docs/images/agent-teams.png` | Member inheritance diagram | ca | 0.3.0 | same, `src/agent-teams.html` | render of an HTML diagram |
-| `docs/images/en/…`, `docs/images/zh/…` | The same four drawings per language | en / zh | 0.3.0 | per-language loop in `docs/screenshots/README.md` | renders (only the two composer captures are live) |
+| `docs/images/en/settings-panel.png` | Settings → Plugins → Subagent routing: enabled pill, the three level rows with model **and reasoning-effort** selects (flash `Low — low`, strong `High — high`, premium `High — high`), provider count, presets | en | 0.3.0 | `steps-cap-36.json` | live capture 2880x1800 |
+| `docs/images/en/settings-efforts.png` | Same page scrolled to *Routes per level* (the effort selects in focus) | en | 0.3.0 | `steps-cap-42.json` | live capture 2880x1800 |
+| `docs/images/en/settings-options.png` | Same page scrolled to *Profile gate* / options | en | 0.3.0 | `steps-cap-42.json` | live capture 2880x1800 |
+| `docs/images/en/settings-verification.png` | *Verification* block: the three routes checked against the live catalog | en | 0.3.0 | `steps-cap-43.json` | live capture 2880x1800 |
+| `docs/images/en/settings-presets.png` | *Presets per task kind* table (kind → level) | en | 0.3.0 | `steps-cap-43.json` | live capture 2880x1800 |
+| `docs/images/en/gate-read.png` | The gate block of the same page (`Apply to the gate`, read source) | en | 0.3.0 | `steps-cap-38.json` | live capture 2880x1800 |
+| `docs/images/en/plugins-installed.png` | Plugins page with the *Installed plugins → Subagent routing* card | en | 0.3.0 | `steps-cap-42.json` | live capture 2880x1800 |
+| `docs/images/en/composer-badge.png` | Composer of a real session with the routing badge | en | 0.3.0 | `steps-cap-37.json` | live capture 2880x1800 |
+| `docs/images/en/composer-menu.png` | The badge open: 8-kind menu with route and effort hint (`opencode-go/deepseek-v4.1-flash · low`) | en | 0.3.0 | `steps-cap-37.json` | live capture 2880x1800 |
 
-Replacing a render with a live capture means deleting the row's HTML source under
-`docs/screenshots/src/` in the same change, so the mockup cannot be reused by mistake.
+Notes:
+
+- The plugin's own copy ships `en` and `ca`; the shell was driven in English. No Chinese
+  or Catalan capture is shipped, so `docs/images/zh/` and the root `docs/images/*.png`
+  set were removed rather than kept as mockups.
+- `routing-flow.png` and `agent-teams.png` were rendered diagrams, not screenshots, and
+  were removed with the rest of the mockups; the READMEs that referenced them need new
+  images or captions (out of scope here: README*.md).
