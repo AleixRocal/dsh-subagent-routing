@@ -21,3 +21,33 @@ jobs:
         run: npm run check
       - name: Tests
         run: npm test
+
+      # The tarball is the published artifact, so verify it before it exists:
+      # every file the manifest, the skill and the READMEs need must be inside,
+      # and development-only trees must not be.
+      - name: Verify tarball contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = require("./pack.json")[0].files.map((f) => f.path);
+            const set = new Set(files);
+            const required = [
+              "README.md", "README.ca.md", "README.zh.md", "CHANGELOG.md", "LICENSE",
+              "package.json", "cordis.patch.yml",
+              "lib/index.js", "lib/client.js", "lib/config.js", "lib/gate.js", "lib/store.js", "lib/skill.js",
+              "assets/icon.svg", "assets/icon.png",
+              "locale/en.json", "locale/ca.json",
+              "skills/dsh-subagent-driven/SKILL.md", "skills/dsh-subagent-driven/REFERENCE.md",
+              "docs/images/routing-flow.png", "docs/images/en/routing-flow.png", "docs/images/zh/routing-flow.png"
+            ];
+            const missing = required.filter((p) => !set.has(p));
+            const forbidden = files.filter((p) => /^(docs\/(screenshots|verification|notes|research)|test|\.github|\.agent-teams)\//.test(p));
+            if (missing.length > 0 || forbidden.length > 0) {
+              console.error("missing from tarball:", missing);
+              console.error("must not be in tarball:", forbidden);
+              process.exit(1);
+            }
+            console.log("tarball ok:", files.length, "files");
+          '
+          rm -f pack.json
+

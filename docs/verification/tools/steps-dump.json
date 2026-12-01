@@ -1,0 +1,21 @@
+[
+ {
+  "goto": "http://127.0.0.1:58592/?token=g08suSpuS7daMrVCpO_6IDWPhPNAWNfb8wUoPZK3ODw",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const b=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); b&&b.click(); return 'ok' })()",
+  "label": "plugins"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "document.body.innerText",
+  "label": "full-text"
+ },
+ {
+  "eval": "(() => { const els=[...document.querySelectorAll('*')].filter(e=>(e.textContent||'').includes('Subagent routing')); return JSON.stringify(els.slice(-5).map(e=>({tag:e.tagName, cls:e.className, text:(e.textContent||'').slice(0,120)}))) })()",
+  "label": "routing-nodes"
+ }
+]

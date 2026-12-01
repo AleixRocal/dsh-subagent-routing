@@ -1,0 +1,13 @@
+[
+ {
+  "goto": "http://127.0.0.1:58592/?token=g08suSpuS7daMrVCpO_6IDWPhPNAWNfb8wUoPZK3ODw",
+  "wait": 7000
+ },
+ {
+  "eval": "JSON.stringify({href: location.href, title: document.title, badges: document.querySelectorAll('.sr-ind').length, menus: document.querySelectorAll('.sr-menu').length, textareas: document.querySelectorAll('textarea').length, editables: document.querySelectorAll('[contenteditable=true]').length, anchors: [...document.querySelectorAll('a')].slice(0,25).map(a=>({h:a.getAttribute('href'), t:(a.textContent||'').trim().slice(0,60)})), buttons: [...document.querySelectorAll('button')].slice(0,25).map(b=>(b.getAttribute('aria-label')||b.textContent||'').trim().slice(0,40)), text: document.body.innerText.slice(0,500)})",
+  "label": "initial"
+ },
+ {
+  "shot": "docs/verification/01-initial-load.png"
+ }
+]

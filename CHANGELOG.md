@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- Configurable **custom levels** (`customLevels`) and **named roles** (`roles`), two ordered maps additive to the fixed `flash`/`strong`/`premium` levels.
+- Configuration controls to add, edit and remove custom levels and roles, guard in-use levels, retain the complete catalog, and include custom routes when applying the gate. Built-in routes remain editable; their names cannot be removed.
+- `subagent_route` accepts `role` as an alternative to `kind` (exactly one of the two), resolving a role name to its level and route.
+- Strict, atomic POST validation for the two new sections: dangling role references (`dangling-level-reference`), removing an in-use level (`level-in-use`), unsafe/colliding names (`invalid-name`), and malformed routes (`malformed-route`) are rejected with a structured `400` before any write.
+- Full-replacement persistence: omitting a key removes it, and an empty map clears the whole section, so deletions survive restart even when the base `cordis.patch.yml` row declared the same key.
+- **Composer routing indicator**: a compact badge in the composer tool row that opens a floating card listing the eight task kinds with their level, `provider/model` and reasoning effort, plus an inline editor for the per-kind level with Save, Discard and an inline error. It never writes from the composer, hides in the empty/new-session hero, and is keyboard and screen-reader labelled (`aria-haspopup`/`aria-expanded`/`aria-controls`, `role="dialog"`, Escape returns focus).
+- **Reasoning effort per level** end to end: `efforts` in the configuration and the persisted overrides, an effort select on the configuration page, the effort in the menu hint, `reasoning_effort` in the `subagent_route` result, and an Effort column in the generated skill table.
+- **Documentation in three languages with English as the default**: `README.md` (English), `README.ca.md` (Catalan) and `README.zh.md` (Simplified Chinese), a badge row and a three-way language switcher in every README, and four rendered images per language under `docs/images/`, `docs/images/en/` and `docs/images/zh/` (editable sources in `docs/screenshots/src/{,en,zh}/`).
+
+### Documentation
+
+- Independent browser verification recorded under `docs/verification/`: the composer badge and menu (hero/session behaviour, geometry at 1280×800 and 1440×900, keyboard and outside-pointer handling, edit/save/persist/discard, induced errors), the configuration page (provider filter, effort selects, light/dark popups) and the gate Apply click on an installed profile.
+
+### Fixed
+
+- The routing card is portalled to `document.body` and anchored above the whole composer card, so no transformed ancestor can drag it away and the input row is never covered.
+- The catalog and every model picker drop providers that advertise no model (unregistered rows and empty catalogs) and report how many were hidden.
+- Keep native dropdowns on an opaque app-theme gray surface in dark mode, including options and groups.
+- Reject null/array map sections and malformed POST envelopes before reset or writes; announce save errors without discarding local edits.
+
+### Changed
+
+- npm packaging: `files` now ships the whole plugin — `lib`, `assets`, `skills`, `locale`, `docs/images` (the three language sets), `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md` and `LICENSE` — and `publishConfig.access` is declared `public` for the unscoped publish.
+- `icon` points at the raster `assets/icon.png` (384×384), the format the plugin catalog accepts; the SVG stays in `assets/` for the bundle.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

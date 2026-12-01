@@ -1,0 +1,35 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const t=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||'')); t&&t.click(); return 'ok' })()",
+  "label": "session"
+ },
+ {
+  "wait": 4000
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const chain=[]; let el=b; for(let i=0;i<9 && el;i++){ const r=el.getBoundingClientRect(); chain.push({tag:el.tagName, cls:String(el.className).slice(0,60), seat:el.getAttribute('data-composer-seat'), region:el.getAttribute('data-conversation-region'), top:+r.top.toFixed(1), h:+r.height.toFixed(1)}); el=el.parentElement } return JSON.stringify(chain) })()",
+  "label": "ancestors"
+ },
+ {
+  "eval": "(() => { const ce=document.querySelector('[contenteditable=true]'); const r=ce.getBoundingClientRect(); const chain=[]; let el=ce; for(let i=0;i<6 && el;i++){ chain.push({tag:el.tagName, cls:String(el.className).slice(0,60), top:+el.getBoundingClientRect().top.toFixed(1)}); el=el.parentElement } return JSON.stringify({ce:{top:+r.top.toFixed(1),bottom:+r.bottom.toFixed(1)}, chain}) })()",
+  "label": "composer-dom"
+ },
+ {
+  "eval": "(() => { const m=document.querySelector('.sr-ind-btn'); m.click(); return 'open' })()",
+  "label": "open"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn').getBoundingClientRect(); const m=document.querySelector('.sr-menu').getBoundingClientRect(); const ce=document.querySelector('[contenteditable=true]').getBoundingClientRect(); return JSON.stringify({badge:{t:+b.top.toFixed(1),b:+b.bottom.toFixed(1)}, menu:{t:+m.top.toFixed(1),b:+m.bottom.toFixed(1),l:+m.left.toFixed(1)}, ce:{t:+ce.top.toFixed(1),b:+ce.bottom.toFixed(1)}, menuOverInput: m.bottom>ce.top && m.top<ce.bottom}) })()",
+  "label": "overlap"
+ },
+ {
+  "shot": "docs/verification/r2-07-menu-overlap-1440.png"
+ }
+]

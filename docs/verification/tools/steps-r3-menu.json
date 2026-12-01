@@ -1,0 +1,122 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); return 'ok' })()",
+  "label": "notice"
+ },
+ {
+  "eval": "(async () => { for(let i=0;i<20;i++){ const r=[...document.querySelectorAll('div[class*=sessionRow]')].find(x=>/Contrast fosc i gate/.test(x.textContent||'')); if(r){ r.click(); return 'session-clicked' } await new Promise(x=>setTimeout(x,250)) } return 'no-session' })()",
+  "label": "session"
+ },
+ {
+  "wait": 3500
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  }
+ },
+ {
+  "eval": "(() => { document.querySelector('.sr-ind-btn').click(); return 'open' })()",
+  "label": "open-1440"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); const ce=document.querySelector('[contenteditable=true]'); if(!b||!m) return JSON.stringify({open:false}); const br=b.getBoundingClientRect(), mr=m.getBoundingClientRect(); let card=ce; while(card && !card.contains(b)) card=card.parentElement; const cr=card?card.getBoundingClientRect():null; const ir=ce?ce.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), menu:{l:+mr.left.toFixed(1),r:+mr.right.toFixed(1),t:+mr.top.toFixed(1),b:+mr.bottom.toFixed(1)}, cardTop: cr?+cr.top.toFixed(1):null, inputTop: ir?+ir.top.toFixed(1):null, gapAboveCard: cr?+(cr.top-mr.bottom).toFixed(1):null, coversInput: (ir)? mr.bottom>ir.top && mr.top<ir.bottom : null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight, leftAligned: Math.abs(mr.left-br.left)<=1.5}) })()",
+  "label": "geo-1440"
+ },
+ {
+  "shot": "docs/verification/r3-10-menu-1440.png"
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const s=document.querySelector('.sr-menu select'); const head=document.querySelector('.sr-menu-head'); const save=[...document.querySelectorAll('.sr-menu-foot button')].find(x=>/Save|Desa/.test(x.textContent||'')); const cs=e=>e?getComputedStyle(e).cursor:null; return JSON.stringify({badgeCursor:cs(b), selectCursor:cs(s), headCursor:cs(head), saveCursor:cs(save), badgeBg:getComputedStyle(b).backgroundColor}) })()",
+  "label": "cursors"
+ },
+ {
+  "mouse": {
+   "x": 620,
+   "y": 845
+  },
+  "wait": 400
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const r=b.getBoundingClientRect(); const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return JSON.stringify({atBadge: el && (el===b || b.contains(el)), badgeHoverBg:getComputedStyle(b).backgroundColor}) })()",
+  "label": "hover"
+ },
+ {
+  "eval": "(() => { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return 'esc' })()",
+  "label": "close"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "mouse": {
+   "x": 620,
+   "y": 845
+  },
+  "wait": 900
+ },
+ {
+  "eval": "JSON.stringify({afterRealClick:document.querySelectorAll('.sr-menu').length, expanded:document.querySelector('.sr-ind-btn').getAttribute('aria-expanded')})",
+  "label": "real-open"
+ },
+ {
+  "mouse": {
+   "x": 40,
+   "y": 300
+  },
+  "wait": 800
+ },
+ {
+  "eval": "JSON.stringify({afterOutsidePointer:document.querySelectorAll('.sr-menu').length})",
+  "label": "outside"
+ },
+ {
+  "mouse": {
+   "x": 620,
+   "y": 845
+  },
+  "wait": 800
+ },
+ {
+  "eval": "(() => { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return 'reopen-close' })()",
+  "label": "esc2"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "eval": "JSON.stringify({closed:document.querySelectorAll('.sr-menu').length, focusBadge: document.activeElement===document.querySelector('.sr-ind-btn')})",
+  "label": "escape-focus"
+ },
+ {
+  "viewport": {
+   "width": 1280,
+   "height": 800
+  }
+ },
+ {
+  "wait": 400
+ },
+ {
+  "eval": "(() => { document.querySelector('.sr-ind-btn').click(); return 'open' })()",
+  "label": "open-1280"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "eval": "(() => { const b=document.querySelector('.sr-ind-btn'); const m=document.querySelector('.sr-menu'); const ce=document.querySelector('[contenteditable=true]'); if(!b||!m) return JSON.stringify({open:false}); const br=b.getBoundingClientRect(), mr=m.getBoundingClientRect(); let card=ce; while(card && !card.contains(b)) card=card.parentElement; const cr=card?card.getBoundingClientRect():null; const ir=ce?ce.getBoundingClientRect():null; return JSON.stringify({badgeL:+br.left.toFixed(1), menu:{l:+mr.left.toFixed(1),r:+mr.right.toFixed(1),t:+mr.top.toFixed(1),b:+mr.bottom.toFixed(1)}, cardTop: cr?+cr.top.toFixed(1):null, inputTop: ir?+ir.top.toFixed(1):null, gapAboveCard: cr?+(cr.top-mr.bottom).toFixed(1):null, coversInput: (ir)? mr.bottom>ir.top && mr.top<ir.bottom : null, vp:{w:innerWidth,h:innerHeight}, inViewport: mr.left>=0&&mr.right<=innerWidth&&mr.top>=0&&mr.bottom<=innerHeight, leftAligned: Math.abs(mr.left-br.left)<=1.5}) })()",
+  "label": "geo-1280"
+ },
+ {
+  "shot": "docs/verification/r3-11-menu-1280.png"
+ }
+]

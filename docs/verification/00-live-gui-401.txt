@@ -1,0 +1,14 @@
+== GET http://127.0.0.1:55865/ (desktop GUI, no launch token)
+HTTP/1.1 401 Unauthorized
+cache-control: no-store
+content-type: text/plain; charset=utf-8
+Vary: Accept-Encoding
+Date: Tue, 01 Dec 2026 08:51:47 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+dsh web authentication required; reopen the URL printed by dsh web.
+
+== GET http://127.0.0.1:55865/api/subagent-routing/config
+HTTP 200

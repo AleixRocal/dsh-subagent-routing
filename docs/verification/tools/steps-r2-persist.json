@@ -1,0 +1,53 @@
+[
+ {
+  "goto": "http://127.0.0.1:61375/?token=TVFtsc2IH0t9l_ZR-1kQVbLD960ENcGYcTFBPTEtUYs",
+  "wait": 5500
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('div[class*=sessionRow]')]; const t=rows.find(r=>/Contrast fosc i gate/.test(r.textContent||'')); if(t) t.click(); return 'ok' })()",
+  "label": "session"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "eval": "(() => { document.querySelector('.sr-ind-btn').click(); return 'open' })()",
+  "label": "open"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "JSON.stringify({afterReload:(document.querySelector('.sr-menu-row[data-kind=explore] select')||{}).value, hint:(document.querySelector('.sr-menu-row[data-kind=explore] .sr-menu-route')||{}).textContent})",
+  "label": "persisted-after-reload"
+ },
+ {
+  "shot": "docs/verification/r2-10-menu-after-reload.png"
+ },
+ {
+  "eval": "(() => { const s=document.querySelector('.sr-menu-row[data-kind=explore] select'); s.value='premium'; s.dispatchEvent(new Event('change',{bubbles:true})); return 'drafted' })()",
+  "label": "draft"
+ },
+ {
+  "eval": "(() => { document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return 'closed' })()",
+  "label": "close"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "eval": "(() => { document.querySelector('.sr-ind-btn').click(); return 'reopen' })()",
+  "label": "reopen"
+ },
+ {
+  "wait": 700
+ },
+ {
+  "eval": "JSON.stringify({afterDiscard:(document.querySelector('.sr-menu-row[data-kind=explore] select')||{}).value})",
+  "label": "discard"
+ },
+ {
+  "eval": "fetch('/api/subagent-routing/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({patch:{presets:{explore:'flash',implement:'flash',test:'flash',refactor:'strong',debug:'strong',plan:'strong',review:'premium',migrate:'premium'}}})}).then(r=>r.json()).then(j=>JSON.stringify({restored:j.ok, explore:j.config.presets.explore}))",
+  "label": "restore"
+ }
+]

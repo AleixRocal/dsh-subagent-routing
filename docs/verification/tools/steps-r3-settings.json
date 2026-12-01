@@ -1,0 +1,35 @@
+[
+ {
+  "goto": "http://127.0.0.1:54664/?token=g4S6StLBxpiI3ySTn4G6CAFfVJ4VC9nHkSMv8SiBSS8",
+  "wait": 6000
+ },
+ {
+  "eval": "(() => { const c=[...document.querySelectorAll('button')].find(b=>/^Continue$/.test((b.textContent||'').trim())); if(c) c.click(); const b=[...document.querySelectorAll('button')].find(x=>/^Plugins/.test((x.textContent||'').trim())); b&&b.click(); return 'ok' })()",
+  "label": "plugins"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const t=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Subagent routing'); if(!t) return 'no-title'; t.click(); return 'opened' })()",
+  "label": "open-settings"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "eval": "(() => { const sels=[...document.querySelectorAll('select')]; return JSON.stringify({selectCount:sels.length, selects:sels.slice(0,14).map(s=>({aria:s.getAttribute('aria-label'), cls:String(s.className), value:s.value, options:[...s.options].map(o=>o.textContent).slice(0,6), colorScheme:s.style.colorScheme, firstOptionStyle: s.options[0] ? {bg:s.options[0].style.backgroundColor, color:s.options[0].style.color} : null}))}) })()",
+  "label": "selects"
+ },
+ {
+  "eval": "(() => { const rows=[...document.querySelectorAll('[class*=row], tr, .sr-level-row')].filter(e=>/flash|strong|premium/.test(e.textContent||'') && (e.textContent||'').length<120).slice(0,6); return JSON.stringify(rows.map(r=>({cls:String(r.className).slice(0,40), txt:(r.textContent||'').slice(0,90), inputs:r.querySelectorAll('input').length, selects:r.querySelectorAll('select').length}))) })()",
+  "label": "level-rows"
+ },
+ {
+  "eval": "JSON.stringify({body:document.body.innerText.slice(-900), dark:{body:document.body.hasAttribute('data-ds-dark-theme'), html:document.documentElement.style.colorScheme, cls:document.documentElement.className}})",
+  "label": "theme-and-text"
+ },
+ {
+  "shot": "docs/verification/r3-02-settings-page.png"
+ }
+]
