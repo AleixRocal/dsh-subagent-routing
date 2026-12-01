@@ -4,22 +4,33 @@
 
 # dsh-subagent-routing
 
-<p align="center"><b>Tria amb quin model corre cada subagent, i comprova que la sessió ho permet.</b></p>
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ca.md"><b>Català</b></a> · <a href="README.zh.md">中文</a>
+</p>
 
 <p align="center">
-  <img src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5" alt="Plugin de DeepSeek Harness">
-  <img src="https://img.shields.io/badge/license-MIT-3fb950" alt="Llicència MIT">
-  <img src="https://img.shields.io/badge/node-%E2%89%A5%2022-388bfd" alt="Node 22 o superior">
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
+  <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
+  <img alt="DeepSeek Harness plugin" src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5">
 </p>
+
+<p align="center"><b>Tria amb quin model corre cada subagent, i comprova que la sessió ho permet.</b></p>
 
 El plugin aporta tres superfícies sobre la mateixa taula de routing, i una pàgina per editar-la:
 
 - **La skill `dsh-subagent-driven`**, servida pel plugin amb la taula de routing generada a partir de la configuració viva.
 - **`/dsh-subagent-routing`** per veure l'estat, llistar presets, verificar les rutes contra el catàleg del proveïdor i fixar un nivell.
-- **L'eina `subagent_route`**, que respon amb la ruta d'un tipus de tasca i si la sessió la permet.
+- **L'eina `subagent_route`**, que respon amb la ruta configurada d'un tipus de tasca; l'autorització de sessió es comprova separadament.
 - **La pàgina de configuració** a *Settings → Plugins*, per canviar els tres nivells, els presets i els interruptors, i per aplicar la taula al gate de subagents.
 
 La mateixa ruta és la que cal passar a cada membre d'Agent Teams: sense `provider`/`model` explícits, el membre hereta el model del pare.
+
+> **Aquest README és en català.** També hi ha la versió [anglesa](README.md) i la [xinesa simplificada](README.zh.md). Cada idioma té les seves imatges al seu dossier (`docs/images/en/` i `docs/images/zh/`), amb les fonts editables a `docs/screenshots/src/en/` i `docs/screenshots/src/zh/`.
 
 ![Flux de routing](docs/images/routing-flow.png)
 
@@ -78,6 +89,15 @@ I els tres nivells:
 
 Aquesta és la configuració **per defecte** (la de `cordis.patch.yml`). La que mana és la viva: canviar un nivell canvia la ruta de tots els `kind` que el fan servir, i la taula de la skill es regenera quan la skill es carrega.
 
+## Nivells personalitzats i rols
+
+A més dels tres nivells fixos, pots declarar **nivells personalitzats** (`customLevels`) i **rols amb nom** (`roles`) que hi apunten. Són dos mapes ordenats, separats dels presets per tipus de tasca:
+
+- `customLevels` — mapa *nom → `provider/model`*: nous nivells additius als tres de sempre (`flash`/`strong`/`premium`), que no es poden eliminar ni reanomenar (però sí canviar de ruta).
+- `roles` — mapa *nom de rol → nom de nivell*: un nom que selecciona un preset de routing. El nivell referenciat pot ser un dels tres fixos o un de personalitzat.
+
+L'eina `subagent_route` accepta `kind` **o** `role` (mai tots dos alhora): amb `role`, resol el rol al seu nivell i retorna la ruta. Les dues seccions es desen per **reemplaçament complet**: una clau omesa esborra l'entrada, i un mapa buit `{}` esborra tota la secció — la supressió persisteix després de reiniciar, encara que `cordis.patch.yml` declarés la mateixa clau. L'API rebutja amb `400` i una llista d'errors (`invalid`) qualsevol edició que deixaria un rol apuntant a un nivell inexistent (`dangling-level-reference`), que esborraria un nivell encara referenciat per un rol (`level-in-use`), noms no segurs o reservats (`invalid-name`), col·lisions amb els nivells/`kind` fixos, o rutes mal formades (`malformed-route`). Els noms de nivell i rol comencen amb una lletra minúscula i admeten fins a 64 caràcters: minúscules, xifres, guions i guions baixos; `__proto__` i similars queden exclosos.
+
 ## Configuració
 
 ![Pàgina de configuració del plugin](docs/images/settings-panel.png)
@@ -87,12 +107,20 @@ Aquesta és la configuració **per defecte** (la de `cordis.patch.yml`). La que 
 | Control | Què fa |
 |---|---|
 | Rutes per nivell | El model de cada nivell `flash` / `strong` / `premium`, com a `provider/model` |
+| Nivells personalitzats | Afegeix un nom i una ruta, edita la ruta o elimina el nivell si cap rol el fa servir |
+| Rols | Afegeix un nom, selecciona un nivell fix o personalitzat, canvia el nivell o elimina el rol |
 | Presets per tipus de tasca | Quin nivell toca per explorar, implementar, tests, refactor, debug, planificar, revisar i migrar |
 | Serveix la taula | Si la skill, la comanda i l'eina responen amb la taula o es queden neutres |
 | Genera la taula dins de la skill | Si la skill incrusta la taula generada en carregar-se |
 | Permet escriure el gate de models | Si el botó *Aplica al gate* pot tocar la política de subagents del perfil |
 
+Els selectors de ruta mantenen tots els models del catàleg i accepten rutes escrites a mà, inclosos ids amb barres (`custom/org/model`). Reassigna o elimina els rols abans d’eliminar un nivell en ús. *Desa* persisteix els dos mapes complets; *Aplica al gate* inclou les rutes fixes i personalitzades, sense duplicats. Els presets per tipus de tasca continuen apuntant als tres nivells fixos.
+
 Els canvis es desen com a sobreescriptures de l'usuari a `~/.local/state/dsh-subagent-routing/settings.json`, per sobre del `config` declarat a `cordis.patch.yml`. El botó *Descartar els meus canvis* esborra aquest fitxer. El directori es pot canviar amb `DSH_SUBAGENT_ROUTING_STATE`.
+
+El desament substitueix el fitxer de configuració de manera atòmica. Si falla l’escriptura o la substitució, es conserva el contingut anterior i l’API/comanda retorna un error; la pàgina no anuncia «Desat». Un reset fallit també retorna error. Només `ENOENT` inicialitza una configuració buida: errors de lectura (`EACCES`, `EIO`), un directori al lloc del fitxer, JSON invàlid o un valor JSON que no sigui objecte bloquegen la lectura i el merge sense sobreescriure dades desconegudes. Un reset explícit sense patch pot eliminar el fitxer corrupte; reset amb patch requereix recuperar primer l’estat anterior.
+
+`verify` distingeix rutes anunciades (`✓`), models absents del catàleg anunciat (`✗`, sense descartar lookup exacte) i proveïdors/catàlegs no verificables (`?`). Cap d’aquests resultats acredita permisos de sessió.
 
 ### La comanda
 
@@ -100,8 +128,9 @@ Els canvis es desen com a sobreescriptures de l'usuari a `~/.local/state/dsh-sub
 /dsh-subagent-routing — estat del routing de subagents
   (sense arguments)  estat actual
   presets            taula tasca → nivell → ruta
-  verify             comprova les 3 rutes contra el catàleg viu
+  verify             comprova les rutes fixes i personalitzades contra el catàleg viu
   set <nivell> <ruta>  fixa flash|strong|premium a provider/model
+  role <nom> <nivell>  fixa un rol a un nivell existent
   gate               estat del gate de subagents i com canviar-lo
   reset              descarta les meves sobreescriptures
 ```
@@ -177,7 +206,7 @@ Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explíci
 | depurador de bugs subtils | `debug` | `strong` |
 | revisor, segona opinió | `review` | `premium` |
 
-Si `subagent_route` torna `permitted: "no"` o `"unknown"`, no forcis la ruta: deixa el membre amb el model del pare i digues-ho a l'informe.
+Si `subagent_route` torna `permitted: "unknown"`, consulta `list_subagent_models` per comprovar l'autorització de la sessió. Si no pots confirmar la ruta exacta, no la forcis: deixa el membre amb el model del pare i digues-ho a l'informe.
 
 ## Verificació i desenvolupament
 
@@ -201,10 +230,20 @@ npm pack --dry-run
 
 El tarball ha de llistar `lib/`, `skills/`, `locale/`, `assets/`, `cordis.patch.yml`, `README.md` i les quatre imatges de `docs/images/`: una imatge del README que no viatgi al paquet surt trencada al detall del plugin a npm i a Discover.
 
+## Catàleg i autorització
+
+El selector del plugin enumera els adaptadors registrats amb `llm.listProviders()` i tots els seus models anunciats amb `llm.listModels(provider)`; no filtra pels presets ni pel gate. El directori `listConfigurableProviders()` només afegeix proveïdors configurables encara no registrats. Aquests no tenen un adaptador disponible per enumerar models. Un catàleg que falla es distingeix d'un catàleg buit, i els altres proveïdors continuen disponibles. Si `listProviders()` falla o no està disponible, les entrades conegudes només pel directori tenen `registered: null` (registre desconegut), no `false`; només una enumeració reeixida pot confirmar que un proveïdor no està registrat.
+
+Els ids es conserven exactes: a `custom/org/model`, el proveïdor és `custom` i el model és `org/model`. Pots escriure rutes personalitzades suportades per l'adaptador encara que no siguin anunciades; la verificació només confirma presència al catàleg, no inexistència ni executabilitat. Registrar un adaptador tampoc acredita credencials vàlides.
+
+`list_subagent_models` mostra només les rutes autoritzades per a la sessió, **no** el catàleg complet. La pàgina mostra el gate del perfil, no una prova de permisos de la sessió en curs. Per evitar falsos positius, `subagent_route` retorna `permitted: "unknown"` mentre el plugin no disposi d'una lectura fiable de l'autorització de la sessió; comprova la ruta amb `list_subagent_models` abans de delegar explícitament. Seleccionar o desar una ruta no modifica el gate. L'escriptura del gate continua requerint `manageGate` i l'editor del host.
+
+Contractes contrastats amb la instal·lació DSH `0.2.2-rc.5`: `@deepseek-ai/dsh-llm/lib/index.js` (`listProviders`, `listConfigurableProviders`, `listModels`) i `@deepseek-ai/dsh-tool-subagent/lib/index.js` (política en projecció de sessió i descobriment filtrat). El `master` upstream consultat llegeix el gate viu, mentre aquesta instal·lació conserva la política en una projecció de sessió. Altres versions poden aplicar el gate de manera diferent; el plugin no substitueix la decisió del host. Aquest canvi només afecta el selector de rutes del plugin, no el selector natiu DSH.
+
 ## Limitacions conegudes
 
 - El catàleg de models surt del proveïdor configurat; si el perfil no n'exposa cap, la pàgina accepta rutes escrites a mà.
-- *Verificar* comprova que la ruta **existeixi**; no fa una crida real al model. La prova de foc real és llençar un `subagent` amb la ruta i veure que no falla amb `is not allowed for this Session`.
+- *Verificar* comprova que la ruta sigui **anunciada al catàleg**; no fa una crida real al model. La prova de foc real és llençar un `subagent` amb la ruta i veure que no falla amb `is not allowed for this Session`.
 - Un gate que no es pot llegir en aquest perfil és un fet, no un error: `permitted` queda en `unknown` i el plugin no l'endevina mai.
 - `kimi-k3` no té la retenció zero verificada en aquesta instal·lació: tracta'l com a no-ZDR.
 
