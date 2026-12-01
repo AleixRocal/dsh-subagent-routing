@@ -597,4 +597,251 @@ assert.notEqual(renderOnce(sessionComponent, propsWithSessions("real")), null, "
   }
 }
 
+// --- Host generations: inject is optional, silence is not -------------------
+
+/** Read the capability report the bundle exposes for diagnostics. */
+const slotReport = composerOccupant().Component.test.slotReport;
+
+function resetSlotReport() {
+  slotReport.register = false;
+  slotReport.inject = false;
+  slotReport.mounted.length = 0;
+  slotReport.skipped.length = 0;
+  slotReport.failures.length = 0;
+}
+
+function bareContext(slots) {
+  return {
+    locale: { register: () => () => {}, bind: () => (text) => text },
+    effect: (fn) => { fn(); return () => {}; },
+    ...(slots === undefined ? {} : { slots }),
+  };
+}
+
+{
+  // The Host this machine runs first (dsh 0.2.1-rc.2) exposes slots.register
+  // and no slots.inject. The client must still mount, not no-op.
+  resetSlotReport();
+  const mounted = [];
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+  try {
+    plugin.apply(bareContext({
+      register(options, Component) { mounted.push({ options, Component }); return () => {}; },
+    }));
+  } finally {
+    console.warn = originalWarn;
+  }
+  const names = mounted.map((row) => row.options.name);
+  assert.deepEqual(names, ["conversation.input.left", "plugins.row.config", "plugins.bundle.config"], "all three surfaces register without ctx.slots.inject");
+  assert.equal(mounted.find((row) => row.options.name === "plugins.row.config").options.key, "dsh-subagent-routing#dsh-subagent-routing", "the row page keeps the <package>#<row id> key");
+  assert.deepEqual(warnings, [], "a working fallback warns about nothing");
+  assert.equal(slotReport.register, true, "the report sees the register API");
+  assert.equal(slotReport.inject, false, "the report sees inject as absent");
+  assert.equal(slotReport.failures.length, 0);
+}
+
+{
+  // No slots service at all: three surfaces, three warnings, no throw.
+  resetSlotReport();
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+  try {
+    plugin.apply(bareContext(undefined));
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.equal(warnings.length, 3, "every surface that cannot mount says so once");
+  assert.ok(warnings.every((line) => line.startsWith("[dsh-subagent-routing] ")), "the warning names the plugin");
+  assert.ok(warnings[0].includes("ctx.slots.register"), "the warning names the API it needs");
+  assert.equal(slotReport.register, false);
+  assert.equal(slotReport.failures.length, 3, "the failures stay addressable");
+}
+
+{
+  // An inject-less Host whose ledger rejects the registration: the failure is
+  // reported with the missing API, never swallowed.
+  resetSlotReport();
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+  try {
+    plugin.apply(bareContext({
+      register() { throw new Error("unknown slot"); },
+    }));
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.equal(warnings.length, 3, "each rejected registration is reported");
+  assert.ok(warnings[0].includes("no ctx.slots.inject"), "the warning says which generation of API was missing");
+  assert.ok(warnings[0].includes("unknown slot"), "the Host's own reason travels with it");
+}
+
+// --- the configuration page renders when the feature is off ------------------
+
+/** One fresh instance of a component: empty hook slate, one render. */
+function mount(Component, props) {
+  hooks.states = [];
+  hooks.effects = [];
+  hooks.index = 0;
+  const tree = Component(props);
+  const effects = hooks.effects.slice();
+  hooks.effects.length = 0;
+  return { tree, effects };
+}
+
+/** Re-render the same instance against the state its effects wrote. */
+function rerender(Component, props) {
+  hooks.index = 0;
+  return Component(props);
+}
+
+async function settle() {
+  for (let tick = 0; tick < 5; tick += 1) await new Promise((resolve) => { setTimeout(resolve, 0); });
+}
+
+function walk(node, visit) {
+  if (node === null || node === undefined) return;
+  if (Array.isArray(node)) { for (const child of node) walk(child, visit); return; }
+  if (typeof node !== "object") return;
+  visit(node);
+  if (Array.isArray(node.children)) for (const child of node.children) walk(child, visit);
+}
+
+function countBy(node, predicate) {
+  let total = 0;
+  walk(node, (entry) => { if (predicate(entry)) total += 1; });
+  return total;
+}
+
+const hasSrClass = (entry) => typeof entry.props?.className === "string" && entry.props.className.split(/\s+/).some((name) => name.startsWith("sr-"));
+const isSelect = (entry) => entry.type === "select";
+const textOf = (entry) => (entry.children || []).filter((child) => typeof child === "string").join(" ");
+
+function findNode(node, predicate) {
+  let found = null;
+  walk(node, (entry) => { if (found === null && predicate(entry)) found = entry; });
+  return found;
+}
+
+{
+  const pageComponent = composerOccupant().registered.find((row) => row.options.name === "plugins.row.config").Component;
+  assert.equal(typeof pageComponent, "function", "the row page is a component the Host can mount");
+
+  // The catalog the host advertises: flash/pro carry reasoning efforts under the
+  // model, kimi advertises none (so the page must say so instead of going quiet).
+  const effortCatalog = {
+    providers: [{
+      provider: "opencode-go",
+      displayName: "OpenCode Go",
+      registered: true,
+      catalogStatus: "available",
+      models: [
+        { id: "deepseek-v4.1-flash", name: "Flash", efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }, { id: "max", name: "Max" }], defaultEffort: "high" },
+        { id: "deepseek-v4-pro", name: "Pro", efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }], defaultEffort: "high" },
+        { id: "kimi-k3", name: "Kimi", efforts: [], defaultEffort: null },
+      ],
+    }],
+  };
+  // flash keeps a saved effort the model advertises, strong one it no longer does.
+  const savedEfforts = { flash: "max", strong: "x-high" };
+  const offBody = {
+    ok: true,
+    config: { ...enabledBody.config, enabled: false, efforts: savedEfforts },
+    gate: null,
+    catalog: effortCatalog,
+  };
+  const onBody = { ok: true, config: { ...enabledBody.config, enabled: true, efforts: savedEfforts }, gate: null, catalog: effortCatalog };
+
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const events = [];
+  const posts = [];
+  const reads = [];
+  try {
+    globalThis.window = {
+      dispatchEvent(event) { events.push(event.type); },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    let served = offBody;
+    globalThis.fetch = async (url, init) => {
+      if (init && init.method === "POST") {
+        posts.push({ url, body: JSON.parse(init.body) });
+        served = onBody;
+        return { ok: true, status: 200, json: async () => onBody };
+      }
+      reads.push(url);
+      return { ok: true, status: 200, json: async () => served };
+    };
+
+    const { tree, effects } = mount(pageComponent, { view: "page" });
+    assert.ok(countBy(tree, hasSrClass) > 30, "the controls render before the read lands");
+    for (const effect of effects) effect();
+    await settle();
+
+    const off = rerender(pageComponent, { view: "page" });
+    const offNodes = countBy(off, hasSrClass);
+    const offSelects = countBy(off, isSelect);
+    assert.ok(offNodes > 30, "the off page renders its controls: " + offNodes + " sr-* nodes");
+    assert.ok(offSelects >= 11, "the off page keeps the level, effort and preset selects: " + offSelects);
+    assert.ok(countBy(off, (entry) => entry.type === "table") >= 1, "the off page still renders the preset table");
+    const enable = findNode(off, (entry) => entry.props?.["data-subagent-routing-toggle"] === "enable");
+    assert.ok(enable, "an explicit enable control exists");
+    assert.equal(enable.type, "button");
+    assert.equal(textOf(enable), "Activa el routing", "the control says what it does");
+    assert.ok(findNode(off, (entry) => textOf(entry).includes("desactivat (només la ruta del pare)")), "the off state is spelled out");
+
+    // The effort selector offers exactly what the host advertises for that model.
+    const effortSelect = (tree, level) => findNode(tree, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "Esforç de raonament: " + level);
+    const flashEffort = effortSelect(off, "flash");
+    assert.ok(flashEffort, "each level has an effort selector");
+    const optionNodes = (select) => (select.children || []).flat(Infinity).filter((entry) => entry && entry.props && entry.type === "option");
+    const optionText = (option) => (option.children || []).flat(Infinity).join(" ");
+    const flashValues = optionNodes(flashEffort).map((option) => option.props.value);
+    assert.deepEqual(flashValues, ["", "low", "high", "max"], "the selector offers the advertised low/high/max ids: " + JSON.stringify(flashValues));
+    assert.equal(flashEffort.props.value, "max", "a saved effort is the selected one after the reload");
+    assert.equal(optionText(optionNodes(flashEffort)[0]), "Per defecte del model (high)", "the default option names the model default");
+    assert.equal(effortSelect(off, "strong").props.value, "x-high", "a saved effort the model no longer advertises stays selected");
+    const strongOptions = optionNodes(effortSelect(off, "strong"));
+    assert.deepEqual(strongOptions.map((option) => option.props.value), ["", "low", "high", "x-high"], "the stale value is appended, not invented");
+    assert.ok(optionText(strongOptions.at(-1)).includes("(no verificat)"), "the stale effort is marked unverified");
+    assert.ok(findNode(off, (entry) => entry.props?.role === "status" && textOf(entry).includes("El catàleg no anuncia esforços per a: premium")), "the page says which level has no advertised efforts");
+    assert.ok(findNode(off, (entry) => textOf(entry).includes("Les opcions «no verificat» no estan confirmades pel proveïdor.")), "and that the fallback values are a guess");
+
+    await enable.props.onClick();
+    await settle();
+    assert.equal(posts.length, 1, "one write");
+    assert.equal(posts[0].url, "/api/subagent-routing/config");
+    assert.deepEqual(posts[0].body, { patch: { enabled: true } }, "enabling writes enabled alone, so empty levels cannot block it");
+    assert.ok(events.includes("dsh-subagent-routing:changed"), "the composer badge is told to refresh");
+
+    const on = rerender(pageComponent, { view: "page" });
+    assert.ok(countBy(on, hasSrClass) >= offNodes, "the on page renders at least the same controls");
+    assert.equal(findNode(on, (entry) => entry.props?.["data-subagent-routing-toggle"] === "disable")?.props.className, "sr-btn", "the control flips to disable");
+    assert.ok(findNode(on, (entry) => textOf(entry) === "activat"), "the pill reports the enabled state");
+
+    // The composer badge the enable call announced now reports the live state.
+    const composer = composerOccupant().Component;
+    await composer.test.loadIndicator();
+    assert.equal(indicatorStore.snapshot.status, "on", "the badge is on after enabling from the page");
+    assert.ok(reads.includes("/api/subagent-routing/config"), "the page and the badge read the state back from GET /api/subagent-routing/config");
+
+    // A Host that cannot read the config still renders the controls.
+    globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => null });
+    const failing = mount(pageComponent, { view: "page" });
+    for (const effect of failing.effects) effect();
+    await settle();
+    const broken = rerender(pageComponent, { view: "page" });
+    assert.ok(countBy(broken, hasSrClass) > 30, "an unreadable config keeps the controls on screen");
+    assert.ok(findNode(broken, (entry) => entry.props?.role === "alert"), "and the read failure is announced");
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.window = originalWindow;
+    indicatorStore.snapshot = on;
+  }
+}
+
 console.log("client-smoke: ok");
