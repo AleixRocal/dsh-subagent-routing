@@ -186,9 +186,9 @@ curl -s https://registry.npmjs.org/dsh-subagent-routing | head -c 200
 
 Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que:
 
-- La fila de badges de `README.md` (npm version, llicència MIT, `dsh-plugin`, Node ≥ 22, CI) es veu i enllaça on toca.
+- La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca.
 - Els enllaços d'idioma (`README.md` / `README.ca.md` / `README.zh.md`) obren cada versió i no donen 404.
-- Les quatre imatges del README es veuen: les rutes `docs/images/...` viatgen dins del tarball.
+- Les 12 imatges del README es veuen (quatre a `docs/images/`, quatre a `docs/images/en/` i quatre a `docs/images/zh/`): les rutes `docs/images/...` viatgen dins del tarball.
 - El camp `icon` és `assets/icon.png`, el raster **384×384** que dibuixa la fitxa del catàleg (el catàleg refusa SVG).
 
 ### 6.2 Instal·lació en un perfil de prova

@@ -212,7 +212,7 @@ Si `subagent_route` torna `permitted: "unknown"`, consulta `list_subagent_models
 
 ```bash
 npm run check   # node --check de lib/index.js, client.js, config.js, store.js i gate.js
-npm test        # config-smoke, gate-smoke, store-smoke i skill-smoke
+npm test        # config-smoke, gate-smoke, store-smoke, skill-smoke i client-smoke
 ```
 
 Els tests no necessiten cap Harness en marxa:
@@ -221,6 +221,7 @@ Els tests no necessiten cap Harness en marxa:
 - `gate-smoke` — les quatre superfícies de lectura del gate, els diagnòstics i l'escriptura a través de l'editor (amb serveis falsos).
 - `store-smoke` — sobreescriptures i fusió parcial, en un directori temporal, sense tocar l'estat real.
 - `skill-smoke` — la skill serveix el Markdown del paquet amb el marcador de la taula substituït i segueix la configuració.
+- `client-smoke` — el bundle de la pàgina de configuració es carrega amb un carregador de mòduls fals, i el badge del compositor, el seu menú de tipus i el contracte de registre queden fixats amb un React i un context Cordis falsos.
 
 Abans de publicar, mira què viatjarà al paquet:
 
@@ -228,7 +229,7 @@ Abans de publicar, mira què viatjarà al paquet:
 npm pack --dry-run
 ```
 
-El tarball ha de llistar `lib/`, `skills/`, `locale/`, `assets/`, `cordis.patch.yml`, `README.md` i les quatre imatges de `docs/images/`: una imatge del README que no viatgi al paquet surt trencada al detall del plugin a npm i a Discover.
+El tarball ha de llistar `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` per al bundle i `icon.png` **384×384** per al catàleg), `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE` i les 12 imatges de `docs/images/` (quatre a `docs/images/`, quatre a `docs/images/en/` i quatre a `docs/images/zh/`): una imatge del README que no viatgi al paquet surt trencada al detall del plugin a npm i a Discover.
 
 ## Catàleg i autorització
 
