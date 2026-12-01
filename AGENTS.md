@@ -1,0 +1,181 @@
+# AGENTS.md
+
+Agent-facing notes. The human workflow is in [CONTRIBUTING.md](CONTRIBUTING.md);
+this file is the part an agent gets wrong when it works from the README alone.
+
+## What this is
+
+A DSH plugin with two halves and one source of truth:
+
+- `lib/index.js` — the host half: registers the `dsh-subagent-driven` skill provider,
+  the `/dsh-subagent-routing` command, the two JSON routes
+  (`/api/subagent-routing/config`, `/api/subagent-routing/catalog`) and the
+  `subagent_route` tool.
+- `lib/client.js` — the web half: the settings page for the `plugins.row.config` and
+  `plugins.bundle.config` slots, plus the composer badge and its kind menu.
+- `lib/config.js` — the pure decision layer both halves and the skill text agree on.
+
+Every surface answers from the same configuration: the row declared in
+`cordis.patch.yml`, overlaid by the user overrides in
+`~/.local/state/dsh-subagent-routing/settings.json` (directory overridable with
+`DSH_SUBAGENT_ROUTING_STATE`). There is no build step and no runtime dependency.
+
+## Files that matter
+
+| File | Role |
+|---|---|
+| `lib/index.js` | Manifest exports (`name`, `inject`, `Config`), command, HTTP routes, tool, catalog read, `apply()`. |
+| `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Duplicates `LEVELS`, `KINDS` and the name/route regexes — keep the copies in step with `lib/config.js`. |
+| `lib/config.js` | Levels, kinds, presets, roles, efforts, `normalizeConfig`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
+| `lib/gate.js` | Reads the subagent model-selection gate through four surfaces; writes it only through the config editor. |
+| `lib/store.js` | The overrides file: coercion, atomic write, full-replacement sections. |
+| `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`. |
+| `cordis.patch.yml` | Loader row and the deployment defaults. Editing it is never required to change routing. |
+| `package.json` | Manifest (`dsh` block), `exports`, `files`, `check`/`test` scripts. |
+| `test/*.mjs` | Five smoke suites; they need no Harness. |
+
+## Invariants
+
+### 1. Manifest shape
+
+`package.json` is the contract with the host loader. Do not reshape these:
+
+- `dsh.manifestVersion: 1`, `dsh.bundle.patch: "./cordis.patch.yml"`.
+- `dsh.client: { platform: "web", immediately: true, inject: ["@deepseek-ai/dsh-client-ui-settings-plugins"] }`.
+- `exports`: `"."` → `./lib/index.js`, `"./client"` → `./lib/client.js`,
+  `"./locale/*.json"`, `"./icon"` → `./assets/icon.png`, `"./package.json"`.
+- `icon` points at the raster `assets/icon.png` (384×384); the catalog accepts that
+  format, the SVG travels for the bundle.
+- `lib/index.js` exports `name = "subagent-routing"` and
+  `inject = ["skills", "commands", "webServer"]` (`tools` is injected optionally).
+- `Config` must be a Schemastery schema or `undefined` — **never `null`**. The
+  settings service probes `"toJSON" in Config`, and a `null` throws inside
+  `settings/describe` and aborts the Desktop welcome at startup. When schemastery
+  cannot be resolved the export stays `undefined`; the plugin still works, it only
+  loses the typed row config.
+
+Adding a shipped file means adding it to `files` in `package.json` **and** to the
+required list in `.github/workflows/ci.yml` and `release.yml`; otherwise the release
+gate fails (or worse, silently ships less than the README shows).
+
+### 2. Config normalization: tolerant read, strict write
+
+- Read path is tolerant. `normalizeConfig`, `normalizeCustomLevels`,
+  `normalizeRoles`, `normalizeEfforts` and `coerceOverrides` drop what they cannot
+  parse and fill defaults. A corrupt or unreadable overrides file must never brick
+  the plugin: only `ENOENT` initializes an empty file; everything else is reported.
+- Write path is strict. `validatePatch(patch, base)` answers `{ ok, errors }` with
+  codes `invalid-section`, `invalid-name`, `malformed-route`, `invalid-target`,
+  `dangling-level-reference`, `level-in-use`, `invalid-effort`; the POST handler
+  answers `400 { ok: false, error, invalid }` before any write.
+
+Do not "improve" one into the other. A tolerant writer silently loses user data; a
+strict reader turns a bad file into an unusable plugin.
+
+### 3. Full-replacement sections
+
+`customLevels`, `roles` and `efforts` are saved by **full replacement**: an omitted
+key deletes the entry, and `{}` clears the whole section. The deletion survives a
+restart even when `cordis.patch.yml` declared the same key (the merge in
+`mergeOverrides` honours `"section" in patch`). `levels` and `presets` merge per key
+instead, and drop empty values. `enabled`/`injectTable`/`manageGate` are booleans
+taken by presence.
+
+Swapping one section's semantics for the other — in `store.js`, `config.js` or the
+page's POST body — breaks the documented deletion behaviour. Keep the comments in
+`store.js` and the `validatePatch` block accurate when you touch this.
+
+### 4. Effort ids
+
+- `EFFORT_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/` (`validEffort`). Empty string means
+  "model default", is never stored, and `effortOf()` returns `null` for it.
+- Only a level known in that configuration (the three built-ins plus the current
+  `customLevels`) may carry an effort. `normalizeEfforts` drops the rest.
+- Efforts travel as `reasoning_effort` in the `subagent_route` result, in the
+  generated skill table and in the menu hint. The catalog advertises per-model
+  efforts (`entry.models[].efforts`, `defaultEffort`) and the UI offers those, but
+  `verifyRoutes` checks routes only — an accepted effort is not proof the model
+  accepts it.
+
+### 5. One source of truth for the table
+
+The routing table, the skill text, the command, the tool and the page all derive
+from `normalizeConfig`/`routingTable` in `lib/config.js`. Never paste a generated
+table into `skills/dsh-subagent-driven/SKILL.md`: the placeholder is the contract,
+and `buildSkillTable(getConfig())` fills it on every skill load.
+
+`subagent_route` always answers `permitted: "unknown"`: profile settings cannot
+prove the calling session's authorization. Do not invent a verdict there; the
+caller checks `list_subagent_models`.
+
+### 6. The gate is read, never fabricated
+
+`lib/gate.js` reads `subagent-model-selection-settings` through four surfaces, most
+trustworthy first: `settings.describe()` (the row id is the namespace),
+`subagentModelSelection.current()`, `configEditor.entries()`, and a tolerant walk of
+the loader tree. A gate that cannot be read is `null` and is reported as such; it is
+never guessed into `enabled: false`. Writes go through the host config editor and
+only when `manageGate` is on — the page asks, the host writes. Gate changes apply to
+new sessions.
+
+### 7. Rendered images are generated
+
+`docs/images/`, `docs/images/en/`, `docs/images/zh/` and `assets/icon.png` come from
+the HTML in `docs/screenshots/src/` with the command in
+`docs/screenshots/README.md`. Do not edit those PNGs.
+
+## The gate: commands to run before you report
+
+```bash
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js
+npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke
+npm pack --dry-run   # the published artifact: file list, nothing missing, nothing dev-only
+```
+
+`npm test` is the five `node test/*-smoke.mjs` suites chained; one alone runs with
+`node test/gate-smoke.mjs`. CI runs the same three plus a tarball assertion that
+`lib/`, `assets/`, `skills/`, `locale/`, `docs/images/`, `cordis.patch.yml` and the
+root documents are all inside and that `test/`, `.github/` and
+`docs/{screenshots,verification,notes,research}/` are not. `release.yml` repeats it
+before `npm publish`. If a suite is red, the gate is red — do not report a task done
+on the strength of the ones that pass.
+
+## Adding a level safely
+
+1. Send the **complete** `customLevels` map as a patch (or save from the page):
+   `{ "customLevels": { …existing, "tier": "provider/model" } }`. An omitted entry is
+   a deletion.
+2. Use a name that matches `^[a-z][a-z0-9_-]{0,63}$`, is not a reserved key
+   (`__proto__`, `prototype`, `constructor`, `then`, …) and is not one of the built-in
+   levels (`flash`, `strong`, `premium`) or task kinds — those are rejected as
+   `invalid-name`.
+3. The route is `provider/model` with no spaces; the model side may contain slashes
+   (`custom/org/model` is provider `custom`, model `org/model`).
+4. To use it, point a role at it with the complete `roles` map. A role that names a
+   level that does not exist is `dangling-level-reference`.
+5. To remove a level, first remove or repoint every role and effort that mentions it
+   (`level-in-use`). The three built-in levels cannot be removed; only their routes
+   change, through `levels`.
+6. Confirm with `/dsh-subagent-routing verify` (advertised in the catalog, not
+   authorized for the session) and `npm test`.
+
+## Adding an effort safely
+
+1. Send the **complete** `efforts` map: `{ "flash": "low", "premium": "" }`. `""`
+   clears that level's effort (model default); a dropped key clears it too.
+2. The key must be a known level (built-in or current custom); the value must match
+   `EFFORT_RE`. Anything else is `invalid-effort`/`dangling-level-reference` and the
+   whole patch is refused before it is written.
+3. It reaches the model only as `reasoning_effort` from `subagent_route` — passing it
+   to `subagent`, `subagent_fork` or an Agent Teams member is the caller's job, and
+   the plugin does not verify that the model accepts it.
+4. `npm test` covers the pure resolution in `test/config-smoke.mjs`; add a case there
+   whenever the effort rules change.
+
+## Adding a task kind (only when it is really needed)
+
+`KINDS` and `DEFAULT_PRESETS` plus `KIND_LABEL` in `lib/config.js`, the `presets`
+schema in `lib/index.js`, the duplicated `KINDS` and labels in `lib/client.js`, the
+`meta.description` in `locale/en.json` and `locale/ca.json` if the text changes, the
+routing table in the three READMEs, and a case in `test/config-smoke.mjs`. The order
+of `KINDS` is the order of the menu and the skill table.
