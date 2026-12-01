@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `CONTRIBUTING.md`, `AGENTS.md` and `SECURITY.md`: the contributor workflow and checks, an agent-facing map of the modules with the invariants a change must not break, and the reporting channels and scope for a vulnerability.
+- Packaging: the three community documents are listed in `package.json`'s `files` and required by the tarball gate in `.github/workflows/ci.yml` and `release.yml`, so the published package and the repository carry the same set.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

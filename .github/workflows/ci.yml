@@ -39,7 +39,12 @@ jobs:
               "assets/icon.svg", "assets/icon.png",
               "locale/en.json", "locale/ca.json",
               "skills/dsh-subagent-driven/SKILL.md", "skills/dsh-subagent-driven/REFERENCE.md",
-              "docs/images/routing-flow.png", "docs/images/en/routing-flow.png", "docs/images/zh/routing-flow.png"
+              "docs/images/MANIFEST.md",
+              "docs/images/en/settings-panel.png", "docs/images/en/settings-efforts.png",
+              "docs/images/en/settings-options.png", "docs/images/en/settings-verification.png",
+              "docs/images/en/settings-presets.png", "docs/images/en/gate-read.png",
+              "docs/images/en/plugins-installed.png", "docs/images/en/composer-badge.png",
+              "docs/images/en/composer-menu.png"
             ];
             const missing = required.filter((p) => !set.has(p));
             const forbidden = files.filter((p) => /^(docs\/(screenshots|verification|notes|research)|test|\.github|\.agent-teams)\//.test(p));

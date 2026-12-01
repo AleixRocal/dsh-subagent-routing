@@ -1,0 +1,59 @@
+[
+ {
+  "goto": "http://127.0.0.1:51443/?token=zBIwbpOHmGbtviDzUrIIBEI2vd4O4IKCKNYLYsAL0qE",
+  "wait": 12000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));b&&b.click();return b?'ok':'no'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(async()=>{for(let i=0;i<40;i++){const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/^Subagent routing/i.test((x.textContent||'').trim()));if(b){b.click();return 'clicked'}await new Promise(r=>setTimeout(r,400))}return 'timeout'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1000
+ },
+ {
+  "label": "scroll",
+  "eval": "(()=>{const e=[...document.querySelectorAll('*')].find(x=>x.children.length===0&&/Apply to the gate/i.test(x.textContent||''));if(!e)return 'no';e.scrollIntoView({block:'center'});return 'ok'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "shot": "docs/images/en/gate-read.png"
+ },
+ {
+  "shotExpr": "[...document.querySelectorAll('.sr-block')].find(b=>/ROUTES PER LEVEL/.test(b.textContent||''))",
+  "file": "docs/images/en/settings-efforts.png",
+  "scale": 2
+ },
+ {
+  "shotExpr": "[...document.querySelectorAll('.sr-block')].find(b=>/PRESETS PER TASK KIND/.test(b.textContent||''))",
+  "file": "docs/images/en/routing-flow.png",
+  "scale": 2
+ },
+ {
+  "shotExpr": "[...document.querySelectorAll('.sr-block')].find(b=>/CUSTOM LEVELS/.test(b.textContent||''))",
+  "file": "docs/images/en/settings-custom.png",
+  "scale": 2
+ }
+]

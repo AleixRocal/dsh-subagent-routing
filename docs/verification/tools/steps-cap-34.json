@@ -1,0 +1,10 @@
+[
+ {
+  "goto": "http://127.0.0.1:58360/?token=qzPpxpm8kon1XmzSwvBs7HnRU_qR7jqrXNZeRz7K2F4",
+  "wait": 9000
+ },
+ {
+  "label": "catalog",
+  "eval": "(async()=>{const r=await fetch('/api/subagent-routing/catalog');const b=await r.json();return JSON.stringify({status:r.status, providers:(b.providers||[]).map(p=>({p:p.provider,reg:p.registered,status:p.catalogStatus,models:(p.models||[]).slice(0,3)}))}).slice(0,1500)})()"
+ }
+]

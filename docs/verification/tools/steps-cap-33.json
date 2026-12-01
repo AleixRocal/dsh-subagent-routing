@@ -1,0 +1,31 @@
+[
+ {
+  "goto": "http://127.0.0.1:58360/?token=qzPpxpm8kon1XmzSwvBs7HnRU_qR7jqrXNZeRz7K2F4",
+  "wait": 12000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));if(!b)return 'no';b.click();return 'ok'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(async()=>{for(let i=0;i<40;i++){const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/^Subagent routing/i.test((x.textContent||'').trim()));if(b){b.click();return 'clicked at '+i}await new Promise(r=>setTimeout(r,400))}return 'timeout'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "page",
+  "eval": "JSON.stringify({sr:document.querySelectorAll('[class*=sr-]').length, selects:[...document.querySelectorAll('select')].map(s=>({v:s.value,opts:[...s.options].map(o=>o.value+'|'+o.textContent.trim())})), text:document.body.innerText.slice(0,2500)})"
+ },
+ {
+  "shot": "docs/verification/probe-settings2.png"
+ }
+]

@@ -1,97 +1,92 @@
-# Live GUI capture log (t7)
+# Live GUI capture log (t16)
 
-Date: 2026-12-01, Europe/Madrid. Workspace: `C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing`
-(plugin version **0.3.0**, git `9bc5cfb` + working tree).
+Date: 2026-12-01, Europe/Madrid. Workspace `C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing`,
+plugin **0.3.0** (t15 present), host **dsh 0.2.2-rc.5**
+(`C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js`), browser `chrome-headless-shell 156`
+driven over raw CDP by `docs/verification/tools/cdp.mjs` (this pass added `type`, `press`,
+`locale`, `scroll` and `shotExpr` steps).
 
-## What was launched
-
-Two real DSH Web hosts were booted from this working tree and driven over raw CDP
-with `chrome-headless-shell 156` (`docs/verification/tools/cdp.mjs`, extended here
-with `hook`, `type`, `press`, `locale`, `scroll` and element-clip steps).
-
-### A. Patch overlay host (the documented method)
+## Host
 
 ```
-dsh --patch docs/verification/dsh-web-capture.yml --profile web --no-open --port 0
--> http://127.0.0.1:<port>/?token=<token>
+# profile = copy of the shipped web template, inside the workspace, with the plugin linked
+.capture/home/profiles/capture/package.json
+  dependencies: { "dsh-subagent-routing": "link:C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing" }
+  node_modules/dsh-subagent-routing = copy of this working tree (lib, locale, assets, skills, cordis.patch.yml, package.json)
+
+.capture/home/profiles/capture/cordis.patch.yml
+  - llm-pi-ai row: provider opencode-go with models whose reasoningEfforts declare low/high/max
+  - insert dsh-subagent-routing: enabled true, levels flash/strong/premium, presets, efforts {flash: low, strong: high, premium: high}
+
+DSH_HOME='C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing/.capture/home' \
+OPENCODE_GO_API_KEY=capture-dummy \
+node C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js --profile capture --no-open --port 0
+-> http://127.0.0.1:51443/?token=<token>
 ```
 
-The CLI that runs first on this machine is `dsh 0.2.1-rc.2` (global npm). The plugin's
-0.3.0 client registers its slots through `ctx.slots.inject`, which that host does not
-provide, so the composer badge never mounted there (styles injected, slot cell empty,
-no console error). A second run with `@deepseek-ai/dsh@0.2.2-rc.5`
-(`C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js`, installed with npm) is what
-produced the captures below.
+The API key is a placeholder: no model call is made, it only lets the pi-ai provider register so
+the catalog can advertise the declared efforts.
 
-Rendered configuration (read back from `GET /api/subagent-routing/config` on that host):
+## Settings page, as rendered
+
+Saved through the page (effort selects set to low/high/high, then **Save**). Read back from
+`GET /api/subagent-routing/config` immediately after the click:
 
 ```json
-{"enabled":true,"injectTable":true,"manageGate":true,
- "levels":{"flash":"opencode-go/deepseek-v4.1-flash","strong":"opencode-go/deepseek-v4-pro","premium":"opencode-go/kimi-k3"},
- "presets":{"explore":"flash","implement":"flash","test":"flash","refactor":"strong","debug":"strong","plan":"strong","review":"premium","migrate":"premium"},
- "customLevels":{},"roles":{},"efforts":{}}
+{"enabled":true,"efforts":{"flash":"low","strong":"high","premium":"high"}}
 ```
 
-Badge (live DOM, session route): `22x22` `.sr-ind-btn`, aria-label
+The effort select's option list, read from the live DOM (`select` #2 on the page):
+
+```
+""   -> Model default
+low  -> Low — low
+high -> High — high
+max  -> Max — max
+```
+
+Those ids come from the provider declared in the capture profile
+(`reasoningEfforts: {low: low, high: high, max: max}`), i.e. exactly what the host advertises for
+`opencode-go/deepseek-v4.1-flash`; the fallback `(unverified)` list is gone. Model select options:
+
+```
+opencode-go/deepseek-v4.1-flash -> DeepSeek V4.1 Flash 1017 — opencode-go/deepseek-v4.1-flash
+opencode-go/deepseek-v4-pro     -> DeepSeek V4 Pro — opencode-go/deepseek-v4-pro
+opencode-go/kimi-k3             -> Kimi K3 — opencode-go/kimi-k3
+```
+
+Page text also confirms: `opencode-go (opencode-go): registered · 3`,
+`Unconfigured providers hidden: 43`, and the *Verification* block
+(`✓ flash opencode-go/deepseek-v4.1-flash — exists`, same for strong and premium).
+
+## Composer
+
+`Default workspace` → **New Session** → one message (`hola`), which fails with the dummy key
+but produces a real session route. Badge: `1` `.sr-ind`, aria-label
 `Subagent routing: On. Configured routes: flash: opencode-go/deepseek-v4.1-flash · strong: opencode-go/deepseek-v4-pro · premium: opencode-go/kimi-k3`.
-Menu: `role=dialog`, 8 rows (explore, implement, tests, refactor, debug, plan, …), each
-row listing `Flash — <route>`, `Strong — <route>`, `Premium — <route>`.
+Menu: 8 rows; first row reads `explore / opencode-go/deepseek-v4.1-flash · low` — the saved effort
+reaches the menu hint.
 
-Captures (real UI pixels, 2880x1800 PNG from a 1440x900 viewport at deviceScaleFactor 2):
+## Shipped images
 
-| File | Shows |
-|---|---|
-| `docs/images/en/composer-badge.png` | composer of a real session with the routing badge on the left of the tool row, next to the access-mode control |
-| `docs/images/en/composer-menu.png` | the same badge open: the 8-kind routing menu over the conversation |
+Nine live captures in `docs/images/en/` (see `docs/images/MANIFEST.md`): settings-panel,
+settings-efforts, settings-options, settings-verification, settings-presets, gate-read,
+plugins-installed, composer-badge, composer-menu.
 
-The session was created in the **dsh-subagent-routing** workspace and shows a real turn
-(`hola`) that failed with `API key is invalid` — no model call is faked; the transcript
-is what the host rendered.
-
-## B. Installed-profile host (needed for the settings page)
+The mockup renders were deleted in this pass:
 
 ```
-DSH_HOME='C:/Users/Aleix/Documents/pluguins_dsh/dsh-subagent-routing/.capture/home' \
-  node C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js --profile capture \
-  --patch docs/verification/dsh-web-capture-settings.yml --no-open --port 0
--> http://127.0.0.1:<port>/?token=<token>
+docs/images/{agent-teams,gate-read,routing-flow,settings-panel}.png
+docs/images/en/{agent-teams,routing-flow}.png
+docs/images/zh/{agent-teams,gate-read,routing-flow,settings-panel}.png
 ```
 
-The profile is inside the workspace (`.capture/home/profiles/capture`), a copy of the
-shipped web template whose `package.json` lists `dsh-subagent-routing` as a `link:`
-dependency and whose `node_modules/dsh-subagent-routing` is a copy of this working tree
-(`lib`, `locale`, `assets`, `skills`, `cordis.patch.yml`, `package.json`).
-`docs/verification/dsh-web-capture-settings.yml` only switches the Agent Teams panel on.
+`docs/images/zh/` is now empty and the mockup HTML in `docs/screenshots/src/` is marked obsolete
+in `docs/screenshots/README.md` (it is no longer the source of any shipped image). The READMEs
+still reference `routing-flow.png` and `agent-teams.png` in each language; those two slots need
+new images or new captions, and README*.md is out of scope here.
 
-Plugins → **Installed plugins → Subagent routing v0.3.0** opens (source
-`link:C:\Users\Aleix\Documents\pluguins_dsh\dsh-subagent-routing`, components
-"1 total · 1 off").
+## Cleanup
 
-## Blocker: the settings page never rendered
-
-The plugin detail page reports its one component as **Off**, and the
-`plugins.row.config` page the plugin registers therefore never mounts (`sr-*` nodes 0,
-`select` elements 0 on that page). Overriding the row in the profile patch
-(`- id: dsh-subagent-routing` with `enabled: true`, levels, presets and
-`efforts: {flash: low, strong: high, premium: high}`) did not switch the component on;
-the "Off" label is not a plain `button`/`[role=switch]`, so a DOM click could not toggle
-it. The patch-overlay host (A) cannot reach the page at all: the Plugins page lists only
-built-in and experimental rows — a plugin mounted by `--patch` has no install row
-(round-1 finding, reproduced here on 0.2.2-rc.5).
-
-Consequence: the settings-page capture with the reasoning-effort selects, the gate-read
-block and the Agent Teams member roster are **not** captured yet. They need the plugin
-component enabled in an installed profile first (the enable control on
-*Plugins → Subagent routing*, or `dsh plugin --profile <p> …`), which this session could
-not do under its file policy (writes outside the workspace are auto-rejected and the
-component toggle is not reachable through the DOM).
-
-## How to finish (shortest path)
-
-1. Enable the component for a profile that links this working tree (Plugins page toggle,
-   or the profile patch once the enable flag is known).
-2. Open *Plugins → Subagent routing*: the page shows the three levels with model +
-   effort selects; set `flash=low`, `strong=high`, `premium=high`, press **Save**, then
-   screenshot; `GET /api/subagent-routing/config` must return those efforts.
-3. Capture the gate block (`Read from: …`) and the Agent Teams member roster in the same
-   host, then rebuild `docs/images/MANIFEST.md` from those files.
+Host and Chrome were stopped after the run, and `.capture/` (the scratch DSH_HOME inside the
+workspace) was removed.

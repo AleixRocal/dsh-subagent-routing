@@ -1,0 +1,54 @@
+[
+ {
+  "goto": "http://127.0.0.1:51443/?token=zBIwbpOHmGbtviDzUrIIBEI2vd4O4IKCKNYLYsAL0qE",
+  "wait": 12000
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));b&&b.click();return b?'ok':'no'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(async()=>{for(let i=0;i<40;i++){const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/^Subagent routing/i.test((x.textContent||'').trim()));if(b){b.click();return 'clicked'}await new Promise(r=>setTimeout(r,400))}return 'timeout'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1000
+ },
+ {
+  "label": "s1",
+  "eval": "(()=>{const e=[...document.querySelectorAll('*')].filter(x=>x.children.length>0&&new RegExp('^Verification').test((x.textContent||'').trim())).pop();if(!e)return 'no';e.scrollIntoView({block:'start'});return 'ok'})()"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "shot": "docs/images/en/settings-verification.png"
+ },
+ {
+  "label": "s2",
+  "eval": "(()=>{const e=[...document.querySelectorAll('*')].filter(x=>x.children.length>0&&new RegExp('^Presets per task kind').test((x.textContent||'').trim())).pop();if(!e)return 'no';e.scrollIntoView({block:'start'});return 'ok'})()"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "shot": "docs/images/en/settings-presets.png"
+ },
+ {
+  "label": "text",
+  "eval": "document.body.innerText.slice(-700)"
+ }
+]

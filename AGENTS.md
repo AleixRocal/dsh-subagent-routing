@@ -118,11 +118,35 @@ never guessed into `enabled: false`. Writes go through the host config editor an
 only when `manageGate` is on — the page asks, the host writes. Gate changes apply to
 new sessions.
 
-### 7. Rendered images are generated
+### 7. Images are real captures or a generated icon — never a mockup
 
-`docs/images/`, `docs/images/en/`, `docs/images/zh/` and `assets/icon.png` come from
-the HTML in `docs/screenshots/src/` with the command in
-`docs/screenshots/README.md`. Do not edit those PNGs.
+The nine PNGs in `docs/images/en/` are **live captures** of this plugin's running UI
+(DeepSeek Harness Web, English), taken from a host booted from this working tree: a
+scratch `DSH_HOME` (the recipe's `.capture/home`, removed afterwards) whose profile
+copied the shipped web template and linked this checkout, started with
+`--profile capture --no-open --port 0`, then driven over raw CDP by
+`chrome-headless-shell` with `docs/verification/tools/cdp.mjs` and the
+`docs/verification/tools/steps-cap-*.json` step scripts. The capture-only overlays are
+`docs/verification/dsh-web-capture.yml` (the plugin row for a `--patch` host) and
+`dsh-web-capture-settings.yml` (the Agent Teams row for the installed-profile host).
+Each step script names the page and the screenshot it takes; `docs/images/MANIFEST.md`
+maps every shipped file to what it shows and to the script that produced it, and
+`docs/notes/capture-live-gui.md` holds the host command, the profile recipe and the
+values that must appear. To refresh a capture, re-run that pass — do not touch the PNG.
+
+`assets/icon.png` is the one generated asset, drawn from `docs/screenshots/src/icon.html`
+with the command in `docs/screenshots/README.md`; re-run it instead of editing the file.
+
+Everything else under `docs/screenshots/src/` (the `routing-flow`, `agent-teams`,
+`gate-read` and `settings-panel` HTML and their `en/`/`zh/` copies) is the **retired
+mockup set**: kept as history, not as a source of shipped images. No diagram ships today,
+and no Catalan or Chinese capture does either — so there is no root `docs/images/*.png`
+set and no `docs/images/zh/`.
+
+Never ship a hand-rendered mockup as a screenshot, and never caption a diagram as if it
+were the app: a mockup presented as a capture is the one thing this repository does not
+publish. If you add a diagram later, its caption says it is a diagram; if you add a
+screenshot, it comes from a real host and `MANIFEST.md` records how.
 
 ## The gate: commands to run before you report
 
