@@ -47,21 +47,24 @@ npm test        # 5 smoke suites
 npm pack --dry-run
 ```
 
-El tarball ha de llistar (verificat el 2026-12-01, versió 0.3.0):
+El tarball ha de llistar **32 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-01, versió 0.3.0):
 
-- `README.md` (anglès, l'idioma per defecte), `README.ca.md` (català), `README.zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `package.json`, `cordis.patch.yml`
+- `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
 - `lib/` (index, client, config, gate, store, skill)
 - `skills/dsh-subagent-driven/` (SKILL.md, REFERENCE.md)
 - `locale/` (en.json, ca.json)
 - `assets/` (icon.svg per al bundle, icon.png **384×384** per al catàleg)
-- `docs/images/` (4 PNG en català: routing-flow, settings-panel, gate-read, agent-teams) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
-- `docs/images/en/` i `docs/images/zh/` (les mateixes 4 PNG traduïdes a l'anglès i al xinès simplificat; 12 PNG en total)
+- `docs/images/en/` (les 9 captures reals de la interfície en anglès: composer-badge, composer-menu, gate-read, plugins-installed, settings-efforts, settings-options, settings-panel, settings-presets, settings-verification) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
+- `docs/images/MANIFEST.md` (què mostra cada captura i amb quin script es va prendre)
+
+No hi ha captures en català ni en xinès: les imatges de l'arrel (`docs/images/*.png`) i
+`docs/images/zh/` es van retirar amb els mockups, així que el tarball no les ha de llistar.
 
 El camp `files` de `package.json` és exactament, en aquest ordre: `lib`, `assets`, `skills`,
-`locale`, `docs/images`, `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`,
-`CHANGELOG.md`, `LICENSE`.
+`locale`, `docs/images`, `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`,
+`CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `CHANGELOG.md`, `LICENSE`.
 
-I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels renders, fora del paquet),
+I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels mockups retirats, fora del paquet),
 `docs/verification/`, `docs/notes/`, `docs/research/`, `test/`, `.github/`,
 `.agent-teams/`, `.gitignore`. El camp `files` de `package.json` ja ho delimita;
 `docs/images` hi és i `docs/screenshots` no.
@@ -186,8 +189,8 @@ curl -s https://registry.npmjs.org/dsh-subagent-routing | head -c 200
 
 Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que:
 
-- La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca.
-- Els enllaços d'idioma (`README.md` / `README.ca.md` / `README.zh.md`) obren cada versió i no donen 404.
+- La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, npm downloads per month, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca. Les dues insígnies de descàrregues llegeixen `api.npmjs.org`, que triga un dia a indexar un paquet nou: fins llavors mostren `package not found or too new`, i això **no** és un error de publicació.
+- Els enllaços d'idioma (`README.md` / `README-ca.md` / `README-zh.md`) obren cada versió i no donen 404.
 - Les 12 imatges del README es veuen (quatre a `docs/images/`, quatre a `docs/images/en/` i quatre a `docs/images/zh/`): les rutes `docs/images/...` viatgen dins del tarball.
 - El camp `icon` és `assets/icon.png`, el raster **384×384** que dibuixa la fitxa del catàleg (el catàleg refusa SVG).
 
@@ -247,7 +250,7 @@ Què passa sol, un cop el tag `vX.Y.Z` arriba a GitHub:
 
 1. `release.yml` comprova que el tag (sense la `v`) coincideix amb `version` de `package.json`; si no, **falla** abans de publicar.
 2. Executa `npm run check` i `npm test`.
-3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
+3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
 4. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
 
 ### 8.2 Configuració única a npmjs.com (només un cop)

@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+
+### Fixed
+
+- **npm root readme**: `README.md` is the file npm publishes again. npm takes the first match of the unordered `{README,README.*}` glob and breaks there, so `README.zh.md` could win — it did for 0.3.0, which is why the npm page rendered Chinese. The localized readmes are now `README-ca.md` and `README-zh.md`: the pattern does not match them, so the choice no longer depends on filesystem order.
+
+### Added
+
+- `CONTRIBUTING.md`, `AGENTS.md` and `SECURITY.md`: the contributor workflow and checks, an agent-facing map of the modules with the invariants a change must not break, and the reporting channels and scope for a vulnerability.
+- Packaging: the three community documents are listed in `package.json`'s `files` and required by the tarball gate in `.github/workflows/ci.yml` and `release.yml`, so the published package and the repository carry the same set.
+
+### Changed
+
+- Published on npm: `dsh-subagent-routing@0.3.0` (shasum `37ae432bcc9024a5b5dcf386b1a33b5b15de3ab8`), superseded by 0.3.1 for the readme fix. The three READMEs carry an npm version badge plus weekly and monthly download badges read from the registry, and the *From npm* install section no longer says the package is unpublished.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

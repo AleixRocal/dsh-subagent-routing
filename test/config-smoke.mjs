@@ -133,11 +133,21 @@ try {
     listModels: async (provider) => {
       listed.push(provider);
       if (provider === "broken") throw new Error("catalog unavailable");
+      // dsh reports reasoning metadata under model.reasoning (LlmModelReasoningInfo);
+      // an adapter may instead put efforts on the model itself.
       return [
-        { id: "org/model", name: provider + " model", efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }], defaultEffort: "low" },
+        { id: "org/model", name: provider + " model", reasoning: { efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }, { id: "max", name: "Max" }], defaultEffort: "high" } },
         { id: "extra", name: "Extra" },
       ];
     },
+    // listModels() is identity-only in dsh; the exact-model query is where the
+    // reasoning metadata lives.
+    resolveModelInfo: async (provider, model) => ({
+      provider,
+      id: model,
+      name: model,
+      reasoning: { efforts: [{ id: "low", name: "Low" }, { id: "high", name: "High" }, { id: "max", name: "Max" }], defaultEffort: "high" },
+    }),
   };
   const ctx = {
     get: (key) => key === "llm" ? llm : key === "settings" ? {
@@ -177,10 +187,20 @@ try {
   // The catalog carries each model's advertised efforts, so the page can offer them.
   const catalogBody = await request(ROUTES.catalog);
   const catalogModels = catalogBody.catalog.providers.find((provider) => provider.provider === "opencode-go").models;
-  assert.deepEqual(catalogModels[0].efforts, [{ id: "low", name: "Low" }, { id: "high", name: "High" }], "advertised efforts reach the catalog");
-  assert.equal(catalogModels[0].defaultEffort, "low", "the model default effort reaches the catalog");
-  assert.deepEqual(catalogModels[1].efforts, [], "a model without advertised efforts yields an empty list");
+  assert.deepEqual(catalogModels[0].efforts, [{ id: "low", name: "Low" }, { id: "high", name: "High" }, { id: "max", name: "Max" }], "efforts advertised under model.reasoning reach the catalog");
+  assert.equal(catalogModels[0].defaultEffort, "high", "the model default effort reaches the catalog");
+  assert.deepEqual(catalogModels[1].efforts, [], "a model without reasoning metadata yields an empty list");
   assert.equal(catalogModels[1].defaultEffort, null);
+
+  // A route the configuration uses resolves its efforts through the registry even
+  // though listModels() carries none: the page must not render an empty selector.
+  const previousFlash = (await request(ROUTES.config)).config.levels.flash;
+  await request(ROUTES.config, { patch: { levels: { flash: "opencode-go/extra" } } });
+  const resolvedCatalog = (await request(ROUTES.catalog)).catalog;
+  const resolvedExtra = resolvedCatalog.providers.find((provider) => provider.provider === "opencode-go").models.find((model) => model.id === "extra");
+  assert.deepEqual(resolvedExtra.efforts, [{ id: "low", name: "Low" }, { id: "high", name: "High" }, { id: "max", name: "Max" }], "a configured route resolves low/high/max through the exact-model registry");
+  assert.equal(resolvedExtra.defaultEffort, "high", "the resolved model default effort reaches the catalog");
+  await request(ROUTES.config, { patch: { levels: { flash: previousFlash } } });
 
   // subagent_route carries the effort for a kind or a role; null means "model default".
   apply(ctx, { ...declaredRoles, efforts: { fast: "high", flash: "low" } });

@@ -5,13 +5,13 @@
 # dsh-subagent-routing
 
 <p align="center">
-  <a href="README.md"><b>English</b></a> · <a href="README.ca.md">Català</a> · <a href="README.zh.md">中文</a>
+  <a href="README.md"><b>English</b></a> · <a href="README-ca.md">Català</a> · <a href="README-zh.md">中文</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
@@ -20,28 +20,36 @@
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5">
 </p>
 
-<p align="center"><b>Choose which model each subagent runs with, and check that the session allows it.</b></p>
+<p align="center"><b>Pick the model each subagent runs with, and check that the session allows it.</b></p>
 
-The plugin brings three surfaces over the same routing table, and one page to edit it:
+`dsh-subagent-routing` keeps model choice in one table: eight task kinds, three levels (`flash`, `strong`, `premium`) and a reasoning effort per level. The plugin serves that table to the agent as a skill, a slash command and the `subagent_route` tool, and gives you a page under *Settings → Plugins* to edit it.
 
-- **The `dsh-subagent-driven` skill**, served by the plugin with the routing table generated from the live configuration.
-- **`/dsh-subagent-routing`** to see the status, list presets, verify the routes against the provider catalog and pin a level.
-- **The `subagent_route` tool**, which answers with the configured route for a task kind; session authorization is checked separately.
-- **The configuration page** under *Settings → Plugins*, to change the three levels, the presets and the toggles, and to apply the table to the subagent gate.
+- The `dsh-subagent-driven` skill carries the table generated from the live configuration, rebuilt every time the skill loads.
+- `/dsh-subagent-routing` prints the status, lists the presets, verifies the routes against the provider catalog and pins a level.
+- `subagent_route` returns the level, the `provider/model` and the effort for a task kind. It answers `permitted: "unknown"` because the session authorization is a separate question.
+- The configuration page edits the levels, the presets, the efforts and the toggles, and can write the whole table to the subagent gate.
 
-That same route is what you have to pass to each Agent Teams member: without explicit `provider`/`model`, the member inherits the parent's model.
+![Configuration page with routing enabled](docs/images/en/settings-panel.png)
 
-![Routing flow](docs/images/en/routing-flow.png)
+<sub>Live capture of dsh-subagent-routing 0.3.0 in DeepSeek Harness Web, English interface. *Settings → Plugins → Subagent routing* with routing enabled: the three level rows with their model and reasoning-effort selects, saved as `low`, `high` and `high`. Every capture used in this README is listed with what it shows in [docs/images/MANIFEST.md](docs/images/MANIFEST.md).</sub>
 
-<sub>**Flow diagram** (made for this README, not a screenshot of the app): a task kind enters `subagent_route`, which returns the level, the `provider/model` and `permitted`; the route is passed to `subagent`/`subagent_fork` or to each Agent Teams member. Editable source: `docs/screenshots/src/en/routing-flow.html`.</sub>
+## Thinking level
 
-> **In short:** a routing table for DSH subagents. Every task kind resolves to a level and a `provider/model` route; the plugin serves that table as a skill, a slash command and a `subagent_route` tool, and tells you whether the session's subagent gate allows the route.
+Each level carries an optional reasoning effort. The catalog advertises `off`, `low`, `high` and `max` for `opencode-go/deepseek-v4.1-flash`, and the select on that page lists model default, `low`, `high` and `max`. The plugin stores the id, not the label. On the page above the three levels were saved as `low`, `high` and `high`, and `GET /api/subagent-routing/config` reads them back:
 
-If you delegate work to subagents (or to an Agent Teams team) and want the cost to keep following the *plan strong, implement cheap, review strong* rule without repeating the model on every call, this plugin is the table and the control: the decision is made once, it is read from the live configuration and it reaches the agent.
+```json
+{ "enabled": true, "efforts": { "flash": "low", "strong": "high", "premium": "high" } }
+```
 
-## Installation
+That is what the *Save* button writes to `~/.local/state/dsh-subagent-routing/settings.json`, on top of the row declared in `cordis.patch.yml`. The effort reaches the caller in three places: `reasoning_effort` in the `subagent_route` result, an Effort column in the generated skill table, and the hint in the composer menu (`opencode-go/deepseek-v4.1-flash · low`). Handing it to the model is the caller's job, and the plugin does not verify that the model accepts it: `verify` checks routes only.
 
-### From source (the only way available today)
+![Effort selects per level](docs/images/en/settings-efforts.png)
+
+<sub>Live capture, English interface: the same page scrolled to *Routes per level*, where each model row shows the saved effort and the ids the host advertises.</sub>
+
+## Install
+
+### From source
 
 ```bash
 git clone https://github.com/AleixRocal/dsh-subagent-routing.git
@@ -51,31 +59,29 @@ dsh plugin --profile <profile> add link:/path/to/clone
 dsh plugin --profile <profile> add link:C:/Users/<user>/pluguins_dsh/dsh-subagent-routing
 ```
 
-`dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout: code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (if it is not there, add `dsh-subagent-routing`) and open a **new session** so that it is recomposed and the command, the skill and the page show up.
+`dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout and code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (add `dsh-subagent-routing` if it is not) and open a **new session** so the command, the skill and the page are composed.
+
+![Installed plugins page](docs/images/en/plugins-installed.png)
+
+<sub>Live capture, English interface: *Settings → Plugins → Installed plugins* on the same host, with the Subagent routing card.</sub>
 
 ### From npm
 
-The package is published as [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing):
+The package is on npm as [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing), and the badges at the top read its version and download counts straight from the registry:
 
 ```bash
 dsh plugin --profile <profile> add dsh-subagent-routing
 ```
 
-Check that the bundle is listed in the profile's `dsh.profile.bundles` (if it is not there, add `dsh-subagent-routing`) and open a **new session** so the command, the skill and the page show up.
-
-### From the market
-
-The plugin is listed in the DSH market catalog, so it appears under *Settings → Plugins → Discover*: search for `dsh-subagent-routing` and install it from there. The catalog entry resolves the version from npm, so Discover always offers the published release.
-
-Requires DSH with the `skills`, `commands` and `webServer` services (the `subagent_route` tool is added when `tools` is present) and Node ≥ 22. The plugin has no runtime dependencies.
+Requirements: DSH with the `skills`, `commands` and `webServer` services (the `subagent_route` tool is added when `tools` is present), and Node ≥ 22. The plugin has no runtime dependencies and no build step.
 
 ## Routing table
 
 | Task kind (`kind`) | What it covers | Level | Route |
 |---|---|---|---|
-| `explore` | explore repo, search, reading | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `explore` | explore the repo, search, read | `flash` | `opencode-go/deepseek-v4.1-flash` |
 | `implement` | scoped mechanical editing | `flash` | `opencode-go/deepseek-v4.1-flash` |
-| `test` | writing or repairing tests | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `test` | write or repair tests | `flash` | `opencode-go/deepseek-v4.1-flash` |
 | `refactor` | multi-file refactor | `strong` | `opencode-go/deepseek-v4-pro` |
 | `debug` | subtle bug or unknown cause | `strong` | `opencode-go/deepseek-v4-pro` |
 | `plan` | planning and design | `strong` | `opencode-go/deepseek-v4-pro` |
@@ -84,123 +90,106 @@ Requires DSH with the `skills`, `commands` and `webServer` services (the `subage
 
 And the three levels:
 
-| Level | Model | Cost | For what |
+| Level | Default model | Cost | When it pays |
 |---|---|---|---|
-| `flash` | DeepSeek V4.1 Flash | low / volume | exploration, simple edits, tests, boilerplate |
+| `flash` | DeepSeek V4.1 Flash | low, per call volume | exploration, mechanical edits, tests |
 | `strong` | DeepSeek V4 Pro | medium | refactors, subtle bugs, planning |
-| `premium` | Kimi K3 | high / selective | final review, second opinion, stuck problems |
+| `premium` | Kimi K3 | high, spent selectively | final review, second opinion, stuck problems |
 
-This is the **default** configuration (the one in `cordis.patch.yml`). The one that rules is the live one: changing a level changes the route of every `kind` that uses it, and the skill's table is regenerated when the skill loads.
+This is the default configuration, the one declared in `cordis.patch.yml`. What applies is the live configuration: changing a level changes the route of every kind that uses it, and the skill table is regenerated when the skill loads.
 
-## Custom levels and roles
+![Presets per task kind](docs/images/en/settings-presets.png)
 
-Besides the three fixed levels, you can declare **custom levels** (`customLevels`) and **named roles** (`roles`) that point at them. They are two ordered maps, separate from the presets per task kind:
+<sub>Live capture, English interface: the *Presets per task kind* table on the settings page, each kind pointing at one of the three levels.</sub>
 
-- `customLevels` — *name → `provider/model`* map: new levels added to the usual three (`flash`/`strong`/`premium`), which cannot be removed or renamed (their route can be changed, though).
-- `roles` — *role name → level name* map: a name that selects a routing preset. The referenced level can be one of the three fixed ones or a custom one.
-
-The `subagent_route` tool accepts `kind` **or** `role` (never both at once): with `role`, it resolves the role to its level and returns the route. Both sections are saved by **full replacement**: an omitted key deletes the entry, and an empty `{}` map deletes the whole section — the deletion persists after a restart, even if `cordis.patch.yml` declared the same key. The API rejects with `400` and a list of errors (`invalid`) any edit that would leave a role pointing at a level that does not exist (`dangling-level-reference`), that would delete a level still referenced by a role (`level-in-use`), unsafe or reserved names (`invalid-name`), collisions with the fixed levels/`kind`s, or malformed routes (`malformed-route`). Level and role names start with a lowercase letter and allow up to 64 characters: lowercase letters, digits, hyphens and underscores; `__proto__` and the like are excluded.
-
-## Configuration
-
-![Plugin configuration page](docs/images/en/settings-panel.png)
-
-<sub>**Component render, not a screenshot of the running app:** the drawing comes from the real CSS and text of `lib/client.js`, with the values declared in the profile. Source: `docs/screenshots/src/en/settings-panel.html`.</sub>
+## Configuration page
 
 | Control | What it does |
 |---|---|
-| Routes per level | The model for each `flash` / `strong` / `premium` level, as `provider/model` |
-| Custom levels | Add a name and a route, edit the route or remove the level if no role uses it |
-| Roles | Add a name, select a fixed or custom level, change the level or remove the role |
-| Presets per task kind | Which level applies to exploring, implementing, tests, refactor, debug, planning, review and migrate |
-| Serve the table | Whether the skill, the command and the tool answer with the table or stay neutral |
+| Routes per level | The `provider/model` of `flash`, `strong` and `premium`, plus the reasoning effort of each |
+| Custom levels | Add a name and a route, edit the route, or remove the level when no role uses it |
+| Roles | Add a name, point it at a built-in or custom level, change the level or remove the role |
+| Presets per task kind | Which level applies to explore, implement, test, refactor, debug, plan, review and migrate |
+| Serve the table to the skill, the command and the tool | Whether they answer with the table or stay neutral |
 | Generate the table inside the skill | Whether the skill embeds the generated table when it loads |
-| Allow writing the model gate | Whether the *Apply to the gate* button may touch the profile's subagent policy |
+| Allow writing the model gate | Whether *Apply to the gate* may touch the profile's subagent policy |
 
-The route selectors keep every model in the catalog and accept hand-written routes, including ids with slashes (`custom/org/model`). Reassign or remove the roles before removing a level in use. *Save* persists both complete maps; *Apply to the gate* includes the fixed and custom routes, without duplicates. The presets per task kind keep pointing at the three fixed levels.
+The route selectors keep every model in the catalog and accept hand-written routes, ids with slashes included (`custom/org/model`). *Save* persists both complete maps; *Apply to the gate* includes the fixed and the custom routes without duplicates.
 
-Changes are stored as user overrides in `~/.local/state/dsh-subagent-routing/settings.json`, on top of the `config` declared in `cordis.patch.yml`. The *Discard my changes* button deletes that file. The directory can be changed with `DSH_SUBAGENT_ROUTING_STATE`.
+A save replaces the overrides file atomically. If the write or the replacement fails, the previous content stays and the API answers with an error; the page does not announce "Saved". Only `ENOENT` initializes an empty configuration, and read errors (`EACCES`, `EIO`), a directory in place of the file, invalid JSON or a JSON value that is not an object block the read and the merge without overwriting unknown data. *Discard my changes* deletes the file; the directory moves with `DSH_SUBAGENT_ROUTING_STATE`.
 
-Saving replaces the configuration file atomically. If the write or the replacement fails, the previous content is kept and the API/command returns an error; the page does not announce "Saved". A failed reset also returns an error. Only `ENOENT` initializes an empty configuration: read errors (`EACCES`, `EIO`), a directory where the file should be, invalid JSON or a JSON value that is not an object block the read and the merge without overwriting unknown data. An explicit reset without a patch may delete the corrupt file; a reset with a patch requires recovering the previous state first.
+![Options and profile gate](docs/images/en/settings-options.png)
 
-`verify` distinguishes advertised routes (`✓`), models absent from the advertised catalog (`✗`, without discarding an exact lookup) and providers/catalogs that cannot be verified (`?`). None of these results proves session permissions.
+<sub>Live capture, English interface: the same page scrolled to the profile gate and the option switches.</sub>
 
-### The command
+![Route verification against the live catalog](docs/images/en/settings-verification.png)
+
+<sub>Live capture, English interface: the *Verification* block, where the three routes are checked against the catalog the host advertises.</sub>
+
+`verify` tells advertised routes (`✓`), models missing from the advertised catalog (`✗`, without discarding an exact lookup) and providers or catalogs that cannot be verified (`?`) apart. None of those results proves session permissions.
+
+## Custom levels and roles
+
+Beyond the three fixed levels you can declare custom levels (`customLevels`) and named roles (`roles`) that point at them. They are two ordered maps, separate from the presets per task kind:
+
+- `customLevels` maps a name to a `provider/model`, adding levels to the three built-ins. A custom level is removed by omitting it, once no role or effort names it.
+- `roles` maps a role name to a level name, so one name selects a routing preset.
+
+`subagent_route` takes `kind` or `role`, never both: with `role` it resolves the role to its level and returns the route. Both sections are saved by full replacement, so an omitted key deletes the entry and `{}` clears the section, and the deletion survives a restart even when `cordis.patch.yml` declares the same key. The API refuses with `400` and an `invalid` list any edit that would leave a role pointing at a missing level (`dangling-level-reference`), delete a level a role still uses (`level-in-use`), use an unsafe or reserved name (`invalid-name`), collide with a built-in level or a kind, or carry a malformed route (`malformed-route`). Level and role names start with a lowercase letter and allow lowercase letters, digits, hyphens and underscores, up to 64 characters.
+
+## The command
+
+The command prints its own text in Catalan on this build, and takes one word:
+
+| Subcommand | What it does |
+|---|---|
+| (no arguments) | current status |
+| `presets` | task, level and route table |
+| `verify` | checks the fixed and custom routes against the live catalog |
+| `set <level> <route>` | pins flash, strong or premium to a provider/model |
+| `role <name> <level>` | pins a role to an existing level |
+| `gate` | subagent gate status and how to change it |
+| `reset` | discards my overrides |
+
+With the default routes and a gate that allows them, the status block reads:
 
 ```text
-/dsh-subagent-routing — subagent routing status
-  (no arguments)      current status
-  presets             task → level → route table
-  verify              checks the fixed and custom routes against the live catalog
-  set <level> <route>   pins flash|strong|premium to provider/model
-  role <name> <level>   pins a role to an existing level
-  gate                subagent gate status and how to change it
-  reset               discards my overrides
-```
-
-Example output with the default configuration and a gate that allows the three routes:
-
-```text
-$ /dsh-subagent-routing
-Routing: active
+Routing: actiu
   flash    opencode-go/deepseek-v4.1-flash
   strong   opencode-go/deepseek-v4-pro
   premium  opencode-go/kimi-k3
-Subagent gate: enabled · 3 route(s): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
+Gate de subagents: activat · 3 ruta(es): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
 Presets: explore=flash implement=flash test=flash refactor=strong debug=strong plan=strong review=premium migrate=premium
-```
-
-```text
-$ /dsh-subagent-routing presets
-Task         Level    Route
-  explore    flash    opencode-go/deepseek-v4.1-flash
-  implement  flash    opencode-go/deepseek-v4.1-flash
-  test       flash    opencode-go/deepseek-v4.1-flash
-  refactor   strong   opencode-go/deepseek-v4-pro
-  debug      strong   opencode-go/deepseek-v4-pro
-  plan       strong   opencode-go/deepseek-v4-pro
-  review     premium  opencode-go/kimi-k3
-  migrate    premium  opencode-go/kimi-k3
 ```
 
 ## The subagent gate
 
-![How the subagent gate is read](docs/images/en/gate-read.png)
+![The gate block of the settings page](docs/images/en/gate-read.png)
 
-<sub>**Gate diagram** (made for this README): the four read surfaces, what each value means and the write path. Source: `docs/screenshots/src/en/gate-read.html`.</sub>
+<sub>Live capture, English interface: the gate block of the page, with the gate value, the label naming where it was read from, and the *Apply to the gate* control.</sub>
 
-Whether a route exists and whether the session allows it are two different things. The one that decides the second is the `subagent-model-selection` policy (`{ enabled, allowedModels }`), a row from another plugin:
+Whether a route exists and whether the session allows it are two different questions. The second one is answered by the `subagent-model-selection` policy (`{ enabled, allowedModels }`), a row owned by another plugin:
 
-- If it is disabled, a subagent can only run with the parent's model.
-- If it is enabled, only with the routes it lists.
-- If it cannot be read in this profile, the plugin says so and does not guess: `permitted: "unknown"`.
-- **Gate changes only affect new sessions.** The page reminds you of it and the `/dsh-subagent-routing gate` command explains it.
+- disabled: a subagent can only run with the parent's model;
+- enabled: only with the routes it lists;
+- not readable in this profile: the plugin says so and returns `permitted: "unknown"` instead of guessing;
+- gate changes apply to new sessions, and both the page and `/dsh-subagent-routing gate` say so.
 
-The plugin reads the gate through four surfaces, from the most reliable to the least: the settings registry (where the namespace is the **row id**, not the plugin name), the live `subagentModelSelection` service, the flat list of rows in the configuration editor, and finally a tolerant walk of the loader tree. The *Read from:* line distinguishes these four surfaces with different labels (`settings registry`, `live service`, `composed row` and `loader tree`). When *Allow writing the model gate* is on, the *Apply to the gate* button saves it through the profile's configuration editor; if the profile has none, the page reports the reason and does not touch any profile file by hand.
+The plugin reads the gate through four surfaces, most trustworthy first: the settings registry, where the namespace is the row id and not the plugin name; the live `subagentModelSelection` service; the flat row list of the config editor; and a tolerant walk of the loader tree. The label next to each value names the surface that answered: a stored settings value, the live service, the declared row or the loader tree. With *Allow writing the model gate* on, *Apply to the gate* saves through the profile's config editor; when the profile has none, the page reports the reason and does not edit profile files by hand.
 
-```text
-$ /dsh-subagent-routing gate
-Subagent gate: enabled · 3 route(s): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
-Read from: profile settings registry
-Routes this table wants: opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
-Change it in Settings → Plugins → Plugin configuration → Subagent, or turn on `manageGate` and do it from this plugin's page.
-Gate changes apply to new sessions.
-```
+## Delegating
 
-The *Read from:* line says which of the four surfaces answered. If none answers, the gate shows as *not readable in this profile* and the page adds which services exist so that the next step is obvious.
+![Routing badge in the composer](docs/images/en/composer-badge.png)
 
-## Agent Teams
+<sub>Live capture, English interface: the composer of a real session, with the routing badge in the tool row.</sub>
 
-![Agent Teams: each member's route](docs/images/en/agent-teams.png)
+![Composer routing menu](docs/images/en/composer-menu.png)
 
-<sub>**Inheritance diagram** (made for this README): a member without explicit `provider`/`model` inherits the parent's route, even if the table says otherwise. Source: `docs/screenshots/src/en/agent-teams.html`.</sub>
+<sub>Live capture, English interface: the badge open, the eight task kinds with their level, route and effort hint (`opencode-go/deepseek-v4.1-flash · low`).</sub>
 
-An Agent Teams member **inherits the parent's route** if it receives no explicit model: creating the team does not consult this table. For routing to actually arrive, two steps are needed:
+A subagent gets the route only when the caller passes it. Ask `subagent_route` for the kind of work, then pass `provider`, `model` and `reasoning_effort` to `subagent`, `subagent_fork` or `agent_teams_add_member`. Without an explicit model, the subagent and every Agent Teams member run with the parent's model: creating a team does not consult this table.
 
-1. Ask `subagent_route` for the route with the member's kind of work.
-2. Pass explicit `provider` and `model` to `agent_teams_add_member`, or to each `plan.members` if the team is created with the plan.
-
-| Usual member role | Kind of work (`kind`) | Level |
+| Member role | Kind of work | Level |
 |---|---|---|
 | explorer, investigator | `explore` | `flash` |
 | implementer, fixer | `implement` | `flash` |
@@ -209,77 +198,67 @@ An Agent Teams member **inherits the parent's route** if it receives no explicit
 | subtle-bug debugger | `debug` | `strong` |
 | reviewer, second opinion | `review` | `premium` |
 
-If `subagent_route` returns `permitted: "unknown"`, check `list_subagent_models` to confirm the session authorization. If you cannot confirm the exact route, do not force it: leave the member with the parent's model and say so in the report.
+If `subagent_route` answers `permitted: "unknown"`, check `list_subagent_models` before you delegate explicitly. When you cannot confirm the route, leave the member on the parent's model and say so in the report.
 
-## Verification and development
+## Status
+
+Facts you can re-run on this checkout:
+
+| Fact | Where it comes from |
+|---|---|
+| Version 0.3.1 | `package.json` |
+| Published on npm | `npm view dsh-subagent-routing version` answers `0.3.1` |
+| CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
+| Five smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`; none needs a running Harness |
+| Tarball | `npm pack --dry-run`: 32 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
+| Exports | `.` to `lib/index.js`, `./client` to `lib/client.js`, `./locale/*.json`, `./icon` to `assets/icon.png`, `./package.json` |
+| Scripts | `check` and `test`, both declared in `package.json` |
+
+The npm counters at the top are npm's own numbers: `npm/dw` counts the last week and `npm/dm` the last month. npm's download API only starts indexing a package a day or so after its first publish, so until then the two download badges read `package not found or too new`; after that they track the registry.
+
+## Development
 
 ```bash
-npm run check   # node --check of lib/index.js, client.js, config.js, store.js and gate.js
-npm test        # config-smoke, gate-smoke, store-smoke, skill-smoke and client-smoke
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js
+npm test             # the five suites, chained
+npm pack --dry-run   # the published artifact
 ```
 
-The tests need no running Harness:
+The suites need no running Harness and no network:
 
-- `config-smoke` — pure routing: default values, malformed routes, preset resolution, verification against a fake catalog and the skill table.
-- `gate-smoke` — the four gate read surfaces, the diagnostics and the write through the editor (with fake services).
-- `store-smoke` — overrides and partial merge, in a temporary directory, without touching the real state.
-- `skill-smoke` — the skill serves the package Markdown with the table marker replaced and follows the configuration.
-- `client-smoke` — the settings-page bundle loads through a stub module loader, and the composer badge, its kind menu and the registration contract are pinned with a fake React and a fake Cordis context.
+- `config-smoke` covers the pure routing layer: defaults, malformed routes, preset resolution, verification against a fake catalog and the skill table.
+- `gate-smoke` covers the four gate read surfaces, the diagnostics and the write through the editor, with fake services.
+- `store-smoke` covers overrides and partial merge in a temporary directory, without touching the real state.
+- `skill-smoke` proves the skill serves the package Markdown with the table marker replaced, and follows the configuration.
+- `client-smoke` loads the settings bundle through a stub module loader and pins the composer badge, its kind menu and the registration contract with a fake React and a fake Cordis context.
 
-Before publishing, look at what will travel in the package:
-
-```bash
-npm pack --dry-run
-```
-
-The tarball must list `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE` and the 12 images in `docs/images/` (four in `docs/images/`, four in `docs/images/en/` and four in `docs/images/zh/`): a README image that does not travel in the package shows up broken on the plugin detail page on npm and in Discover.
-
-## Catalog and authorization
-
-The plugin's selector enumerates the adapters registered with `llm.listProviders()` and all their advertised models with `llm.listModels(provider)`; it does not filter by the presets or by the gate. The `listConfigurableProviders()` directory only adds configurable providers that are not registered yet. Those have no adapter available to enumerate models. A catalog that fails is distinguished from an empty catalog, and the other providers stay available. If `listProviders()` fails or is unavailable, entries known only from the directory have `registered: null` (registration unknown), not `false`; only a successful enumeration can confirm that a provider is not registered.
-
-Ids are kept exact: in `custom/org/model`, the provider is `custom` and the model is `org/model`. You can write custom routes supported by the adapter even if they are not advertised; verification only confirms presence in the catalog, not absence or runnability. Registering an adapter does not prove valid credentials either.
-
-`list_subagent_models` shows only the routes authorized for the session, **not** the full catalog. The page shows the profile gate, not a proof of the current session's permissions. To avoid false positives, `subagent_route` returns `permitted: "unknown"` while the plugin has no reliable read of the session authorization; check the route with `list_subagent_models` before delegating explicitly. Selecting or saving a route does not modify the gate. Writing the gate still requires `manageGate` and the host editor.
-
-Contracts checked against the DSH `0.2.2-rc.5` installation: `@deepseek-ai/dsh-llm/lib/index.js` (`listProviders`, `listConfigurableProviders`, `listModels`) and `@deepseek-ai/dsh-tool-subagent/lib/index.js` (policy in the session projection and filtered discovery). The upstream `master` consulted reads the live gate, whereas this installation keeps the policy in a session projection. Other versions may enforce the gate differently; the plugin does not replace the host's decision. This change only affects the plugin's route selector, not the native DSH selector.
-
-## Known limitations
-
-- The model catalog comes from the configured provider; if the profile exposes none, the page accepts hand-written routes.
-- *Verify* checks that the route is **advertised in the catalog**; it does not make a real call to the model. The real test is launching a `subagent` with the route and seeing that it does not fail with `is not allowed for this Session`.
-- A gate that cannot be read in this profile is a fact, not an error: `permitted` stays `unknown` and the plugin never guesses it.
-- `kimi-k3` does not have zero retention verified in this installation: treat it as non-ZDR.
+The tarball carries `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` and the nine captures under `docs/images/en/` with `docs/images/MANIFEST.md`. An image the README shows but the tarball lacks is a broken image on the plugin detail page.
 
 ## Repository structure
 
 ```text
 lib/
   index.js     host: skill, command, page API and the subagent_route tool
-  client.js    configuration page (plugins.row.config and plugins.bundle.config slots)
-  config.js    pure logic: levels, presets, routes, skill table, verification
+  client.js    settings page (plugins.row.config and plugins.bundle.config slots), composer badge and menu
+  config.js    pure logic: levels, kinds, presets, roles, efforts, skill table, verification
   gate.js      subagent gate read and write
   store.js     user overrides
   skill.js     skill provider, with the generated table
 skills/dsh-subagent-driven/  skill body and REFERENCE.md
 locale/        display metadata (en, ca)
-assets/        SVG icon (bundle) and raster PNG (catalog)
-docs/images/   README images, with relative paths
-docs/screenshots/src/  HTML sources of the renders
-test/          smoke tests without a Harness
+assets/        SVG icon for the bundle, 384×384 PNG for the catalog
+docs/images/en/  the nine live captures, listed in docs/images/MANIFEST.md
+test/          smoke tests, no Harness needed
 cordis.patch.yml  loader row and default configuration
 ```
 
 ## Contributing
 
-- Run `npm run check && npm test` before opening a PR.
-- The routing logic lives only in `lib/config.js`: if a change affects the table, the presets or the verdict, the smoke test must be able to prove it without services.
-- The page texts come in pairs: the Catalan keys in `lib/client.js` and the translation in `locale/`; the metadata, in `locale/en.json` and `locale/ca.json`.
-- The README images are generated from `docs/screenshots/src/`; the command is in `docs/screenshots/README.md`. Do not edit the PNGs by hand.
+Before a pull request, run `npm run check && npm test`. [CONTRIBUTING.md](CONTRIBUTING.md) holds the human workflow, and [AGENTS.md](AGENTS.md) holds the invariants an agent breaks first: the manifest shape, the tolerant read and strict write, the full-replacement sections, the effort rules and the single source of truth for the table.
 
 ## License
 
-MIT (the `license` field of `package.json`). Issues and proposals: [github.com/AleixRocal/dsh-subagent-routing/issues](https://github.com/AleixRocal/dsh-subagent-routing/issues).
+MIT, the `license` field of `package.json`. Issues and proposals: [github.com/AleixRocal/dsh-subagent-routing/issues](https://github.com/AleixRocal/dsh-subagent-routing/issues).
 
 <p align="center">
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh"></a>
