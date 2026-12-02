@@ -91,6 +91,25 @@ jobs:
       # The OIDC token is minted by GitHub Actions and exchanged by npm through
       # the id-token: write permission above, against the Trusted Publishing
       # entry configured on npmjs.com (see docs/release/publish.md, section 8.2).
+      # Non-fatal probe: says whether npm can see the Actions OIDC endpoint and
+      # whether npm accepted the token exchange. 200 means the Trusted Publisher
+      # entry on npmjs.com matches this repo, this workflow file and the
+      # environment; 404 means it does not.
+      - name: Diagnose npm OIDC
+        continue-on-error: true
+        run: |
+          echo "node: $(node --version)"
+          echo "npm: $(npm --version)"
+          echo "oidc endpoint: ${ACTIONS_ID_TOKEN_REQUEST_URL:+present}"
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org" | jq -r '.value // empty')
+            echo "oidc token: ${OIDC:+yes}"
+            if [ -n "$OIDC" ]; then
+              echo -n "exchange: "
+              curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/dsh-subagent-routing" -H "Authorization: Bearer $OIDC"
+            fi
+          fi
+
       - name: Publish to npm
         run: npm publish --access public --provenance
 
