@@ -262,6 +262,15 @@ A la pàgina del paquet a npmjs.com:
 3. **Environment**: deixa-ho **buit** (el workflow no fa servir cap environment).
 4. Desa. Des d'aquest moment, només aquest repo i aquest workflow poden publicar sense token.
 
+   També es pot fer des del terminal, amb autenticació web/2FA:
+
+   ```bash
+   npm trust github dsh-subagent-routing --file release.yml --repo AleixRocal/dsh-subagent-routing -y
+   npm trust list dsh-subagent-routing
+   ```
+
+   `--file` vol el **nom** del fitxer dins de `.github/workflows/` (`release.yml`), no la ruta.
+
 ### 8.3 Alternativa si OIDC no està disponible
 
 Si el compte npm o l'organització no permet trusted publishing:
@@ -277,7 +286,7 @@ Si el compte npm o l'organització no permet trusted publishing:
      run: npm publish --access public
    ```
 
-   (Amb token no cal `--provenance`, i cal que `setup-node` tingui `registry-url` — ja hi és.)
+   (Amb token no cal `--provenance`. Cal **tornar a posar** `registry-url: https://registry.npmjs.org` a `setup-node`: el vam treure perquè escriu un `_authToken` i bloqueja l'OIDC, però aquesta variant sense OIDC el necessita per passar el token.)
 
 ### 8.4 Si el workflow falla
 
@@ -287,6 +296,32 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
 | El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.3.1`) |
+| `Publish to npm` falla amb **`404`** al `PUT` | l'intercanvi OIDC no troba cap entrada que encaixi | executa la sonda de §8.5: si `exchange` dona **404**, hi ha un camp de §8.2 que no coincideix (owner, repo, workflow o environment) |
+| `Publish to npm` falla amb **`ENEEDAUTH`** | hi ha un `_authToken` al config d'usuari, i amb un token npm **no** fa mai l'intercanvi OIDC | treu `registry-url` de `setup-node`: escriu `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` i deixa el publish anònim |
+
+### 8.5 Sonda: arriba l'OIDC al registre?
+
+Abans de culpar el workflow, comprova si GitHub munta el token i si el registre el bescanvia. Aquest pas, dins del job (que ja té `id-token: write`), no fa fallar res i diu exactament on és el problema:
+
+```yaml
+- name: Diagnose npm OIDC
+  continue-on-error: true
+  run: |
+    echo "oidc endpoint: ${ACTIONS_ID_TOKEN_REQUEST_URL:+present}"
+    OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+      "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org" | jq -r '.value // empty')
+    echo "oidc token: ${OIDC:+yes}"
+    echo -n "exchange: "
+    curl -sS -o /dev/null -w '%{http_code}\n' -X POST \
+      "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/dsh-subagent-routing" \
+      -H "Authorization: Bearer $OIDC"
+```
+
+| `exchange` | Què vol dir |
+|---|---|
+| `200` | l'entrada de §8.2 encaixa; si el publish encara falla, mira el log del `npm publish` |
+| `404` | el registre no reconeix aquest repo + workflow + environment: revisa §8.2 camp per camp |
+| sense token (`oidc token:` buit) | falta `permissions: id-token: write` al workflow |
 
 ## 9. Límit explícit
 
