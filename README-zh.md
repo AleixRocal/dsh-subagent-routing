@@ -1,0 +1,267 @@
+<p align="center">
+  <img src="assets/icon.svg" width="72" height="72" alt="插件图标：三个级别连接到同一条路由">
+</p>
+
+# dsh-subagent-routing
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README-ca.md">Català</a> ·
+  <a href="README-zh.md"><b>中文</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 每周下载量" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 每月下载量" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
+  <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub Star" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
+  <img alt="Node 22 或更高" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
+  <img alt="DeepSeek Harness 插件" src="https://img.shields.io/static/v1?label=DSH&message=plugin&color=8957e5">
+</p>
+
+<p align="center"><b>为每个子代理选择用哪个模型运行，并确认会话允许这么做。</b></p>
+
+`dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供一个编辑它的页面。
+
+- `dsh-subagent-driven` skill 携带根据实时配置生成的表，每次 skill 加载时重建。
+- `/dsh-subagent-routing` 输出状态、列出预设、按供应商目录校验路由，并可固定某个级别。
+- `subagent_route` 返回某类任务的级别、`provider/model` 与推理强度。它回答 `permitted: "unknown"`，因为会话授权是另一个问题。
+- 配置页面用于编辑级别、预设、推理强度和开关，并能把整张表写入子代理 gate。
+
+![已启用路由的配置页面](docs/images/en/settings-panel.png)
+
+<sub>dsh-subagent-routing 0.3.0 在 DeepSeek Harness Web 中的实时截图，界面为英文。*Settings → Plugins → Subagent routing* 已启用路由：三行级别各带模型与推理强度选择器，分别保存为 `low`、`high`、`high`。本 README 用到的每张截图及其内容说明都列在 [docs/images/MANIFEST.md](docs/images/MANIFEST.md) 中。</sub>
+
+## 思考级别
+
+每个级别可以带一个推理强度。目录为 `opencode-go/deepseek-v4.1-flash` 公布 `off`、`low`、`high` 与 `max`，该页面上的选择器列出模型默认值、`low`、`high` 与 `max`。插件保存的是 id，不是显示文字。在上面的页面里，三个级别分别保存为 `low`、`high` 和 `high`，`GET /api/subagent-routing/config` 会把它们读回来：
+
+```json
+{ "enabled": true, "efforts": { "flash": "low", "strong": "high", "premium": "high" } }
+```
+
+这就是 *保存* 按钮写入 `~/.local/state/dsh-subagent-routing/settings.json` 的内容，覆盖在 `cordis.patch.yml` 声明的那一行之上。推理强度在三处到达调用方：`subagent_route` 结果里的 `reasoning_effort`、生成 skill 表里的 Effort 列，以及组合区菜单里的提示（`opencode-go/deepseek-v4.1-flash · low`）。把它交给模型是调用方的事，插件并不校验该模型是否接受：`verify` 只检查路由。
+
+![每个级别的推理强度选择器](docs/images/en/settings-efforts.png)
+
+<sub>实时截图，界面为英文：同一页面滚动到 *Routes per level*，每个模型行显示已保存的推理强度与宿主公布的 id。</sub>
+
+## 安装
+
+### 从源码
+
+```bash
+git clone https://github.com/AleixRocal/dsh-subagent-routing.git
+# Linux 与 macOS
+dsh plugin --profile <配置档> add link:/路径/到/clone
+# Windows
+dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-subagent-routing
+```
+
+`dsh plugin` 会在配置档目录内把参数传给 pnpm，因此 `link:` 说明符留下一个指向该 checkout 的依赖，代码改动无需重新安装即可看到。确认 bundle 已列入配置档的 `dsh.profile.bundles`（如果没有，请把 `dsh-subagent-routing` 加进去），然后打开一个**新会话**，让命令、skill 与页面完成组合。
+
+![已安装插件页面](docs/images/en/plugins-installed.png)
+
+<sub>实时截图，界面为英文：同一宿主的 *Settings → Plugins → Installed plugins*，其中是 Subagent routing 卡片。</sub>
+
+### 从 npm
+
+该包已发布到 npm：[`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing)，顶部的徽章直接从 registry 读取版本号与下载量：
+
+```bash
+dsh plugin --profile <配置档> add dsh-subagent-routing
+```
+
+要求：DSH 需具备 `skills`、`commands` 与 `webServer` 服务（若有 `tools`，会加入 `subagent_route` 工具），以及 Node ≥ 22。插件没有运行时依赖，也没有构建步骤。
+
+## 路由表
+
+| 任务类型（`kind`） | 包含什么 | 级别 | 路由 |
+|---|---|---|---|
+| `explore` | 探索仓库、搜索、阅读 | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `implement` | 范围有限的机械式编辑 | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `test` | 编写或修复测试 | `flash` | `opencode-go/deepseek-v4.1-flash` |
+| `refactor` | 多文件重构 | `strong` | `opencode-go/deepseek-v4-pro` |
+| `debug` | 细微的 bug 或未知原因 | `strong` | `opencode-go/deepseek-v4-pro` |
+| `plan` | 规划与设计 | `strong` | `opencode-go/deepseek-v4-pro` |
+| `review` | diff 审查或关键决策 | `premium` | `opencode-go/kimi-k3` |
+| `migrate` | 高风险迁移或第二意见 | `premium` | `opencode-go/kimi-k3` |
+
+以及三个级别：
+
+| 级别 | 默认模型 | 成本 | 何时划算 |
+|---|---|---|---|
+| `flash` | DeepSeek V4.1 Flash | 低，按调用量 | 探索、机械式编辑、测试 |
+| `strong` | DeepSeek V4 Pro | 中 | 重构、细微 bug、规划 |
+| `premium` | Kimi K3 | 高，按需使用 | 终审、第二意见、卡住的问题 |
+
+这是默认配置，也就是 `cordis.patch.yml` 中声明的那份。真正生效的是实时配置：改动某个级别会改变所有使用它的任务类型的路由，而 skill 表会在 skill 加载时重新生成。
+
+![按任务类型的预设](docs/images/en/settings-presets.png)
+
+<sub>实时截图，界面为英文：配置页面上的 *Presets per task kind* 表，每种任务类型指向三个级别之一。</sub>
+
+## 配置页面
+
+| 控件 | 作用 |
+|---|---|
+| 各层级路由 | `flash`、`strong` 与 `premium` 的 `provider/model`，以及各自的推理强度 |
+| 自定义层级 | 添加名称与路由、修改路由，或在没有角色使用时删除该级别 |
+| 角色 | 添加名称、指向固定或自定义级别、更改级别，或删除角色 |
+| 各任务类型的预设 | 探索、实现、测试、重构、调试、规划、审查与迁移分别对应哪个级别 |
+| 向 skill、命令和工具提供路由表 | skill、命令与工具是返回该表，还是保持中性 |
+| 在 skill 内生成路由表 | skill 是否在加载时嵌入生成的表 |
+| 允许写入模型 gate | *Apply to the gate* 能否改动配置档的子代理策略 |
+
+路由选择器保留目录中的所有模型，并接受手写的路由，包括带斜杠的 id（`custom/org/model`）。*保存* 会持久化这两个完整映射；*Apply to the gate* 会包含固定路由与自定义路由，且不重复。
+
+保存会以原子方式替换覆盖文件。如果写入或替换失败，原有内容保留，API 返回错误；页面不会宣称「已保存」。只有 `ENOENT` 会初始化空配置，而读取错误（`EACCES`、`EIO`）、文件位置上是一个目录、无效 JSON，或不是对象的 JSON 值，都会阻止读取与合并，且不会覆盖未知数据。*丢弃我的更改* 会删除该文件；目录可通过 `DSH_SUBAGENT_ROUTING_STATE` 更改。
+
+![选项与配置档 gate](docs/images/en/settings-options.png)
+
+<sub>实时截图，界面为英文：同一页面滚动到配置档 gate 与选项开关。</sub>
+
+![按实时目录校验路由](docs/images/en/settings-verification.png)
+
+<sub>实时截图，界面为英文：*Verification* 区块，在这里按宿主公布的目录检查三条路由。</sub>
+
+`verify` 会区分被公布的路由（`✓`）、不在已公布目录中的模型（`✗`，但不排除精确查找的可能），以及无法校验的供应商或目录（`?`）。这些结果都不证明会话权限。
+
+## 自定义级别与角色
+
+除三个固定级别外，你还可以声明自定义级别（`customLevels`）与指向它们的命名角色（`roles`）。这是两个有序映射，与按任务类型的预设分开：
+
+- `customLevels` 把名称映射到 `provider/model`，在三个内置级别之外新增级别。当没有角色或推理强度再引用它时，省略该条目即可删除。
+- `roles` 把角色名映射到级别名，因此一个名称就能选择一套路由预设。
+
+`subagent_route` 接受 `kind` 或 `role`，不能同时给两者：给出 `role` 时，它把角色解析为其级别并返回路由。两个区块都以整体替换方式保存，因此省略某个键会删除该条目，`{}` 会清空整个区块，而且即使 `cordis.patch.yml` 声明了同一个键，删除在重启后依然存在。任何会导致角色指向不存在的级别（`dangling-level-reference`）、删除仍被角色使用的级别（`level-in-use`）、使用不安全或保留名称（`invalid-name`）、与固定级别或任务类型冲突，或带有格式错误路由（`malformed-route`）的编辑，API 都会以 `400` 和 `invalid` 列表拒绝。级别名与角色名以小写字母开头，允许小写字母、数字、连字符与下划线，最长 64 个字符。
+
+## 命令
+
+该命令在当前构建中输出加泰罗尼亚语文本，只接受一个词：
+
+| 子命令 | 作用 |
+|---|---|
+| （无参数） | 当前状态 |
+| `presets` | 任务、级别与路由表 |
+| `verify` | 按实时目录校验固定路由与自定义路由 |
+| `set <级别> <路由>` | 把 flash、strong 或 premium 固定为 provider/model |
+| `role <名称> <级别>` | 把一个角色固定到已存在的级别 |
+| `gate` | 子代理 gate 的状态以及如何修改 |
+| `reset` | 丢弃我的覆盖 |
+
+在默认路由、且 gate 允许它们时，状态块输出：
+
+```text
+Routing: actiu
+  flash    opencode-go/deepseek-v4.1-flash
+  strong   opencode-go/deepseek-v4-pro
+  premium  opencode-go/kimi-k3
+Gate de subagents: activat · 3 ruta(es): opencode-go/deepseek-v4.1-flash, opencode-go/deepseek-v4-pro, opencode-go/kimi-k3
+Presets: explore=flash implement=flash test=flash refactor=strong debug=strong plan=strong review=premium migrate=premium
+```
+
+## 子代理 gate
+
+![配置页面上的 gate 区块](docs/images/en/gate-read.png)
+
+<sub>实时截图，界面为英文：页面上的 gate 区块，包含 gate 取值、说明读取来源的标签，以及 *Apply to the gate* 控件。</sub>
+
+路由是否存在，与会话是否允许它，是两个不同的问题。第二个问题由 `subagent-model-selection` 策略（`{ enabled, allowedModels }`）回答，它是另一个插件拥有的一行配置：
+
+- 停用时，子代理只能用父级的模型运行；
+- 启用时，只能使用它枚举出的路由；
+- 在该配置档中无法读取时，插件会说明这一点，并返回 `permitted: "unknown"`，而不是猜测；
+- gate 改动只影响新会话，页面与 `/dsh-subagent-routing gate` 都会说明这一点。
+
+插件通过四个读取面读取 gate，从最可靠到最不可靠：settings 注册表（其中命名空间是行 id，不是插件名）、实时 `subagentModelSelection` 服务、配置编辑器的扁平行列表，以及对 loader 树的宽容遍历。每个值旁边的标签说明是哪个读取面回答了：settings 中保存的值、实时服务值、行中声明的值，或 loader 树。开启 *允许写入模型 gate* 后，*Apply to the gate* 会通过配置档的配置编辑器保存；如果配置档没有编辑器，页面会报告原因，而不会手工修改配置档文件。
+
+## 委派
+
+![组合区里的路由徽标](docs/images/en/composer-badge.png)
+
+<sub>实时截图，界面为英文：真实会话的组合区，工具行里有路由徽标。</sub>
+
+![组合区的路由菜单](docs/images/en/composer-menu.png)
+
+<sub>实时截图，界面为英文：徽标展开后的八种任务类型，各带级别、路由与推理强度提示（`opencode-go/deepseek-v4.1-flash · low`）。</sub>
+
+只有调用方传入路由时，子代理才会用上它。先按工作类型向 `subagent_route` 要路由，再把 `provider`、`model` 与 `reasoning_effort` 传给 `subagent`、`subagent_fork` 或 `agent_teams_add_member`。没有显式模型时，子代理与每个 Agent Teams 成员都用父级的模型运行：创建团队并不查询这张表。
+
+| 成员常见角色 | 工作类型 | 级别 |
+|---|---|---|
+| 探索者、调查者 | `explore` | `flash` |
+| 实现者、修复者 | `implement` | `flash` |
+| 编写或修复测试的人 | `test` | `flash` |
+| 计划设计者 | `plan` | `strong` |
+| 细微 bug 的调试者 | `debug` | `strong` |
+| 审查者、第二意见 | `review` | `premium` |
+
+如果 `subagent_route` 返回 `permitted: "unknown"`，在显式委派之前先查 `list_subagent_models`。无法确认路由时，让成员保留父级模型，并在报告中说明。
+
+## 状态
+
+可以在这个 checkout 上重新核对的事实：
+
+| 事实 | 出处 |
+|---|---|
+| 版本 0.3.1 | `package.json` |
+| 已发布到 npm | `npm view dsh-subagent-routing version` 返回 `0.3.1` |
+| 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
+| 五个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`，都不需要运行中的 Harness |
+| Tarball | `npm pack --dry-run`：32 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
+| 导出 | `.` 指向 `lib/index.js`、`./client` 指向 `lib/client.js`、`./locale/*.json`、`./icon` 指向 `assets/icon.png`、`./package.json` |
+| 脚本 | `check` 与 `test`，二者都在 `package.json` 中声明 |
+
+顶部的 npm 计数来自 npm 自己的数据：`npm/dw` 统计最近一周，`npm/dm` 统计最近一月。npm 的下载统计 API 在首次发布后约一天才开始索引新包，在此之前两个徽章显示 `package not found or too new`，之后即跟随 registry。
+
+## 开发
+
+```bash
+npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js 执行 node --check
+npm test             # 五个套件，串联执行
+npm pack --dry-run   # 实际发布的产物
+```
+
+这些套件不需要运行中的 Harness，也不需要网络：
+
+- `config-smoke` 覆盖纯路由层：默认值、格式错误的路由、预设解析、按伪造目录校验，以及 skill 表。
+- `gate-smoke` 覆盖 gate 的四个读取面、诊断信息，以及通过编辑器写入（使用伪造服务）。
+- `store-smoke` 在临时目录中覆盖覆盖文件与部分合并，不触碰真实状态。
+- `skill-smoke` 证明 skill 提供包内 Markdown、替换表标记，并跟随配置。
+- `client-smoke` 通过桩模块加载器载入配置页 bundle，并用伪造的 React 与 Cordis 上下文固定组合区徽标、其类型菜单与注册契约。
+
+tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `icon.svg` 与目录用的 384×384 `icon.png`）、`cordis.patch.yml`、`README.md`、`README-ca.md`、`README-zh.md`、`CHANGELOG.md`、`LICENSE`，以及 `docs/images/en/` 的九张截图和 `docs/images/MANIFEST.md`。README 展示但 tarball 没有的图片，会在插件详情页显示为破图。
+
+## 仓库结构
+
+```text
+lib/
+  index.js     宿主：skill、命令、页面 API 与 subagent_route 工具
+  client.js    配置页面（plugins.row.config 与 plugins.bundle.config 插槽）、组合区徽标与菜单
+  config.js    纯逻辑：级别、任务类型、预设、角色、推理强度、skill 表、校验
+  gate.js      子代理 gate 的读取与写入
+  store.js     用户覆盖
+  skill.js     skill 提供者，带生成的表
+skills/dsh-subagent-driven/  skill 正文与 REFERENCE.md
+locale/        显示元数据（en、ca）
+assets/        bundle 用的 SVG 图标，目录用的 384×384 PNG
+docs/images/en/  九张实时截图，列在 docs/images/MANIFEST.md
+test/          无需 Harness 的 smoke 测试
+cordis.patch.yml  loader 行与默认配置
+```
+
+## 贡献
+
+提交 pull request 之前，先运行 `npm run check && npm test`。[CONTRIBUTING.md](CONTRIBUTING.md) 是人的流程，[AGENTS.md](AGENTS.md) 是 agent 最容易破坏的不变量：manifest 形态、宽容读取与严格写入、整体替换区块、推理强度规则，以及路由表的唯一来源。
+
+## 许可证
+
+MIT，即 `package.json` 的 `license` 字段。问题与建议：[github.com/AleixRocal/dsh-subagent-routing/issues](https://github.com/AleixRocal/dsh-subagent-routing/issues)。
+
+<p align="center">
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh"></a>
+</p>

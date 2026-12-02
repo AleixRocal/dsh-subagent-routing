@@ -76,6 +76,18 @@ async function main() {
       const r = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
       writeFileSync(step.shot, Buffer.from(r.data, 'base64'))
       results.push({ label: 'shot', path: step.shot })
+    } else if (step.shotExpr) {
+      // Crop an element chosen by an arbitrary expression (scrolls it into view first).
+      const box = await call('Runtime.evaluate', {
+        expression: '(function(){const __el=(' + step.shotExpr + ');if(!__el)return null;__el.scrollIntoView({block:"center"});const r=__el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()',
+        returnByValue: true,
+      })
+      const b = box.result?.value
+      if (!b || !b.width) { results.push({ label: 'shotExpr', file: step.file, error: 'expr missing' }); continue }
+      await sleep(400)
+      const r = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: b.x, y: b.y, width: b.width, height: b.height, scale: step.scale ?? 2 } })
+      writeFileSync(step.file, Buffer.from(r.data, 'base64'))
+      results.push({ label: 'shotExpr', file: step.file, box: b })
     } else if (step.shotSelector) {
       // Element crop: real pixels from the live page, at step.scale (2 = retina).
       const box = await call('Runtime.evaluate', {

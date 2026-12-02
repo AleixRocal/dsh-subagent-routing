@@ -47,21 +47,24 @@ npm test        # 5 smoke suites
 npm pack --dry-run
 ```
 
-El tarball ha de llistar (verificat el 2026-12-01, versió 0.3.0):
+El tarball ha de llistar **32 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-01, versió 0.3.0):
 
-- `README.md` (anglès, l'idioma per defecte), `README.ca.md` (català), `README.zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `package.json`, `cordis.patch.yml`
+- `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
 - `lib/` (index, client, config, gate, store, skill)
 - `skills/dsh-subagent-driven/` (SKILL.md, REFERENCE.md)
 - `locale/` (en.json, ca.json)
 - `assets/` (icon.svg per al bundle, icon.png **384×384** per al catàleg)
-- `docs/images/` (4 PNG en català: routing-flow, settings-panel, gate-read, agent-teams) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
-- `docs/images/en/` i `docs/images/zh/` (les mateixes 4 PNG traduïdes a l'anglès i al xinès simplificat; 12 PNG en total)
+- `docs/images/en/` (les 9 captures reals de la interfície en anglès: composer-badge, composer-menu, gate-read, plugins-installed, settings-efforts, settings-options, settings-panel, settings-presets, settings-verification) — **han de viatjar dins del paquet** o donen 404 a npm i a Discover
+- `docs/images/MANIFEST.md` (què mostra cada captura i amb quin script es va prendre)
+
+No hi ha captures en català ni en xinès: les imatges de l'arrel (`docs/images/*.png`) i
+`docs/images/zh/` es van retirar amb els mockups, així que el tarball no les ha de llistar.
 
 El camp `files` de `package.json` és exactament, en aquest ordre: `lib`, `assets`, `skills`,
-`locale`, `docs/images`, `cordis.patch.yml`, `README.md`, `README.ca.md`, `README.zh.md`,
-`CHANGELOG.md`, `LICENSE`.
+`locale`, `docs/images`, `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`,
+`CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `CHANGELOG.md`, `LICENSE`.
 
-I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels renders, fora del paquet),
+I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels mockups retirats, fora del paquet),
 `docs/verification/`, `docs/notes/`, `docs/research/`, `test/`, `.github/`,
 `.agent-teams/`, `.gitignore`. El camp `files` de `package.json` ja ho delimita;
 `docs/images` hi és i `docs/screenshots` no.
@@ -186,8 +189,8 @@ curl -s https://registry.npmjs.org/dsh-subagent-routing | head -c 200
 
 Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que:
 
-- La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca.
-- Els enllaços d'idioma (`README.md` / `README.ca.md` / `README.zh.md`) obren cada versió i no donen 404.
+- La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, npm downloads per month, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca. Les dues insígnies de descàrregues llegeixen `api.npmjs.org`, que triga un dia a indexar un paquet nou: fins llavors mostren `package not found or too new`, i això **no** és un error de publicació.
+- Els enllaços d'idioma (`README.md` / `README-ca.md` / `README-zh.md`) obren cada versió i no donen 404.
 - Les 12 imatges del README es veuen (quatre a `docs/images/`, quatre a `docs/images/en/` i quatre a `docs/images/zh/`): les rutes `docs/images/...` viatgen dins del tarball.
 - El camp `icon` és `assets/icon.png`, el raster **384×384** que dibuixa la fitxa del catàleg (el catàleg refusa SVG).
 
@@ -247,7 +250,7 @@ Què passa sol, un cop el tag `vX.Y.Z` arriba a GitHub:
 
 1. `release.yml` comprova que el tag (sense la `v`) coincideix amb `version` de `package.json`; si no, **falla** abans de publicar.
 2. Executa `npm run check` i `npm test`.
-3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README.ca.md`, `README.zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
+3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
 4. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
 
 ### 8.2 Configuració única a npmjs.com (només un cop)
@@ -258,6 +261,15 @@ A la pàgina del paquet a npmjs.com:
 2. Omple: **Owner** = `AleixRocal`, **Repository** = `dsh-subagent-routing`, **Workflow** = `release.yml`.
 3. **Environment**: deixa-ho **buit** (el workflow no fa servir cap environment).
 4. Desa. Des d'aquest moment, només aquest repo i aquest workflow poden publicar sense token.
+
+   També es pot fer des del terminal, amb autenticació web/2FA:
+
+   ```bash
+   npm trust github dsh-subagent-routing --file release.yml --repo AleixRocal/dsh-subagent-routing -y
+   npm trust list dsh-subagent-routing
+   ```
+
+   `--file` vol el **nom** del fitxer dins de `.github/workflows/` (`release.yml`), no la ruta.
 
 ### 8.3 Alternativa si OIDC no està disponible
 
@@ -274,7 +286,7 @@ Si el compte npm o l'organització no permet trusted publishing:
      run: npm publish --access public
    ```
 
-   (Amb token no cal `--provenance`, i cal que `setup-node` tingui `registry-url` — ja hi és.)
+   (Amb token no cal `--provenance`. Cal **tornar a posar** `registry-url: https://registry.npmjs.org` a `setup-node`: el vam treure perquè escriu un `_authToken` i bloqueja l'OIDC, però aquesta variant sense OIDC el necessita per passar el token.)
 
 ### 8.4 Si el workflow falla
 
@@ -284,6 +296,32 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
 | El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.3.1`) |
+| `Publish to npm` falla amb **`404`** al `PUT` | l'intercanvi OIDC no troba cap entrada que encaixi | executa la sonda de §8.5: si `exchange` dona **404**, hi ha un camp de §8.2 que no coincideix (owner, repo, workflow o environment) |
+| `Publish to npm` falla amb **`ENEEDAUTH`** | hi ha un `_authToken` al config d'usuari, i amb un token npm **no** fa mai l'intercanvi OIDC | treu `registry-url` de `setup-node`: escriu `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` i deixa el publish anònim |
+
+### 8.5 Sonda: arriba l'OIDC al registre?
+
+Abans de culpar el workflow, comprova si GitHub munta el token i si el registre el bescanvia. Aquest pas, dins del job (que ja té `id-token: write`), no fa fallar res i diu exactament on és el problema:
+
+```yaml
+- name: Diagnose npm OIDC
+  continue-on-error: true
+  run: |
+    echo "oidc endpoint: ${ACTIONS_ID_TOKEN_REQUEST_URL:+present}"
+    OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+      "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org" | jq -r '.value // empty')
+    echo "oidc token: ${OIDC:+yes}"
+    echo -n "exchange: "
+    curl -sS -o /dev/null -w '%{http_code}\n' -X POST \
+      "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/dsh-subagent-routing" \
+      -H "Authorization: Bearer $OIDC"
+```
+
+| `exchange` | Què vol dir |
+|---|---|
+| `200` | l'entrada de §8.2 encaixa; si el publish encara falla, mira el log del `npm publish` |
+| `404` | el registre no reconeix aquest repo + workflow + environment: revisa §8.2 camp per camp |
+| sense token (`oidc token:` buit) | falta `permissions: id-token: write` al workflow |
 
 ## 9. Límit explícit
 

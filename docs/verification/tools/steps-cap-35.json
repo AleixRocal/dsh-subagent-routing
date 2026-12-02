@@ -1,0 +1,36 @@
+[
+ {
+  "goto": "http://127.0.0.1:51443/?token=zBIwbpOHmGbtviDzUrIIBEI2vd4O4IKCKNYLYsAL0qE",
+  "wait": 12000
+ },
+ {
+  "label": "catalog",
+  "eval": "(async()=>{const r=await fetch('/api/subagent-routing/catalog');const b=await r.json();return JSON.stringify({status:r.status,providers:(b.providers||[]).map(p=>({p:p.provider,reg:p.registered,st:p.catalogStatus,models:(p.models||[]).map(m=>({id:m.id,efforts:(m.efforts||[]).map(e=>e.id),def:m.defaultEffort}))}))}).slice(0,900)})()"
+ },
+ {
+  "label": "config0",
+  "eval": "(async()=>{const r=await fetch('/api/subagent-routing/config');const b=await r.json();return JSON.stringify({enabled:b.config?.enabled,efforts:b.config?.efforts})})()"
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));b&&b.click();return b?'ok':'no'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(async()=>{for(let i=0;i<40;i++){const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/^Subagent routing/i.test((x.textContent||'').trim()));if(b){b.click();return 'clicked at '+i}await new Promise(r=>setTimeout(r,400))}return 'timeout'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "selects",
+  "eval": "JSON.stringify([...document.querySelectorAll('select')].slice(0,6).map(s=>({v:s.value,opts:[...s.options].map(o=>o.value+'|'+o.textContent.trim())})))"
+ }
+]

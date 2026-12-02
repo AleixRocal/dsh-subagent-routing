@@ -1,0 +1,64 @@
+[
+ {
+  "goto": "http://127.0.0.1:51443/?token=zBIwbpOHmGbtviDzUrIIBEI2vd4O4IKCKNYLYsAL0qE",
+  "wait": 12000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Continue|Got it/i.test((x.textContent||'').trim())&&x.closest('[role=dialog]'));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/^Plugins$/i.test((x.textContent||'').trim()));b&&b.click();return b?'ok':'no'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "label": "row",
+  "eval": "(async()=>{for(let i=0;i<40;i++){const b=[...document.querySelectorAll('button,[role=button],a')].find(x=>/^Subagent routing/i.test((x.textContent||'').trim()));if(b){b.click();return 'clicked'}await new Promise(r=>setTimeout(r,400))}return 'timeout'})()"
+ },
+ {
+  "wait": 6000
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "efforts",
+  "eval": "(()=>{const setV=(el,v)=>{const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');d.set.call(el,v);el.dispatchEvent(new Event('change',{bubbles:true}))};const sel=[...document.querySelectorAll('select')].filter(s=>[...s.options].some(o=>/Low — low/.test(o.textContent)));if(sel.length<3)return 'only '+sel.length;setV(sel[0],'low');setV(sel[1],'high');setV(sel[2],'high');return sel.map(s=>s.value).join(',')})()"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "save",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Save|Desa|Save changes|Desa els meus canvis)$/i.test((x.textContent||'').trim()));if(!b)return 'no-save';b.click();return 'saved'})()"
+ },
+ {
+  "wait": 3000
+ },
+ {
+  "label": "readback",
+  "eval": "(async()=>{const r=await fetch('/api/subagent-routing/config');const b=await r.json();return JSON.stringify({efforts:b.config?.efforts, enabled:b.config?.enabled})})()"
+ },
+ {
+  "label": "classes",
+  "eval": "JSON.stringify({sr:[...new Set([...document.querySelectorAll('[class*=sr-]')].map(e=>String(e.className).split(' ').find(c=>c.startsWith('sr-'))))].slice(0,20), buttons:[...document.querySelectorAll('button')].map(b=>(b.textContent||'').trim()).filter(Boolean).slice(0,18)})"
+ },
+ {
+  "shot": "docs/images/en/settings-panel.png"
+ },
+ {
+  "shotSelector": "[class*=sr-card]",
+  "file": "docs/images/en/settings-efforts.png",
+  "scale": 2
+ }
+]

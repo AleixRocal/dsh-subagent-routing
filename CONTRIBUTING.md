@@ -117,15 +117,24 @@ The READMEs live at the repository root, one per language, with English as the
 default:
 
 - [README.md](README.md) — English (default)
-- [README.ca.md](README.ca.md) — Catalan
-- [README.zh.md](README.zh.md) — Simplified Chinese
+- [README-ca.md](README-ca.md) — Catalan
+- [README-zh.md](README-zh.md) — Simplified Chinese
 
 All three carry the same badge row and the same language switcher, and a section
-added to one belongs in the other two. Their images live in `docs/images/` (the
-Catalan set at the root), `docs/images/en/` and `docs/images/zh/`; they are rendered
-from the HTML sources in `docs/screenshots/src/`, `src/en/` and `src/zh/`, and the
-render command is in [docs/screenshots/README.md](docs/screenshots/README.md). Do not
-edit a PNG by hand.
+added to one belongs in the other two. The images that ship are the nine **live
+captures** in `docs/images/en/` — screenshots of this plugin running in a DSH Web host,
+English UI, driven over CDP — plus the generated `assets/icon.png`. There is no Catalan
+or Chinese capture, so there is no root `docs/images/*.png` set and no `docs/images/zh/`.
+
+To add or refresh an image, capture the real UI: the host command, the profile recipe,
+the browser, the step scripts (`docs/verification/tools/steps-cap-*.json`) and the
+values that must appear are in
+[docs/notes/capture-live-gui.md](docs/notes/capture-live-gui.md), and
+[docs/images/MANIFEST.md](docs/images/MANIFEST.md) records what each shipped file shows
+and which script produced it. The HTML in `docs/screenshots/src/` is the retired mockup
+set — the icon is still drawn from `src/icon.html`, everything else there is history. A
+hand-rendered mockup must never be shipped as a screenshot. Do not hand-edit a PNG
+either: re-capture it, or re-run the icon command.
 
 The plugin's own page texts come in pairs: the Catalan source strings in
 `lib/client.js` and the translation table next to them, plus the display metadata in
