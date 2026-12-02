@@ -20,7 +20,13 @@ jobs:
           node-version: 24
           # npm >= 11 is required for `npm publish --provenance` (trusted
           # publishing / Sigstore provenance). Node 24 bundles npm 11.
-          registry-url: https://registry.npmjs.org
+          #
+          # No `registry-url` on purpose: setup-node would then write an .npmrc
+          # with `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`, and any
+          # auth token in the userconfig makes npm skip the OIDC exchange. The
+          # registry then answers the PUT as an anonymous request and the publish
+          # dies with 404. Without it npm uses the public registry and trades the
+          # GitHub OIDC token for a short-lived publish token (trusted publishing).
 
       # No lockfile is committed, so dependencies are installed fresh instead
       # of npm ci. This plugin has no runtime npm dependencies to install.
