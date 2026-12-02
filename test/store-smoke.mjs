@@ -181,6 +181,30 @@ try {
   const clean = validatePatch({ customLevels: {}, roles: {} }, base);
   assert.equal(clean.ok, true, "removing a level together with its only referencing role is valid");
 
+  // --- language: a scalar kept by presence, unknown values dropped ---
+  clearOverrides();
+  writeOverrides({ language: "ca" });
+  assert.deepEqual(readOverrides(), { language: "ca" }, "a valid panel language persists");
+  writeOverrides({ enabled: true, levels: { flash: "p/m" } });
+  assert.deepEqual(readOverrides(), { language: "ca", enabled: true, levels: { flash: "p/m" } }, "a later write without language keeps it");
+  writeOverrides({ language: "xx" });
+  assert.deepEqual(readOverrides(), { language: "ca", enabled: true, levels: { flash: "p/m" } }, "an unknown language is dropped without changing the rest");
+  assert.deepEqual(coerceOverrides({ language: "xx", enabled: false }), { enabled: false }, "coerceOverrides drops the unknown language");
+  assert.deepEqual(coerceOverrides({ language: "en" }), { language: "en" }, "coerceOverrides keeps a valid language");
+  assert.deepEqual(coerceOverrides({ language: "auto" }), { language: "auto" });
+  writeOverrides({ language: "en", roles: { scout: "strong" } });
+  writeOverrides({ language: "auto", roles: {} });
+  const withLanguage = readOverrides();
+  assert.equal(withLanguage.language, "auto", "the latest valid language wins");
+  assert.deepEqual(withLanguage.roles, {}, "full-replacement sections still replace when the language changes");
+  assert.equal(withLanguage.enabled, true, "unrelated scalars survive");
+  assert.deepEqual(withLanguage.levels, { flash: "p/m" });
+  assert.deepEqual(coerceOverrides({ language: undefined }), {}, "language is kept by presence only when it is valid");
+  writeOverrides({ language: "en" });
+  assert.equal(readOverrides().language, "en", "writeOverrides persists a valid language by presence");
+  writeOverrides({}, { reset: true });
+  assert.deepEqual(readOverrides(), {}, "reset drops the stored language with every other override");
+
   clearOverrides();
   console.log("store-smoke: ok");
 } finally {

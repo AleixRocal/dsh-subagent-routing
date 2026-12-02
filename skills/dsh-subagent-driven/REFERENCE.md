@@ -44,6 +44,8 @@ A més dels tres nivells fixos, el plugin admet **nivells personalitzats** (`cus
 
 L'eina `subagent_route` accepta `kind` **o** `role` (mai tots dos). Amb `role` resol el nom al nivell i retorna la ruta. Les tres seccions (`customLevels`, `roles`, `efforts`) es desen per **reemplaçament complet**: una clau omesa s'esborra, i `{}` buida tota la secció, de manera que la supressió persisteix després de reiniciar encara que `cordis.patch.yml` declarés la clau. L'API rebutja amb `400` qualsevol edició que deixi un rol o un esforç penjat (`dangling-level-reference`), esborri un nivell en ús (`level-in-use`), usi noms reservats/col·lidint (`invalid-name`), rutes mal formades (`malformed-route`) o un id d'esforç insegur (`invalid-effort`). Els noms només admeten minúscules, guions i guions baixos; `__proto__` i semblants queden exclosos.
 
+Els rols també es poden importar de la configuració d'Agent Teams en lloc d'escriure'ls a mà. El plugin llegeix, només de lectura, la fila `agent-teams` del perfil (`profiles.<nom>.members[].role`), en normalitza els noms a ids vàlids del plugin i en suggereix un nivell per paraules clau; `roles` ho llista i `import [<rol> <nivell>]` ho desa, i el bloc *Rols d'Agent Teams* de la pàgina afegeix els rols a l'esborrany perquè el desat existent els validi. `subagent_route({ role })` resol igualment qualsevol rol ja desat. Si no hi ha cap fila llegible, la llista queda buida i es reporta: els rols no s'inventen mai.
+
 ## Política de retenció i confidencialitat
 
 - **DeepSeek V4.1 Flash i V4 Pro** → `zdr: true` (retenció 0 dies), `training: false`. Apte per a codi confidencial, subjecte a la teva pròpia revisió.

@@ -6,7 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- **Agent Teams role import**: the roles declared by the profile's `agent-teams` row (`profiles.<name>.members[].role`) are discovered read-only, normalized to plugin role ids (lowercase, hyphens, 64 characters, with reserved names and collisions against levels or task kinds reported and skipped) and given a keyword-based level suggestion. `GET /api/subagent-routing/teams` exposes the plan, the `roles` and `import [<role> <level>]` verbs list and persist it, and the configuration page gains an *Agent Teams roles* block that adds the roles to the draft for the existing save to validate. Nothing is importable when the row is absent or unreadable: the list is empty and says so, and no role is ever invented.
+- **Panel language**: the configuration page gains a `language` selector (`auto`, `ca`, `en`), saved with the rest of the configuration. `auto` follows the DSH locale, while `ca` and `en` force only this page's copy (English falls back to Catalan for a string the panel does not translate); the command keeps printing Catalan and the rest of the interface is untouched. A missing or unknown stored value reads as `auto`, and a POST naming anything else is refused as `invalid-language`.
+- **Four places for the page**: the same form now also registers at `settings.plugin.item` (a card of its own in the Plugins list) and `settings.section` (a section of its own in the Settings sidebar), beside the existing `plugins.row.config` and `plugins.bundle.config` mounts. The two new slots are declared lazily and need `slots.inject`; a host without them loses only those mounts, never the legacy pair.
+
 ## [0.3.1] - 2026-12-02
+
+> **Aquesta versió no es va publicar mai a npm.** Queda superada per la 0.4.0; l'última versió publicada a npm continua sent la 0.3.0.
 
 ### Fixed
 

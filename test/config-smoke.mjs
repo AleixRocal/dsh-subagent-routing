@@ -10,11 +10,16 @@ import {
   mergeOverrides,
   normalizeConfig,
   normalizeEfforts,
+  normalizeLanguage,
   parseRoute,
   resolvePreset,
   resolveRole,
+  roleImportPlan,
   routesOf,
   routingTable,
+  slugRoleName,
+  suggestRoleLevel,
+  teamRolesFromProfiles,
   validEffort,
   validatePatch,
   verifyRoutes,
@@ -612,4 +617,111 @@ assert.ok(effortTable.includes("| Tipus de tasca | Nivell | Effort | Ruta a pass
 assert.ok(effortTable.includes("| Explorar repo, cerca, lectura | flash | low | `opencode-go/deepseek-v4.1-flash` |"), "the row carries the effort");
 assert.ok(buildSkillTable(base).includes("| Explorar repo, cerca, lectura | flash | — |"), "an unset effort renders as a dash");
 
-console.log("config-smoke: 10 groups ok");
+// Agent Teams role import: discovery is pure and read-tolerant, and the plan
+// never invents a role.
+assert.equal(slugRoleName("  Review Lead  "), "review-lead", "spaces and case fold to a slug");
+assert.equal(slugRoleName("Revisió de codi"), "revisi-de-codi", "non-ASCII characters become one hyphen run");
+assert.equal(slugRoleName("café ☕ x"), "caf-x", "an accent and a symbol share one hyphen run");
+assert.equal(slugRoleName("--Plan---Lead--"), "plan-lead", "repeated and edge hyphens collapse");
+assert.equal(slugRoleName("a".repeat(70)), "a".repeat(64), "a slug is cut at 64 characters");
+const truncatedEdge = slugRoleName("a".repeat(63) + " b");
+assert.equal(truncatedEdge.length, 63, "truncation never leaves a trailing hyphen");
+assert.ok(!truncatedEdge.endsWith("-"));
+assert.equal(slugRoleName(""), null, "an empty role has no id");
+assert.equal(slugRoleName("   "), null);
+assert.equal(slugRoleName("--"), null, "hyphens alone have no id");
+assert.equal(slugRoleName("42abc"), null, "an id must start with a lowercase letter");
+assert.equal(slugRoleName(null), null);
+assert.equal(slugRoleName(42), null);
+
+const discovered = teamRolesFromProfiles({
+  alpha: { members: [
+    { name: "a", role: "Review Bot" },
+    { name: "b", role: "review   bot" },
+    { name: "c", role: "" },
+    { name: "d" },
+    { name: "e", role: "42" },
+    { name: "f", role: "constructor" },
+    { name: "g", role: "review" },
+  ] },
+  beta: { members: [{ role: "Review Bot" }, { role: "Planner" }] },
+  broken: { members: "nope" },
+  missing: null,
+});
+assert.deepEqual(discovered.roles, [
+  { name: "planner", sources: [{ profile: "beta", role: "Planner" }] },
+  { name: "review-bot", sources: [
+    { profile: "alpha", role: "Review Bot" },
+    { profile: "alpha", role: "review   bot" },
+    { profile: "beta", role: "Review Bot" },
+  ] },
+], "one role per normalized name, with every source kept");
+assert.deepEqual(discovered.skipped.map((row) => row.reason), [
+  "empty-role", "empty-role", "invalid-name", "reserved-name", "builtin-collision",
+], "every rejected declaration carries its reason");
+assert.deepEqual(discovered.skipped.at(-1), { profile: "alpha", role: "review", reason: "builtin-collision" }, "a built-in task kind cannot be imported as a role");
+assert.deepEqual(teamRolesFromProfiles(null), { roles: [], skipped: [] }, "no profiles reads empty");
+assert.deepEqual(teamRolesFromProfiles([]), { roles: [], skipped: [] });
+assert.deepEqual(teamRolesFromProfiles({ alpha: { members: "nope" } }), { roles: [], skipped: [] }, "a profile without members reads empty");
+
+assert.equal(suggestRoleLevel("reviewer"), "premium");
+assert.equal(suggestRoleLevel("QA engineer"), "premium");
+assert.equal(suggestRoleLevel("tester"), "premium");
+assert.equal(suggestRoleLevel("security audit"), "premium");
+assert.equal(suggestRoleLevel("planner"), "strong");
+assert.equal(suggestRoleLevel("architect"), "strong");
+assert.equal(suggestRoleLevel("designer"), "strong");
+assert.equal(suggestRoleLevel("debugger"), "strong");
+assert.equal(suggestRoleLevel("refactorer"), "strong");
+assert.equal(suggestRoleLevel("migration"), "strong");
+assert.equal(suggestRoleLevel("researcher"), "flash");
+assert.equal(suggestRoleLevel("explorer"), "flash");
+assert.equal(suggestRoleLevel("docs"), "flash");
+assert.equal(suggestRoleLevel("data"), "flash");
+assert.equal(suggestRoleLevel("analyst"), "flash");
+assert.equal(suggestRoleLevel("writer"), "flash");
+assert.equal(suggestRoleLevel("captain"), "strong", "an unknown role defaults to strong");
+assert.equal(suggestRoleLevel(""), "strong");
+assert.equal(suggestRoleLevel(null), "strong");
+
+const plan = roleImportPlan({ roles: { review: "premium" } }, [
+  { name: "review", sources: [{ profile: "captain", role: "Review" }] },
+  { name: "review-bot", sources: [{ profile: "worker", role: "Review Bot" }] },
+  "docs",
+]);
+assert.deepEqual(plan, [
+  { name: "review", configured: "premium", suggested: "premium", source: "configured", sources: [{ profile: "captain", role: "Review" }] },
+  { name: "review-bot", configured: null, suggested: "premium", source: "new", sources: [{ profile: "worker", role: "Review Bot" }] },
+  { name: "docs", configured: null, suggested: "flash", source: "new", sources: [] },
+], "configured roles keep their level; new roles carry the suggestion");
+assert.deepEqual(roleImportPlan({ roles: null }, ["quality"]), [
+  { name: "quality", configured: null, suggested: "strong", source: "new", sources: [] },
+], "a malformed roles section makes every role new");
+assert.deepEqual(roleImportPlan(null, null), [], "no config and no roles plans nothing");
+assert.deepEqual(roleImportPlan({}, [{ name: "" }]), [], "a nameless discovery is ignored");
+
+// Panel language: read-tolerant default "auto", strict on write.
+assert.equal(normalizeLanguage("auto"), "auto");
+assert.equal(normalizeLanguage("ca"), "ca");
+assert.equal(normalizeLanguage("en"), "en");
+for (const value of ["AUTO", "Ca", "", " zh ", "zh", "fr", null, undefined, 42, ["ca"], { language: "ca" }]) {
+  assert.equal(normalizeLanguage(value), "auto", "unknown language degrades to auto: " + JSON.stringify(value));
+}
+assert.equal(normalizeConfig({}).language, "auto", "the language default is auto");
+assert.equal(normalizeConfig({ language: "ca" }).language, "ca");
+assert.equal(normalizeConfig({ language: "xx" }).language, "auto", "a malformed language reads as auto");
+
+assert.equal(mergeOverrides({}, { language: "en" }).language, "en", "an override carries its language");
+assert.equal(mergeOverrides({ language: "ca" }, { enabled: false }).language, "ca", "an unrelated override keeps the declared language");
+assert.equal(mergeOverrides({ language: "ca" }, { language: "en" }).language, "en", "the override wins");
+assert.equal(mergeOverrides({ language: "ca" }, { language: "xx" }).language, "auto", "an unknown override language degrades to auto");
+assert.equal(mergeOverrides({ language: "en" }, {}).language, "en", "no override keeps the declared language");
+assert.equal(mergeOverrides({ language: "ca" }, { language: undefined }).language, "auto", "a present language key wins even when undefined (presence semantics)");
+
+assert.equal(validatePatch({ language: "auto" }, base).ok, true);
+assert.equal(validatePatch({ language: "ca" }, base).ok, true);
+assert.equal(validatePatch({ language: "en" }, base).ok, true);
+assert.equal(validatePatch({ enabled: true }, base).ok, true, "a patch without language stays valid");
+assert.deepEqual(validatePatch({ language: "xx" }, base).errors, [{ code: "invalid-language", name: "xx" }], "an unknown language is refused on write");
+
+console.log("config-smoke: 12 groups ok");

@@ -619,6 +619,47 @@ function bareContext(slots) {
 }
 
 {
+  // The inject-capable Host gets five mounts: the composer plus the four page
+  // placements; only that path may add the Plugins-list card and the Settings
+  // section, and slotReport has to agree with what actually registered.
+  resetSlotReport();
+  const { injected, registered } = composerOccupant();
+  const row = registered.find((entry) => entry.options.name === "plugins.row.config");
+  const bundle = registered.find((entry) => entry.options.name === "plugins.bundle.config");
+  assert.ok(row && bundle, "the legacy row and bundle pages keep mounting");
+  assert.equal(row.options.key, "dsh-subagent-routing#dsh-subagent-routing");
+  assert.equal(bundle.options.key, "dsh-subagent-routing");
+  assert.ok(injected.includes("settings.plugin.item"), "the Plugins-list card is injected");
+  const card = registered.find((entry) => entry.options.name === "settings.plugin.item");
+  assert.ok(card, "the Plugins-list card is registered when slots.inject exists");
+  assert.equal(card.options.id, "dsh-subagent-routing", "card id");
+  assert.equal(card.options.key, "dsh-subagent-routing", "card key");
+  assert.equal(card.options.order, 40, "card order");
+  assert.equal(typeof card.Component, "function", "the card mounts the configuration page");
+  assert.ok(injected.includes("settings.section"), "the Settings section is injected");
+  const section = registered.find((entry) => entry.options.name === "settings.section");
+  assert.ok(section, "the Settings section is registered when slots.inject exists");
+  assert.equal(section.options.id, "subagent-routing", "section id");
+  assert.equal(section.options.order, 60, "section order");
+  assert.equal(section.options.locale, "subagentRouting", "section locale");
+  assert.equal(section.options.label(), "Routing de subagents", "section label goes through the dictionary");
+  assert.equal(typeof section.Component, "function", "the section mounts the configuration page");
+  assert.equal(registered.length, 5, "the composer plus the four page placements");
+  assert.deepEqual(slotReport.mounted, [
+    "conversation.input.left",
+    "plugins.row.config",
+    "plugins.bundle.config",
+    "settings.plugin.item",
+    "settings.section",
+  ], "slotReport lists the five live mounts");
+  assert.deepEqual(slotReport.skipped, [], "nothing is skipped when the Host can inject");
+  assert.deepEqual(slotReport.failures, []);
+  assert.equal(slotReport.register, true);
+  assert.equal(slotReport.inject, true);
+}
+
+
+{
   // The Host this machine runs first (dsh 0.2.1-rc.2) exposes slots.register
   // and no slots.inject. The client must still mount, not no-op.
   resetSlotReport();
@@ -635,6 +676,7 @@ function bareContext(slots) {
   }
   const names = mounted.map((row) => row.options.name);
   assert.deepEqual(names, ["conversation.input.left", "plugins.row.config", "plugins.bundle.config"], "all three surfaces register without ctx.slots.inject");
+  assert.ok(!names.some((name) => name.startsWith("settings.")), "the two new placements need slots.inject, so the inject-less Host skips them");
   assert.equal(mounted.find((row) => row.options.name === "plugins.row.config").options.key, "dsh-subagent-routing#dsh-subagent-routing", "the row page keeps the <package>#<row id> key");
   assert.deepEqual(warnings, [], "a working fallback warns about nothing");
   assert.equal(slotReport.register, true, "the report sees the register API");
@@ -843,5 +885,127 @@ function findNode(node, predicate) {
     indicatorStore.snapshot = on;
   }
 }
+
+// --- panel language resolution ----------------------------------------------
+{
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const translateCalls = [];
+  let boundThrows = false;
+  const bound = (source) => {
+    translateCalls.push(source);
+    if (boundThrows) throw new Error("the bound translator must not run for ca or en");
+    return "bound:" + source;
+  };
+  let languagePage = null;
+  const ctx = {
+    locale: { register: () => () => {}, bind: () => bound },
+    effect: (fn) => { const dispose = fn(); return () => { if (typeof dispose === "function") dispose(); }; },
+    slots: {
+      inject: (_name, factory) => factory(),
+      register: (options, Component) => {
+        if (options.name === "plugins.row.config") languagePage = Component;
+        return () => {};
+      },
+    },
+  };
+  try {
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, config: { ...enabledBody.config, language: "auto" }, gate: null, catalog: { providers: [] } }),
+    });
+    plugin.apply(ctx);
+    assert.ok(languagePage, "the row page is registered for the language test");
+    const mountedLanguage = mount(languagePage, { view: "page" });
+    for (const effect of mountedLanguage.effects) effect();
+    await settle();
+    let rendered = rerender(languagePage, { view: "page" });
+    const autoSelect = findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "bound:Idioma");
+    assert.ok(autoSelect, "auto hands the copy to the Host-bound translator");
+
+    const beforeCa = translateCalls.length;
+    boundThrows = true;
+    autoSelect.props.onChange({ target: { value: "ca" } });
+    rendered = rerender(languagePage, { view: "page" });
+    assert.equal(translateCalls.length, beforeCa, "ca never consults the bound translator");
+    assert.ok(findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "Idioma"), "ca keeps the Catalan label");
+    assert.ok(findNode(rendered, (entry) => entry.type === "option" && textOf(entry) === "Automàtic"), "ca offers Automàtic");
+    assert.ok(findNode(rendered, (entry) => entry.type === "option" && textOf(entry) === "Català"), "ca offers Català");
+
+    const caSelect = findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "Idioma");
+    const beforeEn = translateCalls.length;
+    caSelect.props.onChange({ target: { value: "en" } });
+    rendered = rerender(languagePage, { view: "page" });
+    assert.equal(translateCalls.length, beforeEn, "en resolves from the EN map, not the bound translator");
+    assert.ok(findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "Language"), "en shows the English label");
+    assert.ok(findNode(rendered, (entry) => entry.type === "option" && textOf(entry) === "Automatic"), "en shows Automatic");
+    assert.ok(findNode(rendered, (entry) => entry.type === "option" && textOf(entry) === "Catalan"), "en shows Catalan");
+
+    const enSelect = findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "Language");
+    boundThrows = false;
+    const beforeAuto = translateCalls.length;
+    enSelect.props.onChange({ target: { value: "auto" } });
+    rendered = rerender(languagePage, { view: "page" });
+    assert.ok(translateCalls.length > beforeAuto, "auto asks the bound translator again");
+    assert.ok(findNode(rendered, (entry) => entry.type === "select" && entry.props?.["aria-label"] === "bound:Idioma"), "auto formats through the bound translator");
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.window = originalWindow;
+  }
+}
+
+// --- Agent Teams role import block ------------------------------------------
+// The block discovers the roster behind its own route and only grows the draft;
+// its copy must exist as a Catalan -> English pair, and the route/anchor strings
+// are pinned so a rename cannot silently hide the block.
+assert.ok(source.includes("const TEAMS_URL = \"/api/subagent-routing/teams\";"), "the page reads the Agent Teams roster from its own route");
+assert.ok(source.includes("\"data-subagent-routing-teams\": \"roles\""), "the block carries its own anchor");
+assert.ok(source.includes("t(\"Rols d'Agent Teams\")"), "the block has its legend");
+assert.ok(source.includes("t(\"Importa els suggerits\")"), "the bulk import keeps its label");
+assert.ok(source.includes("t(\"Importa\")"), "each row keeps its import label");
+assert.ok(source.includes("t(\"ja definit\")"), "an already drafted role is marked, not overwritten");
+
+const enStart = source.indexOf("const EN = {");
+const enEnd = source.indexOf("\n    };", enStart);
+assert.ok(enStart >= 0 && enEnd > enStart, "the client exposes one Catalan -> English dictionary");
+const dictionary = new Map();
+for (const match of source.slice(enStart, enEnd).matchAll(/^\s*(?:"((?:[^"\\]|\\.)*)"|([A-Za-z_$][\w$]*)):\s*"((?:[^"\\]|\\.)*)",?$/gm)) {
+  dictionary.set(match[1] ?? match[2], match[3]);
+}
+const AGENT_TEAMS_COPY = [
+  "Rols d'Agent Teams",
+  "llegit dels settings del perfil",
+  "llegit de la configuració del perfil",
+  "No s'ha pogut llegir la configuració d'Agent Teams.",
+  "Cap perfil d'Agent Teams configurat en aquest perfil.",
+  "Cap rol declarat als membres dels perfils d'Agent Teams.",
+  "Importa els suggerits",
+  "Importa",
+  "Importa el rol",
+  "Afegeix els rols descoberts a l'esborrany; el desat els valida.",
+  "ja definit",
+  "Ja és a l'esborrany; no es sobreescriu.",
+  "Rols no importats",
+  "Declarat a",
+  "perfil",
+  "sense rol",
+  "rol buit",
+  "nom no vàlid",
+  "nom reservat",
+  "col·lideix amb un nivell o una tasca reservats",
+];
+for (const text of AGENT_TEAMS_COPY) {
+  assert.ok(dictionary.has(text), "Agent Teams copy is a dictionary key: " + text);
+  assert.ok(dictionary.get(text).trim().length > 0, "Agent Teams copy has an English pair: " + text);
+}
+
+const LANGUAGE_COPY = ["Idioma", "Automàtic", "Català", "English"];
+for (const text of LANGUAGE_COPY) {
+  assert.ok(dictionary.has(text), "language copy is a dictionary key: " + text);
+  assert.ok(dictionary.get(text).trim().length > 0, "language copy has an English pair: " + text);
+}
+assert.deepEqual(LANGUAGE_COPY.map((text) => dictionary.get(text)), ["Language", "Automatic", "Catalan", "English"], "the panel language labels carry their English copy");
 
 console.log("client-smoke: ok");

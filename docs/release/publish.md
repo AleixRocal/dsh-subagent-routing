@@ -43,14 +43,14 @@ No hi ha cap formulari ni cap keyword d'npm: aquestes dues passes són el camí 
 
 ```bash
 npm run check   # node --check dels mòduls de lib/
-npm test        # 5 smoke suites
+npm test        # 6 smoke suites
 npm pack --dry-run
 ```
 
-El tarball ha de llistar **32 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-01, versió 0.3.0):
+El tarball ha de llistar **33 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-02, versió 0.4.0):
 
 - `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
-- `lib/` (index, client, config, gate, store, skill)
+- `lib/` (index, client, config, gate, teams, store, skill)
 - `skills/dsh-subagent-driven/` (SKILL.md, REFERENCE.md)
 - `locale/` (en.json, ca.json)
 - `assets/` (icon.svg per al bundle, icon.png **384×384** per al catàleg)
@@ -72,9 +72,9 @@ I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels mockups retirats, 
 ## 4. Publicació a npm (requereix confirmació explícita de l'usuari)
 
 ```bash
-# 1. Comprova la identitat i la versió (ha de ser 0.3.0, mai publicada abans)
+# 1. Comprova la identitat i la versió (ha de ser 0.4.0; l'última publicada és la 0.3.0)
 npm whoami
-npm view dsh-subagent-routing version    # esperat: 404 fins a la primera publicació
+npm view dsh-subagent-routing version    # esperat: 0.3.0 abans de publicar (404 abans de la primera publicació); 0.4.0 després del pas 3
 
 # 2. Verifica el tarball una última vegada
 npm pack --dry-run
@@ -84,7 +84,7 @@ npm pack --dry-run
 npm publish --access public
 
 # 4. Verifica
-npm view dsh-subagent-routing version    # esperat: 0.3.0
+npm view dsh-subagent-routing version    # esperat: 0.4.0
 curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/dsh-subagent-routing
 # esperat: 200
 ```
@@ -182,7 +182,7 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
 ### 6.1 npm
 
 ```bash
-npm view dsh-subagent-routing version          # 0.3.0
+npm view dsh-subagent-routing version          # 0.4.0
 npm view dsh-subagent-routing repository.url   # git+https://github.com/AleixRocal/dsh-subagent-routing.git
 curl -s https://registry.npmjs.org/dsh-subagent-routing | head -c 200
 ```
@@ -191,7 +191,7 @@ Comprova a `https://www.npmjs.com/package/dsh-subagent-routing` que:
 
 - La fila de badges de `README.md` (CI, latest release, npm version, npm downloads per week, npm downloads per month, GitHub stars, llicència MIT → `LICENSE`, Node ≥ 22 i el badge estàtic «DSH plugin», `label=DSH&message=plugin`) es veu i enllaça on toca. Les dues insígnies de descàrregues llegeixen `api.npmjs.org`, que triga un dia a indexar un paquet nou: fins llavors mostren `package not found or too new`, i això **no** és un error de publicació.
 - Els enllaços d'idioma (`README.md` / `README-ca.md` / `README-zh.md`) obren cada versió i no donen 404.
-- Les 12 imatges del README es veuen (quatre a `docs/images/`, quatre a `docs/images/en/` i quatre a `docs/images/zh/`): les rutes `docs/images/...` viatgen dins del tarball.
+- Les 9 imatges del README es veuen, totes a `docs/images/en/`: les rutes `docs/images/...` viatgen dins del tarball.
 - El camp `icon` és `assets/icon.png`, el raster **384×384** que dibuixa la fitxa del catàleg (el catàleg refusa SVG).
 
 ### 6.2 Instal·lació en un perfil de prova
@@ -219,8 +219,8 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 | Situació | Comanda | Nota |
 |---|---|---|
 | Versió acabada de publicar amb un bug greu, encara sense usuaris | `npm unpublish dsh-subagent-routing@0.3.0` | npm només ho permet en una finestra curta (72 h) i si cap altre paquet en depèn; preferiu la deprecació |
-| Marcar una versió com a no recomanada | `npm deprecate dsh-subagent-routing@0.3.0 "Superseded by 0.3.1"` | La forma segura: no esborra res |
-| Publicar la correcció | `npm version patch && npm publish --access public` | puja a 0.3.1 i publica la correcció |
+| Marcar una versió com a no recomanada | `npm deprecate dsh-subagent-routing@0.3.0 "Superseded by 0.4.0"` | La forma segura: no esborra res |
+| Publicar la correcció | `npm version patch && npm publish --access public` | puja la versió i publica la correcció |
 
 - Si cal retirar l'entrada del catàleg, és una altra PR a `awesome-dsh-plugin` (editar o treure el YAML).
 - **Mai** no esborreu una versió que un altre paquet pugui estar fent servir.
@@ -295,7 +295,7 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `Verify tag matches package version` falla | el tag no coincideix amb `version` de package.json | `npm version` ja sincronitza els dos; si has fet el tag a mà, esborra'l (`git tag -d vX.Y.Z`) i torna a fer `npm version` |
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
-| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.3.1`) |
+| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.4.0`) |
 | `Publish to npm` falla amb **`404`** al `PUT` | l'intercanvi OIDC no troba cap entrada que encaixi | executa la sonda de §8.5: si `exchange` dona **404**, hi ha un camp de §8.2 que no coincideix (owner, repo, workflow o environment) |
 | `Publish to npm` falla amb **`ENEEDAUTH`** | hi ha un `_authToken` al config d'usuari, i amb un token npm **no** fa mai l'intercanvi OIDC | treu `registry-url` de `setup-node`: escriu `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` i deixa el publish anònim |
 

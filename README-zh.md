@@ -24,7 +24,7 @@
 
 <p align="center"><b>为每个子代理选择用哪个模型运行，并确认会话允许这么做。</b></p>
 
-`dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供一个编辑它的页面。
+`dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供配置页面，同时在 Settings 侧边栏有独立入口。
 
 - `dsh-subagent-driven` skill 携带根据实时配置生成的表，每次 skill 加载时重建。
 - `/dsh-subagent-routing` 输出状态、列出预设、按供应商目录校验路由，并可固定某个级别。
@@ -115,8 +115,13 @@ dsh plugin --profile <配置档> add dsh-subagent-routing
 | 向 skill、命令和工具提供路由表 | skill、命令与工具是返回该表，还是保持中性 |
 | 在 skill 内生成路由表 | skill 是否在加载时嵌入生成的表 |
 | 允许写入模型 gate | *Apply to the gate* 能否改动配置档的子代理策略 |
+| 语言 | `Automatic` 跟随 DSH 界面语言；`Catalan` 与 `English` 只强制此页面的文案 |
 
 路由选择器保留目录中的所有模型，并接受手写的路由，包括带斜杠的 id（`custom/org/model`）。*保存* 会持久化这两个完整映射；*Apply to the gate* 会包含固定路由与自定义路由，且不重复。
+
+语言随其余配置一起保存（`language`：`auto`、`ca` 或 `en`）。`auto` 跟随页面所绑定的 DSH 界面语言；`ca` 强制使用加泰罗尼亚语原文，`en` 提供面板自带的英文文案，未翻译的字符串回退为加泰罗尼亚语。该选择只影响此页面：命令仍输出加泰罗尼亚语，DSH 其余界面不受影响。选择器一变更页面就重绘；该选择在保存配置时写入。保存值缺失或未知时按 `auto` 读取；POST 中给出其他值会以 `invalid-language` 被拒绝。
+
+同一个页面挂载在四个位置：`plugins.row.config`（Plugins 列表中插件行上的配置）与 `plugins.bundle.config`（bundle 页面）是原有的一对，另有 `settings.plugin.item`（Plugins 列表中的独立卡片）与 `settings.section`（Settings 侧边栏中的独立分区，标签为 *Subagent routing*，与其他分区一起排序）。后两者由 settings shell 惰性声明，因此只有宿主提供 `slots.inject` 时才会注册；既不声明这些插槽、又没有 `slots.inject` 的宿主只失去那个挂载点，页面会在 `window.__dshSubagentRouting` 上公布挂载报告（已挂载、已跳过与失败）。
 
 保存会以原子方式替换覆盖文件。如果写入或替换失败，原有内容保留，API 返回错误；页面不会宣称「已保存」。只有 `ENOENT` 会初始化空配置，而读取错误（`EACCES`、`EIO`）、文件位置上是一个目录、无效 JSON，或不是对象的 JSON 值，都会阻止读取与合并，且不会覆盖未知数据。*丢弃我的更改* 会删除该文件；目录可通过 `DSH_SUBAGENT_ROUTING_STATE` 更改。
 
@@ -139,6 +144,60 @@ dsh plugin --profile <配置档> add dsh-subagent-routing
 
 `subagent_route` 接受 `kind` 或 `role`，不能同时给两者：给出 `role` 时，它把角色解析为其级别并返回路由。两个区块都以整体替换方式保存，因此省略某个键会删除该条目，`{}` 会清空整个区块，而且即使 `cordis.patch.yml` 声明了同一个键，删除在重启后依然存在。任何会导致角色指向不存在的级别（`dangling-level-reference`）、删除仍被角色使用的级别（`level-in-use`）、使用不安全或保留名称（`invalid-name`）、与固定级别或任务类型冲突，或带有格式错误路由（`malformed-route`）的编辑，API 都会以 `400` 和 `invalid` 列表拒绝。级别名与角色名以小写字母开头，允许小写字母、数字、连字符与下划线，最长 64 个字符。
 
+### 导入 Agent Teams 角色
+
+Agent Teams 声明的角色可以直接导入，不必重新输入。它们以只读方式取自本配置文件的 `agent-teams` 行 — `profiles.<配置文件>.members[].role` — 那是另一个插件的配置，本插件从不写入。该行按宿主提供的几层来源查找，可信度从高到低：`settings.describe()`（行 id 即命名空间）、配置编辑器，最后是对 loader 树的容错遍历。`source` 字段说明是哪一层作答：`settings`、`config` 或 `loader`。
+
+每个声明的角色都会规范化为本插件能够保存的角色 id：去掉首尾空白、转成小写、把 `[a-z0-9]` 之外的连续字符合并成一个连字符、去掉首尾连字符、截断到 64 个字符，并且必须以小写字母开头。无法通过这一步、或会遮蔽其他标识符的角色会记录到 `skipped`，永远不会被导入：
+
+| 原因 | 含义 |
+|---|---|
+| `empty-role` | 成员没有声明角色 |
+| `invalid-name` | 规范化后没有可用字符 |
+| `reserved-name` | 该 id 是原型键（`__proto__`、`constructor` 等） |
+| `builtin-collision` | 该 id 是内置级别或任务类型 |
+
+多个成员声明同一角色时合并为一行，并保留所有声明作为来源（`配置文件:角色`）。
+
+建议级别取自规范化后的名称，取第一个命中的分组，都不命中时为 `strong`：
+
+| 角色 id 中的关键词 | 建议级别 |
+|---|---|
+| `review`、`qa`、`test`、`verif`、`secur`、`audit` | `premium` |
+| `plan`、`architect`、`design`、`debug`、`refactor`、`migrat` | `strong` |
+| `research`、`explore`、`docs`、`data`、`analys`、`write` | `flash` |
+| 其他 | `strong` |
+
+`GET /api/subagent-routing/teams` 以只读方式公开发现结果（`200` JSON，`cache-control: no-store`；其他方法返回 `405`）。它返回的是已按当前配置规划好的角色：`configured` 是本配置文件已给该角色的级别（没有则为 `null`），该行的 `source` 为 `configured` 或 `new`，`suggested` 是按关键词给出的建议：
+
+```json
+{
+  "ok": true,
+  "source": "settings",
+  "profiles": [{ "name": "coding", "members": [{ "name": "Aleix", "role": "Backend engineer" }] }],
+  "roles": [
+    { "name": "backend-engineer", "configured": null, "suggested": "strong", "source": "new",
+      "sources": [{ "profile": "coding", "role": "Backend engineer" }] }
+  ],
+  "skipped": [{ "profile": "coding", "role": "review", "reason": "builtin-collision" }],
+  "levels": ["flash", "strong", "premium"]
+}
+```
+
+当读不到任何 `agent-teams` 行时，顶层 `source` 为 `null`，所有列表为空；不可读的行与不存在的行故意表现一致。
+
+命令暴露同样的内容：
+
+| 子命令 | 作用 |
+|---|---|
+| `roles` | 已配置的角色，然后是 Agent Teams 声明的角色，附带状态、建议级别与声明来源；只读 |
+| `import` | 导入所有尚无级别的已发现角色，使用建议级别 |
+| `import <角色> <级别>` | 导入单个角色（已发现的，或插件允许的任意名称），使用已存在的级别 |
+
+`import` 与 `role` 一样通过 `validatePatch` 和 `writeOverrides` 写入：绝不覆盖已有级别的角色，并拒绝本配置不认识的级别（`dangling-level-reference`）。没有可读的行时它会报错，而不是猜测。
+
+配置页面在角色编辑器之后用同样的名单显示一个 *Agent Teams roles* 区块（加泰罗尼亚语界面为 *Rols d'Agent Teams*），并有一行来源说明该行读自哪里、包含哪些配置文件。每个角色要么是草稿中已有的级别（显示 *already defined* 标记，不能在这里编辑），要么是一个默认取建议值的级别下拉框加一个 *Import* 按钮；*Import the suggested* 一次加入所有仍缺的角色，被跳过的角色会连同原因列出。该区块只向草稿添加内容：页面保存时再校验并写入，草稿中已有的角色绝不覆盖。导入不会创建级别——下拉框只提供本草案知道的级别，当建议指向未知级别时回退到这些级别。没有该路由的宿主会隐藏整个区块，页面其余部分照常工作。
+
 ## 命令
 
 该命令在当前构建中输出加泰罗尼亚语文本，只接受一个词：
@@ -150,6 +209,9 @@ dsh plugin --profile <配置档> add dsh-subagent-routing
 | `verify` | 按实时目录校验固定路由与自定义路由 |
 | `set <级别> <路由>` | 把 flash、strong 或 premium 固定为 provider/model |
 | `role <名称> <级别>` | 把一个角色固定到已存在的级别 |
+| `roles` | 已配置的角色以及 Agent Teams 声明的角色，只读 |
+| `import` | 导入所有已发现的角色，使用建议级别 |
+| `import <角色> <级别>` | 导入单个角色（已发现的或插件允许的任意名称），使用已存在的级别 |
 | `gate` | 子代理 gate 的状态以及如何修改 |
 | `reset` | 丢弃我的覆盖 |
 
@@ -211,8 +273,8 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 | 版本 0.3.1 | `package.json` |
 | 已发布到 npm | `npm view dsh-subagent-routing version` 返回 `0.3.1` |
 | 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
-| 五个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`，都不需要运行中的 Harness |
-| Tarball | `npm pack --dry-run`：32 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
+| 六个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`，都不需要运行中的 Harness |
+| Tarball | `npm pack --dry-run`：33 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
 | 导出 | `.` 指向 `lib/index.js`、`./client` 指向 `lib/client.js`、`./locale/*.json`、`./icon` 指向 `assets/icon.png`、`./package.json` |
 | 脚本 | `check` 与 `test`，二者都在 `package.json` 中声明 |
 
@@ -221,8 +283,8 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 ## 开发
 
 ```bash
-npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js 执行 node --check
-npm test             # 五个套件，串联执行
+npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js、teams.js 执行 node --check
+npm test             # 六个套件，串联执行
 npm pack --dry-run   # 实际发布的产物
 ```
 
@@ -233,6 +295,7 @@ npm pack --dry-run   # 实际发布的产物
 - `store-smoke` 在临时目录中覆盖覆盖文件与部分合并，不触碰真实状态。
 - `skill-smoke` 证明 skill 提供包内 Markdown、替换表标记，并跟随配置。
 - `client-smoke` 通过桩模块加载器载入配置页 bundle，并用伪造的 React 与 Cordis 上下文固定组合区徽标、其类型菜单与注册契约。
+- `teams-smoke` 固定只读的 Agent Teams 角色读取器：三层读取来源及其标签、规范化、去重与跳过原因，以及任何写入都不会落到其他插件的行上。
 
 tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `icon.svg` 与目录用的 384×384 `icon.png`）、`cordis.patch.yml`、`README.md`、`README-ca.md`、`README-zh.md`、`CHANGELOG.md`、`LICENSE`，以及 `docs/images/en/` 的九张截图和 `docs/images/MANIFEST.md`。README 展示但 tarball 没有的图片，会在插件详情页显示为破图。
 
@@ -241,9 +304,10 @@ tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `ic
 ```text
 lib/
   index.js     宿主：skill、命令、页面 API 与 subagent_route 工具
-  client.js    配置页面（plugins.row.config 与 plugins.bundle.config 插槽）、组合区徽标与菜单
+  client.js    配置页面（plugins.row.config、plugins.bundle.config、settings.plugin.item 与 settings.section 插槽）、面板语言、组合区徽标与菜单
   config.js    纯逻辑：级别、任务类型、预设、角色、推理强度、skill 表、校验
   gate.js      子代理 gate 的读取与写入
+  teams.js     只读的 Agent Teams 角色读取器
   store.js     用户覆盖
   skill.js     skill 提供者，带生成的表
 skills/dsh-subagent-driven/  skill 正文与 REFERENCE.md

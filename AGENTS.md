@@ -8,11 +8,13 @@ this file is the part an agent gets wrong when it works from the README alone.
 A DSH plugin with two halves and one source of truth:
 
 - `lib/index.js` — the host half: registers the `dsh-subagent-driven` skill provider,
-  the `/dsh-subagent-routing` command, the two JSON routes
-  (`/api/subagent-routing/config`, `/api/subagent-routing/catalog`) and the
-  `subagent_route` tool.
-- `lib/client.js` — the web half: the settings page for the `plugins.row.config` and
-  `plugins.bundle.config` slots, plus the composer badge and its kind menu.
+  the `/dsh-subagent-routing` command, the three JSON routes
+  (`/api/subagent-routing/config`, `/api/subagent-routing/catalog`,
+  `/api/subagent-routing/teams`) and the `subagent_route` tool.
+- `lib/client.js` — the web half: the settings page mounted in four slots
+  (`plugins.row.config`, `plugins.bundle.config`, `settings.plugin.item`,
+  `settings.section`), with a language selector for its own copy (`auto`/`ca`/`en`),
+  plus the composer badge and its kind menu.
 - `lib/config.js` — the pure decision layer both halves and the skill text agree on.
 
 Every surface answers from the same configuration: the row declared in
@@ -25,14 +27,15 @@ Every surface answers from the same configuration: the row declared in
 | File | Role |
 |---|---|
 | `lib/index.js` | Manifest exports (`name`, `inject`, `Config`), command, HTTP routes, tool, catalog read, `apply()`. |
-| `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Duplicates `LEVELS`, `KINDS` and the name/route regexes — keep the copies in step with `lib/config.js`. |
-| `lib/config.js` | Levels, kinds, presets, roles, efforts, `normalizeConfig`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
+| `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Registers the page in four slots: the legacy `plugins.row.config`/`plugins.bundle.config` pair and the lazily declared `settings.plugin.item`/`settings.section`, mounted only with `slots.inject` and recorded as skipped (not failed) when the host does not declare them. Duplicates `LEVELS`, `KINDS`, `LANGUAGES` and the name/route regexes — keep the copies in step with `lib/config.js`. |
+| `lib/config.js` | Levels, kinds, presets, roles, efforts, `language`, `normalizeConfig`, `normalizeLanguage`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
 | `lib/gate.js` | Reads the subagent model-selection gate through four surfaces; writes it only through the config editor. |
+| `lib/teams.js` | Reads the roles the `agent-teams` row declares (`profiles.<name>.members[].role`) through settings, the config editor and the loader tree; never writes another plugin's row. Findings feed the `roles`/`import` verbs, `GET /api/subagent-routing/teams` and the page block. |
 | `lib/store.js` | The overrides file: coercion, atomic write, full-replacement sections. |
 | `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`. |
 | `cordis.patch.yml` | Loader row and the deployment defaults. Editing it is never required to change routing. |
 | `package.json` | Manifest (`dsh` block), `exports`, `files`, `check`/`test` scripts. |
-| `test/*.mjs` | Five smoke suites; they need no Harness. |
+| `test/*.mjs` | Six smoke suites; they need no Harness. |
 
 ## Invariants
 
@@ -66,11 +69,18 @@ gate fails (or worse, silently ships less than the README shows).
   the plugin: only `ENOENT` initializes an empty file; everything else is reported.
 - Write path is strict. `validatePatch(patch, base)` answers `{ ok, errors }` with
   codes `invalid-section`, `invalid-name`, `malformed-route`, `invalid-target`,
-  `dangling-level-reference`, `level-in-use`, `invalid-effort`; the POST handler
-  answers `400 { ok: false, error, invalid }` before any write.
+  `dangling-level-reference`, `level-in-use`, `invalid-effort`, `invalid-language`;
+  the POST handler answers `400 { ok: false, error, invalid }` before any write.
 
 Do not "improve" one into the other. A tolerant writer silently loses user data; a
 strict reader turns a bad file into an unusable plugin.
+
+`language` is the page's interface choice (`auto`, `ca`, `en`), not a routing field:
+a missing or unknown stored value reads as `auto` (`normalizeLanguage`), it overlays
+like `enabled` in `mergeOverrides`, and a POST that names anything else fails
+`validatePatch` with `invalid-language` before any write. It changes the page's own
+copy only — the command keeps printing Catalan and the rest of the interface is
+untouched.
 
 ### 3. Full-replacement sections
 
@@ -118,7 +128,23 @@ never guessed into `enabled: false`. Writes go through the host config editor an
 only when `manageGate` is on — the page asks, the host writes. Gate changes apply to
 new sessions.
 
-### 7. Images are real captures or a generated icon — never a mockup
+### 7. Roles are read from Agent Teams, never fabricated
+
+Agent Teams (`@nanmicoder/dsh-agent-teams`, loader row `agent-teams`) declares its
+members' roles in `profiles.<name>.members[].role`. `lib/teams.js` only reads that
+row, most trustworthy surface first: `settings.describe()`, the config editor, then a
+tolerant walk of the loader tree. No readable row degrades to `source: null` with
+empty lists, and the command and the page say so; an absent roster is never filled
+with plausible names. The four skip reasons (`empty-role`, `invalid-name`,
+`reserved-name`, `builtin-collision`) are reported, never imported.
+
+This plugin never writes the `agent-teams` row. Importing adds to the page draft, and
+the existing save validates and writes this plugin's own `roles` through
+`validatePatch`/`writeOverrides`; `import <role> <level>` accepts a name Agent Teams
+does not declare only because it is an explicit plugin name that the same validation
+still checks.
+
+### 8. Images are real captures or a generated icon — never a mockup
 
 The nine PNGs in `docs/images/en/` are **live captures** of this plugin's running UI
 (DeepSeek Harness Web, English), taken from a host booted from this working tree: a
@@ -151,12 +177,12 @@ screenshot, it comes from a real host and `MANIFEST.md` records how.
 ## The gate: commands to run before you report
 
 ```bash
-npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js
-npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js
+npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke, teams-smoke
 npm pack --dry-run   # the published artifact: file list, nothing missing, nothing dev-only
 ```
 
-`npm test` is the five `node test/*-smoke.mjs` suites chained; one alone runs with
+`npm test` is the six `node test/*-smoke.mjs` suites chained; one alone runs with
 `node test/gate-smoke.mjs`. CI runs the same three plus a tarball assertion that
 `lib/`, `assets/`, `skills/`, `locale/`, `docs/images/`, `cordis.patch.yml` and the
 root documents are all inside and that `test/`, `.github/` and

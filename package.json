@@ -1,6 +1,6 @@
 {
   "name": "dsh-subagent-routing",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": false,
   "type": "module",
   "description": "Routing table for subagents plus the dsh-subagent-driven skill: choose the model per task kind (Flash / Pro / Kimi), see what the session actually allows, and write the subagent gate from one configuration page.",
@@ -45,8 +45,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/config.js && node --check lib/store.js && node --check lib/gate.js",
-    "test": "node test/config-smoke.mjs && node test/gate-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs && node test/client-smoke.mjs"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/config.js && node --check lib/store.js && node --check lib/gate.js && node --check lib/teams.js",
+    "test": "node test/config-smoke.mjs && node test/gate-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs && node test/client-smoke.mjs && node test/teams-smoke.mjs"
   },
   "repository": {
     "type": "git",

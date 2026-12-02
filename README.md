@@ -22,7 +22,7 @@
 
 <p align="center"><b>Pick the model each subagent runs with, and check that the session allows it.</b></p>
 
-`dsh-subagent-routing` keeps model choice in one table: eight task kinds, three levels (`flash`, `strong`, `premium`) and a reasoning effort per level. The plugin serves that table to the agent as a skill, a slash command and the `subagent_route` tool, and gives you a page under *Settings → Plugins* to edit it.
+`dsh-subagent-routing` keeps model choice in one table: eight task kinds, three levels (`flash`, `strong`, `premium`) and a reasoning effort per level. The plugin serves that table to the agent as a skill, a slash command and the `subagent_route` tool, and gives you a configuration page under *Settings → Plugins*, plus an entry of its own in the Settings sidebar, to edit it.
 
 - The `dsh-subagent-driven` skill carries the table generated from the live configuration, rebuilt every time the skill loads.
 - `/dsh-subagent-routing` prints the status, lists the presets, verifies the routes against the provider catalog and pins a level.
@@ -113,8 +113,13 @@ This is the default configuration, the one declared in `cordis.patch.yml`. What 
 | Serve the table to the skill, the command and the tool | Whether they answer with the table or stay neutral |
 | Generate the table inside the skill | Whether the skill embeds the generated table when it loads |
 | Allow writing the model gate | Whether *Apply to the gate* may touch the profile's subagent policy |
+| Language | `Automatic` follows the DSH interface locale; `Catalan` and `English` force this page's copy only |
 
 The route selectors keep every model in the catalog and accept hand-written routes, ids with slashes included (`custom/org/model`). *Save* persists both complete maps; *Apply to the gate* includes the fixed and the custom routes without duplicates.
+
+The language is saved with the rest of the configuration (`language`: `auto`, `ca` or `en`). `auto` follows the DSH locale the page is bound to; `ca` forces the Catalan source text and `en` serves the English copy the panel ships, falling back to Catalan for any string it does not translate. The choice covers this page only — the command keeps printing Catalan and the rest of the DSH interface is untouched. The page repaints as soon as the selector changes; the choice is written when the configuration is saved. A missing or unknown stored value reads as `auto`; a POST that names anything else is refused with `invalid-language`.
+
+The same page mounts in four places: `plugins.row.config` (the configuration attached to the plugin's row in the Plugins list) and `plugins.bundle.config` (the bundle page), the original pair, plus `settings.plugin.item` (a card of its own in the Plugins list) and `settings.section` (a section of its own in the Settings sidebar, labelled *Subagent routing* and ordered with the other sections). The last two are declared lazily by the settings shell, so they register only when the host exposes `slots.inject`; a host that declares neither slot (or has no `slots.inject`) loses that mount and nothing else, and the page publishes its mount report on `window.__dshSubagentRouting` (mounted, skipped and failed).
 
 A save replaces the overrides file atomically. If the write or the replacement fails, the previous content stays and the API answers with an error; the page does not announce "Saved". Only `ENOENT` initializes an empty configuration, and read errors (`EACCES`, `EIO`), a directory in place of the file, invalid JSON or a JSON value that is not an object block the read and the merge without overwriting unknown data. *Discard my changes* deletes the file; the directory moves with `DSH_SUBAGENT_ROUTING_STATE`.
 
@@ -137,6 +142,60 @@ Beyond the three fixed levels you can declare custom levels (`customLevels`) and
 
 `subagent_route` takes `kind` or `role`, never both: with `role` it resolves the role to its level and returns the route. Both sections are saved by full replacement, so an omitted key deletes the entry and `{}` clears the section, and the deletion survives a restart even when `cordis.patch.yml` declares the same key. The API refuses with `400` and an `invalid` list any edit that would leave a role pointing at a missing level (`dangling-level-reference`), delete a level a role still uses (`level-in-use`), use an unsafe or reserved name (`invalid-name`), collide with a built-in level or a kind, or carry a malformed route (`malformed-route`). Level and role names start with a lowercase letter and allow lowercase letters, digits, hyphens and underscores, up to 64 characters.
 
+### Importing Agent Teams roles
+
+The roles Agent Teams declares can be imported instead of retyped. They are read, read-only, from the `agent-teams` row of this profile — `profiles.<profile>.members[].role` — the configuration of another plugin, which this one never writes. The row is looked up through host surfaces, most trustworthy first: `settings.describe()` (the row id is the namespace), then the config editor, then a tolerant walk of the loader tree. The `source` field says which one answered: `settings`, `config` or `loader`.
+
+Each declared role is normalized to a role id this plugin can store: trimmed and lowercased, every run of characters outside `[a-z0-9]` becomes one hyphen, leading and trailing hyphens go, the result is cut to 64 characters and must start with a lowercase letter. A role that cannot pass that, or that would shadow another identifier, is reported in `skipped` and never imported:
+
+| Reason | Meaning |
+|---|---|
+| `empty-role` | the member declares no role |
+| `invalid-name` | nothing usable survives normalization |
+| `reserved-name` | the id is a prototype key (`__proto__`, `constructor`, …) |
+| `builtin-collision` | the id is a built-in level or a task kind |
+
+Two members declaring the same role collapse into one row, which keeps every declaration as a source (`profile:role`).
+
+The suggested level comes from the normalized name, the first bucket that matches, and `strong` when none does:
+
+| Keyword in the role id | Suggested level |
+|---|---|
+| `review`, `qa`, `test`, `verif`, `secur`, `audit` | `premium` |
+| `plan`, `architect`, `design`, `debug`, `refactor`, `migrat` | `strong` |
+| `research`, `explore`, `docs`, `data`, `analys`, `write` | `flash` |
+| anything else | `strong` |
+
+`GET /api/subagent-routing/teams` exposes the discovery read-only (`200` JSON with `cache-control: no-store`; any other method is `405`). It answers the roles already planned against the live configuration: `configured` is the level this profile gives that role (or `null`), the row's `source` is `configured` or `new`, and `suggested` is the keyword guess:
+
+```json
+{
+  "ok": true,
+  "source": "settings",
+  "profiles": [{ "name": "coding", "members": [{ "name": "Aleix", "role": "Backend engineer" }] }],
+  "roles": [
+    { "name": "backend-engineer", "configured": null, "suggested": "strong", "source": "new",
+      "sources": [{ "profile": "coding", "role": "Backend engineer" }] }
+  ],
+  "skipped": [{ "profile": "coding", "role": "review", "reason": "builtin-collision" }],
+  "levels": ["flash", "strong", "premium"]
+}
+```
+
+The top-level `source` is `null` and every list is empty when no `agent-teams` row can be read; an unreadable row and an absent one look the same on purpose.
+
+The command exposes the same thing:
+
+| Subcommand | What it does |
+|---|---|
+| `roles` | configured roles, then the ones Agent Teams declares, with their state, suggested level and declarations; read-only |
+| `import` | imports every discovered role without a level, at its suggested level |
+| `import <role> <level>` | imports one role, discovered or any valid plugin name, at an existing level |
+
+`import` writes through `validatePatch` and `writeOverrides`, like `role`: it never overwrites a role that already has a level and refuses a level this configuration does not know (`dangling-level-reference`). With no readable row it fails instead of guessing.
+
+The configuration page shows the same roster in an *Agent Teams roles* block (the Catalan interface calls it *Rols d'Agent Teams*), after the roles editor, with an origin line naming the row it read and its profiles. Each role is either the level already in the draft (an *already defined* pill, not editable from here) or a level select defaulting to the suggestion plus an *Import* button; *Import the suggested* adds every still-missing role at once, and the skipped roles are listed with their reason. The block only adds to the draft: saving the page validates and writes it, and a role already in the draft is never overwritten. Import never creates a level — the select offers the levels this draft knows, and falls back to them when a suggestion names one it does not. A host without the route hides the block and leaves the rest of the page working.
+
 ## The command
 
 The command prints its own text in Catalan on this build, and takes one word:
@@ -148,6 +207,9 @@ The command prints its own text in Catalan on this build, and takes one word:
 | `verify` | checks the fixed and custom routes against the live catalog |
 | `set <level> <route>` | pins flash, strong or premium to a provider/model |
 | `role <name> <level>` | pins a role to an existing level |
+| `roles` | configured roles plus the ones Agent Teams declares, read-only |
+| `import` | imports every discovered role at its suggested level |
+| `import <role> <level>` | imports one role, discovered or any valid plugin name, at an existing level |
 | `gate` | subagent gate status and how to change it |
 | `reset` | discards my overrides |
 
@@ -209,8 +271,8 @@ Facts you can re-run on this checkout:
 | Version 0.3.1 | `package.json` |
 | Published on npm | `npm view dsh-subagent-routing version` answers `0.3.1` |
 | CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
-| Five smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`; none needs a running Harness |
-| Tarball | `npm pack --dry-run`: 32 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
+| Six smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`; none needs a running Harness |
+| Tarball | `npm pack --dry-run`: 33 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
 | Exports | `.` to `lib/index.js`, `./client` to `lib/client.js`, `./locale/*.json`, `./icon` to `assets/icon.png`, `./package.json` |
 | Scripts | `check` and `test`, both declared in `package.json` |
 
@@ -219,8 +281,8 @@ The npm counters at the top are npm's own numbers: `npm/dw` counts the last week
 ## Development
 
 ```bash
-npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js
-npm test             # the five suites, chained
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js
+npm test             # the six suites, chained
 npm pack --dry-run   # the published artifact
 ```
 
@@ -231,6 +293,7 @@ The suites need no running Harness and no network:
 - `store-smoke` covers overrides and partial merge in a temporary directory, without touching the real state.
 - `skill-smoke` proves the skill serves the package Markdown with the table marker replaced, and follows the configuration.
 - `client-smoke` loads the settings bundle through a stub module loader and pins the composer badge, its kind menu and the registration contract with a fake React and a fake Cordis context.
+- `teams-smoke` pins the read-only Agent Teams role reader: the three read surfaces and their labels, the normalization, deduplication and skip reasons, and that no write ever reaches another plugin's row.
 
 The tarball carries `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` and the nine captures under `docs/images/en/` with `docs/images/MANIFEST.md`. An image the README shows but the tarball lacks is a broken image on the plugin detail page.
 
@@ -239,9 +302,10 @@ The tarball carries `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the 
 ```text
 lib/
   index.js     host: skill, command, page API and the subagent_route tool
-  client.js    settings page (plugins.row.config and plugins.bundle.config slots), composer badge and menu
+  client.js    settings page (plugins.row.config, plugins.bundle.config, settings.plugin.item and settings.section slots), panel language, composer badge and menu
   config.js    pure logic: levels, kinds, presets, roles, efforts, skill table, verification
   gate.js      subagent gate read and write
+  teams.js     read-only Agent Teams role reader
   store.js     user overrides
   skill.js     skill provider, with the generated table
 skills/dsh-subagent-driven/  skill body and REFERENCE.md
