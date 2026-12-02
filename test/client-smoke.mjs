@@ -627,8 +627,8 @@ function bareContext(slots) {
   const row = registered.find((entry) => entry.options.name === "plugins.row.config");
   const bundle = registered.find((entry) => entry.options.name === "plugins.bundle.config");
   assert.ok(row && bundle, "the legacy row and bundle pages keep mounting");
-  assert.equal(row.options.key, "dsh-subagent-routing#dsh-subagent-routing");
-  assert.equal(bundle.options.key, "dsh-subagent-routing");
+  assert.equal(row.options.key, "@aleixrocal/dsh-subagent-routing#dsh-subagent-routing");
+  assert.equal(bundle.options.key, "@aleixrocal/dsh-subagent-routing");
   assert.ok(injected.includes("settings.plugin.item"), "the Plugins-list card is injected");
   const card = registered.find((entry) => entry.options.name === "settings.plugin.item");
   assert.ok(card, "the Plugins-list card is registered when slots.inject exists");
@@ -677,7 +677,7 @@ function bareContext(slots) {
   const names = mounted.map((row) => row.options.name);
   assert.deepEqual(names, ["conversation.input.left", "plugins.row.config", "plugins.bundle.config"], "all three surfaces register without ctx.slots.inject");
   assert.ok(!names.some((name) => name.startsWith("settings.")), "the two new placements need slots.inject, so the inject-less Host skips them");
-  assert.equal(mounted.find((row) => row.options.name === "plugins.row.config").options.key, "dsh-subagent-routing#dsh-subagent-routing", "the row page keeps the <package>#<row id> key");
+  assert.equal(mounted.find((row) => row.options.name === "plugins.row.config").options.key, "@aleixrocal/dsh-subagent-routing#dsh-subagent-routing", "the row page keeps the <package>#<row id> key");
   assert.deepEqual(warnings, [], "a working fallback warns about nothing");
   assert.equal(slotReport.register, true, "the report sees the register API");
   assert.equal(slotReport.inject, false, "the report sees inject as absent");

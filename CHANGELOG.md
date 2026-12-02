@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
+### Changed
+
+- **Scoped package**: the plugin is now published as `@aleixrocal/dsh-subagent-routing`. Install it with `dsh plugin add @aleixrocal/dsh-subagent-routing`; the unscoped `dsh-subagent-routing` package is deprecated and receives no further versions. The loader row id, the `/dsh-subagent-routing` command, the settings state directory and the API routes keep their old names, so existing configurations and overrides keep working.
+- **GitHub Packages mirror**: every release is also published to `https://npm.pkg.github.com`, which fills the repository's Packages sidebar. npmjs remains the install source: GitHub Packages requires authentication even for public packages.
+
 ## [0.4.1] - 2026-12-02
 
 ### Fixed
@@ -35,7 +42,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Published on npm: `dsh-subagent-routing@0.3.0` (shasum `37ae432bcc9024a5b5dcf386b1a33b5b15de3ab8`), superseded by 0.3.1 for the readme fix. The three READMEs carry an npm version badge plus weekly and monthly download badges read from the registry, and the *From npm* install section no longer says the package is unpublished.
+- Published on npm: `@aleixrocal/dsh-subagent-routing@0.3.0` (shasum `37ae432bcc9024a5b5dcf386b1a33b5b15de3ab8`), superseded by 0.3.1 for the readme fix. The three READMEs carry an npm version badge plus weekly and monthly download badges read from the registry, and the *From npm* install section no longer says the package is unpublished.
 
 ## [0.3.0] - 2026-12-01
 

@@ -5,7 +5,7 @@ Web, English), taken from a real host booted from this working tree at plugin ve
 **0.3.0**. Nothing here is a render of an HTML mockup; the old mockup PNGs are gone.
 
 Host: `DSH_HOME=.capture/home`, profile `capture` (a copy of the shipped web template
-whose `package.json` links `dsh-subagent-routing` to this working tree), booted with
+whose `package.json` links `@aleixrocal/dsh-subagent-routing` to this working tree), booted with
 `node C:/Users/Aleix/node_modules/@deepseek-ai/dsh/lib/bin.js --profile capture --no-open --port 0`
 (dsh 0.2.2-rc.5), driven by `chrome-headless-shell 156` over raw CDP
 (`docs/verification/tools/cdp.mjs`). Full commands and the rendered values are in

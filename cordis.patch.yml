@@ -3,7 +3,7 @@
 # editing this file is never required to change routing.
 - insert:
     - id: dsh-subagent-routing
-      name: "dsh-subagent-routing"
+      name: "@aleixrocal/dsh-subagent-routing"
       config:
         enabled: true
         injectTable: true

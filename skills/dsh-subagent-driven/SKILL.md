@@ -22,7 +22,7 @@ Routing de models en tres nivells per a treball d'agents de DeepSeek Harness. El
 
 ## Taula de routing activa
 
-Aquesta taula la genera el plugin `dsh-subagent-routing` a partir de la configuració viva del perfil:
+Aquesta taula la genera el plugin `@aleixrocal/dsh-subagent-routing` a partir de la configuració viva del perfil:
 
 <!-- ROUTING_TABLE -->
 

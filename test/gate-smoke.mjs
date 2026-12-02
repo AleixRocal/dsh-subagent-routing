@@ -129,7 +129,7 @@ const { fileURLToPath } = await import("node:url");
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const patch = fs.readFileSync(path.join(root, "cordis.patch.yml"), "utf8");
-assert.equal(manifest.name, "dsh-subagent-routing", "package name");
+assert.equal(manifest.name, "@aleixrocal/dsh-subagent-routing", "package name");
 assert.equal(manifest.dsh?.bundle?.patch, "./cordis.patch.yml", "bundle patch declared");
 assert.ok(patch.includes("id: dsh-subagent-routing"), "patch inserts the plugin row id");
 assert.equal(manifest.private, false, "publishable: private must be false");

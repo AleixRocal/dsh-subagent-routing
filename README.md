@@ -2,7 +2,7 @@
   <img src="assets/icon.svg" width="72" height="72" alt="Plugin icon: three levels connected to the same route">
 </p>
 
-# dsh-subagent-routing
+# @aleixrocal/dsh-subagent-routing
 
 <p align="center">
   <a href="README.md"><b>English</b></a> · <a href="README-ca.md">Català</a> · <a href="README-zh.md">中文</a>
@@ -11,9 +11,9 @@
 <p align="center">
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing?label=downloads%2Fweek"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/dsh-subagent-routing?label=downloads%2Fmonth"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/@aleixrocal/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/@aleixrocal/dsh-subagent-routing?label=downloads%2Fweek"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/@aleixrocal/dsh-subagent-routing?label=downloads%2Fmonth"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -22,7 +22,7 @@
 
 <p align="center"><b>Pick the model each subagent runs with, and check that the session allows it.</b></p>
 
-`dsh-subagent-routing` keeps model choice in one table: eight task kinds, three levels (`flash`, `strong`, `premium`) and a reasoning effort per level. The plugin serves that table to the agent as a skill, a slash command and the `subagent_route` tool, and gives you a configuration page under *Settings → Plugins*, plus an entry of its own in the Settings sidebar, to edit it.
+`@aleixrocal/dsh-subagent-routing` keeps model choice in one table: eight task kinds, three levels (`flash`, `strong`, `premium`) and a reasoning effort per level. The plugin serves that table to the agent as a skill, a slash command and the `subagent_route` tool, and gives you a configuration page under *Settings → Plugins*, plus an entry of its own in the Settings sidebar, to edit it.
 
 - The `dsh-subagent-driven` skill carries the table generated from the live configuration, rebuilt every time the skill loads.
 - `/dsh-subagent-routing` prints the status, lists the presets, verifies the routes against the provider catalog and pins a level.
@@ -31,7 +31,7 @@
 
 ![Configuration page with routing enabled](docs/images/en/settings-panel.png)
 
-<sub>Live capture of dsh-subagent-routing 0.3.0 in DeepSeek Harness Web, English interface. *Settings → Plugins → Subagent routing* with routing enabled: the three level rows with their model and reasoning-effort selects, saved as `low`, `high` and `high`. Every capture used in this README is listed with what it shows in [docs/images/MANIFEST.md](docs/images/MANIFEST.md).</sub>
+<sub>Live capture of @aleixrocal/dsh-subagent-routing 0.3.0 in DeepSeek Harness Web, English interface. *Settings → Plugins → Subagent routing* with routing enabled: the three level rows with their model and reasoning-effort selects, saved as `low`, `high` and `high`. Every capture used in this README is listed with what it shows in [docs/images/MANIFEST.md](docs/images/MANIFEST.md).</sub>
 
 ## Thinking level
 
@@ -59,7 +59,7 @@ dsh plugin --profile <profile> add link:/path/to/clone
 dsh plugin --profile <profile> add link:C:/Users/<user>/pluguins_dsh/dsh-subagent-routing
 ```
 
-`dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout and code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (add `dsh-subagent-routing` if it is not) and open a **new session** so the command, the skill and the page are composed.
+`dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout and code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (add `@aleixrocal/dsh-subagent-routing` if it is not) and open a **new session** so the command, the skill and the page are composed.
 
 ![Installed plugins page](docs/images/en/plugins-installed.png)
 
@@ -67,10 +67,10 @@ dsh plugin --profile <profile> add link:C:/Users/<user>/pluguins_dsh/dsh-subagen
 
 ### From npm
 
-The package is on npm as [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing), and the badges at the top read its version and download counts straight from the registry:
+The package is on npm as [`@aleixrocal/dsh-subagent-routing`](https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing), and the badges at the top read its version and download counts straight from the registry:
 
 ```bash
-dsh plugin --profile <profile> add dsh-subagent-routing
+dsh plugin --profile <profile> add @aleixrocal/dsh-subagent-routing
 ```
 
 Requirements: DSH with the `skills`, `commands` and `webServer` services (the `subagent_route` tool is added when `tools` is present), and Node ≥ 22. The plugin has no runtime dependencies and no build step.
@@ -269,7 +269,7 @@ Facts you can re-run on this checkout:
 | Fact | Where it comes from |
 |---|---|
 | Version 0.3.1 | `package.json` |
-| Published on npm | `npm view dsh-subagent-routing version` answers `0.3.1` |
+| Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.5.0` |
 | CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
 | Six smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`; none needs a running Harness |
 | Tarball | `npm pack --dry-run`: 33 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |

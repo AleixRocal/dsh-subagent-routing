@@ -2,7 +2,7 @@
   <img src="assets/icon.svg" width="72" height="72" alt="Icona del plugin: tres nivells connectats a una mateixa ruta">
 </p>
 
-# dsh-subagent-routing
+# @aleixrocal/dsh-subagent-routing
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README-ca.md"><b>Català</b></a> · <a href="README-zh.md">中文</a>
@@ -11,9 +11,9 @@
 <p align="center">
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm per setmana" src="https://img.shields.io/npm/dw/dsh-subagent-routing?label=desc%C3%A0rregues%2Fsetmana"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm al mes" src="https://img.shields.io/npm/dm/dsh-subagent-routing?label=desc%C3%A0rregues%2Fmes"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/@aleixrocal/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="Descarregues npm per setmana" src="https://img.shields.io/npm/dw/@aleixrocal/dsh-subagent-routing?label=desc%C3%A0rregues%2Fsetmana"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="Descarregues npm al mes" src="https://img.shields.io/npm/dm/@aleixrocal/dsh-subagent-routing?label=desc%C3%A0rregues%2Fmes"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="Estrelles de GitHub" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="Llicència MIT" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 o superior" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -22,7 +22,7 @@
 
 <p align="center"><b>Tria amb quin model corre cada subagent, i comprova que la sessió ho permet.</b></p>
 
-`dsh-subagent-routing` manté l'elecció de model en una sola taula: vuit tipus de tasca, tres nivells (`flash`, `strong`, `premium`) i un esforç de raonament per nivell. El plugin serveix aquesta taula a l'agent com a skill, com a comanda i com a eina `subagent_route`, i ofereix una pàgina de configuració a *Settings → Plugins*, i una entrada pròpia a la barra lateral de Settings, per editar-la.
+`@aleixrocal/dsh-subagent-routing` manté l'elecció de model en una sola taula: vuit tipus de tasca, tres nivells (`flash`, `strong`, `premium`) i un esforç de raonament per nivell. El plugin serveix aquesta taula a l'agent com a skill, com a comanda i com a eina `subagent_route`, i ofereix una pàgina de configuració a *Settings → Plugins*, i una entrada pròpia a la barra lateral de Settings, per editar-la.
 
 - La skill `dsh-subagent-driven` porta la taula generada des de la configuració viva, reconstruïda cada vegada que la skill es carrega.
 - `/dsh-subagent-routing` mostra l'estat, llista els presets, verifica les rutes contra el catàleg del proveïdor i fixa un nivell.
@@ -59,7 +59,7 @@ dsh plugin --profile <perfil> add link:/ruta/al/clone
 dsh plugin --profile <perfil> add link:C:/Users/<usuari>/pluguins_dsh/dsh-subagent-routing
 ```
 
-`dsh plugin` passa els arguments a pnpm dins del directori del perfil, així que l'especificador `link:` deixa una dependència que apunta al checkout i els canvis al codi es veuen sense reinstal·lar. Comprova que el bundle surt a `dsh.profile.bundles` del perfil (afegeix-hi `dsh-subagent-routing` si no hi és) i obre una **sessió nova** perquè es componin la comanda, la skill i la pàgina.
+`dsh plugin` passa els arguments a pnpm dins del directori del perfil, així que l'especificador `link:` deixa una dependència que apunta al checkout i els canvis al codi es veuen sense reinstal·lar. Comprova que el bundle surt a `dsh.profile.bundles` del perfil (afegeix-hi `@aleixrocal/dsh-subagent-routing` si no hi és) i obre una **sessió nova** perquè es componin la comanda, la skill i la pàgina.
 
 ![Pàgina de plugins instal·lats](docs/images/en/plugins-installed.png)
 
@@ -67,10 +67,10 @@ dsh plugin --profile <perfil> add link:C:/Users/<usuari>/pluguins_dsh/dsh-subage
 
 ### Des d'npm
 
-El paquet és a npm com a [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing), i les insígnies de dalt en llegeixen la versió i les descàrregues directament del registre:
+El paquet és a npm com a [`@aleixrocal/dsh-subagent-routing`](https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing), i les insígnies de dalt en llegeixen la versió i les descàrregues directament del registre:
 
 ```bash
-dsh plugin --profile <perfil> add dsh-subagent-routing
+dsh plugin --profile <perfil> add @aleixrocal/dsh-subagent-routing
 ```
 
 Requisits: DSH amb els serveis `skills`, `commands` i `webServer` (l'eina `subagent_route` s'afegeix si hi ha `tools`), i Node ≥ 22. El plugin no té dependències de runtime ni cap pas de build.
@@ -269,7 +269,7 @@ Fets que pots tornar a comprovar en aquest checkout:
 | Fet | D'on surt |
 |---|---|
 | Versió 0.3.1 | `package.json` |
-| Publicat a npm | `npm view dsh-subagent-routing version` respon `0.3.1` |
+| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.5.0` |
 | CI a cada push i pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test` i una comprovació del tarball sobre `npm pack --dry-run --json` |
 | Sis suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke` i `teams-smoke`; cap no necessita un Harness en marxa |
 | Tarball | `npm pack --dry-run`: 33 fitxers, 1,7 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |

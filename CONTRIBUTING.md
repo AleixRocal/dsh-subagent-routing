@@ -1,4 +1,4 @@
-# Contributing to dsh-subagent-routing
+# Contributing to @aleixrocal/dsh-subagent-routing
 
 The loop is short on purpose: no runtime dependencies, no build step, and no test
 that needs a running Harness. This file is the human workflow; if you are an AI
@@ -31,7 +31,7 @@ dsh plugin --profile <profile> add link:/path/to/this/checkout
 dsh plugin --profile <profile> add link:C:/path/to/this/checkout
 ```
 
-Check that `dsh-subagent-routing` is listed in the profile's `dsh.profile.bundles`
+Check that `@aleixrocal/dsh-subagent-routing` is listed in the profile's `dsh.profile.bundles`
 and add it there if it is missing.
 
 ## The checks
@@ -68,7 +68,7 @@ There is no build step: `package.json` exports `./client` as `lib/client.js`, so
 file the host serves is the file in your checkout. Two ways to see it run:
 
 1. **Linked install in your own profile.** After the `link:` install above, the
-   host injects `dsh-subagent-routing/client.js` and the page appears under
+   host injects `@aleixrocal/dsh-subagent-routing/client.js` and the page appears under
    *Settings → Plugins → Subagent routing*, with the routing badge in the composer
    tool row. A host-side code change needs a new session before it shows, because the
    profile is composed when a session opens.
@@ -80,7 +80,7 @@ file the host serves is the file in your checkout. Two ways to see it run:
    ```
 
    It prints a tokenised URL (`?token=…`); the overlay mounts this checkout's
-   `lib/index.js`. Confirm the served index lists `dsh-subagent-routing/client.js`
+   `lib/index.js`. Confirm the served index lists `@aleixrocal/dsh-subagent-routing/client.js`
    in its client-plugin injections. A desktop GUI that is already running cannot be
    opened this way — it answers `401` without its per-process token, which is
    recorded in [docs/verification/README.md](docs/verification/README.md).

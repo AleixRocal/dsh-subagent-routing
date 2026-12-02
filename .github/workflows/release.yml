@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  packages: write
 
 jobs:
   publish:
@@ -106,10 +107,22 @@ jobs:
             echo "oidc token: ${OIDC:+yes}"
             if [ -n "$OIDC" ]; then
               echo -n "exchange: "
-              curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/dsh-subagent-routing" -H "Authorization: Bearer $OIDC"
+              curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/@aleixrocal%2Fdsh-subagent-routing" -H "Authorization: Bearer $OIDC"
             fi
           fi
 
       - name: Publish to npm
         run: npm publish --access public --provenance
+
+      # Mirror to GitHub Packages so the repository's "Packages" sidebar lists the
+      # plugin. Runs AFTER the npmjs publish because `npm config set` writes an
+      # .npmrc auth token, and any token in the user config makes npm skip the OIDC
+      # exchange for the npmjs publish above. No --provenance here: GitHub Packages
+      # does not accept Sigstore statements.
+      - name: Publish to GitHub Packages
+        continue-on-error: true
+        run: |
+          npm config set @aleixrocal:registry https://npm.pkg.github.com
+          npm config set //npm.pkg.github.com/:_authToken "${{ secrets.GITHUB_TOKEN }}"
+          npm publish --access public
 

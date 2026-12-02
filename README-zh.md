@@ -2,7 +2,7 @@
   <img src="assets/icon.svg" width="72" height="72" alt="插件图标：三个级别连接到同一条路由">
 </p>
 
-# dsh-subagent-routing
+# @aleixrocal/dsh-subagent-routing
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -13,9 +13,9 @@
 <p align="center">
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 每周下载量" src="https://img.shields.io/npm/dw/dsh-subagent-routing?label=%E4%B8%8B%E8%BD%BD%2F%E5%91%A8"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm 每月下载量" src="https://img.shields.io/npm/dm/dsh-subagent-routing?label=%E4%B8%8B%E8%BD%BD%2F%E6%9C%88"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm 版本" src="https://img.shields.io/npm/v/@aleixrocal/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm 每周下载量" src="https://img.shields.io/npm/dw/@aleixrocal/dsh-subagent-routing?label=%E4%B8%8B%E8%BD%BD%2F%E5%91%A8"></a>
+  <a href="https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing"><img alt="npm 每月下载量" src="https://img.shields.io/npm/dm/@aleixrocal/dsh-subagent-routing?label=%E4%B8%8B%E8%BD%BD%2F%E6%9C%88"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub Star" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 或更高" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -24,7 +24,7 @@
 
 <p align="center"><b>为每个子代理选择用哪个模型运行，并确认会话允许这么做。</b></p>
 
-`dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供配置页面，同时在 Settings 侧边栏有独立入口。
+`@aleixrocal/dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供配置页面，同时在 Settings 侧边栏有独立入口。
 
 - `dsh-subagent-driven` skill 携带根据实时配置生成的表，每次 skill 加载时重建。
 - `/dsh-subagent-routing` 输出状态、列出预设、按供应商目录校验路由，并可固定某个级别。
@@ -61,7 +61,7 @@ dsh plugin --profile <配置档> add link:/路径/到/clone
 dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-subagent-routing
 ```
 
-`dsh plugin` 会在配置档目录内把参数传给 pnpm，因此 `link:` 说明符留下一个指向该 checkout 的依赖，代码改动无需重新安装即可看到。确认 bundle 已列入配置档的 `dsh.profile.bundles`（如果没有，请把 `dsh-subagent-routing` 加进去），然后打开一个**新会话**，让命令、skill 与页面完成组合。
+`dsh plugin` 会在配置档目录内把参数传给 pnpm，因此 `link:` 说明符留下一个指向该 checkout 的依赖，代码改动无需重新安装即可看到。确认 bundle 已列入配置档的 `dsh.profile.bundles`（如果没有，请把 `@aleixrocal/dsh-subagent-routing` 加进去），然后打开一个**新会话**，让命令、skill 与页面完成组合。
 
 ![已安装插件页面](docs/images/en/plugins-installed.png)
 
@@ -69,10 +69,10 @@ dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-sub
 
 ### 从 npm
 
-该包已发布到 npm：[`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing)，顶部的徽章直接从 registry 读取版本号与下载量：
+该包已发布到 npm：[`@aleixrocal/dsh-subagent-routing`](https://www.npmjs.com/package/@aleixrocal/dsh-subagent-routing)，顶部的徽章直接从 registry 读取版本号与下载量：
 
 ```bash
-dsh plugin --profile <配置档> add dsh-subagent-routing
+dsh plugin --profile <配置档> add @aleixrocal/dsh-subagent-routing
 ```
 
 要求：DSH 需具备 `skills`、`commands` 与 `webServer` 服务（若有 `tools`，会加入 `subagent_route` 工具），以及 Node ≥ 22。插件没有运行时依赖，也没有构建步骤。
@@ -271,7 +271,7 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 | 事实 | 出处 |
 |---|---|
 | 版本 0.3.1 | `package.json` |
-| 已发布到 npm | `npm view dsh-subagent-routing version` 返回 `0.3.1` |
+| 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.5.0` |
 | 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
 | 六个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`，都不需要运行中的 Harness |
 | Tarball | `npm pack --dry-run`：33 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
