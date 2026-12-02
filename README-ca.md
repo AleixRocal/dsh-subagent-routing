@@ -269,7 +269,7 @@ Fets que pots tornar a comprovar en aquest checkout:
 | Fet | D'on surt |
 |---|---|
 | Versió 0.3.1 | `package.json` |
-| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.5.0` |
+| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.5.1` |
 | CI a cada push i pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test` i una comprovació del tarball sobre `npm pack --dry-run --json` |
 | Sis suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke` i `teams-smoke`; cap no necessita un Harness en marxa |
 | Tarball | `npm pack --dry-run`: 33 fitxers, 1,7 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |

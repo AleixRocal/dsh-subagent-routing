@@ -47,7 +47,7 @@ npm test        # 6 smoke suites
 npm pack --dry-run
 ```
 
-El tarball ha de llistar **33 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-02, versió 0.5.0):
+El tarball ha de llistar **33 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-02, versió 0.5.1):
 
 - `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
 - `lib/` (index, client, config, gate, teams, store, skill)
@@ -72,9 +72,9 @@ I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels mockups retirats, 
 ## 4. Publicació a npm (requereix confirmació explícita de l'usuari)
 
 ```bash
-# 1. Comprova la identitat i la versió (ha de ser 0.5.0; l'última publicada és la 0.3.0)
+# 1. Comprova la identitat i la versió (ha de ser 0.5.1; l'última publicada és la 0.3.0)
 npm whoami
-npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.3.0 abans de publicar (404 abans de la primera publicació); 0.5.0 després del pas 3
+npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.3.0 abans de publicar (404 abans de la primera publicació); 0.5.1 després del pas 3
 
 # 2. Verifica el tarball una última vegada
 npm pack --dry-run
@@ -84,7 +84,7 @@ npm pack --dry-run
 npm publish --access public
 
 # 4. Verifica
-npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.5.0
+npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.5.1
 curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/@aleixrocal%2Fdsh-subagent-routing
 # esperat: 200
 ```
@@ -204,7 +204,7 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
 ### 6.1 npm
 
 ```bash
-npm view @aleixrocal/dsh-subagent-routing version          # 0.5.0
+npm view @aleixrocal/dsh-subagent-routing version          # 0.5.1
 npm view @aleixrocal/dsh-subagent-routing repository.url   # git+https://github.com/AleixRocal/dsh-subagent-routing.git
 curl -s https://registry.npmjs.org/@aleixrocal%2Fdsh-subagent-routing | head -c 200
 ```
@@ -317,7 +317,7 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `Verify tag matches package version` falla | el tag no coincideix amb `version` de package.json | `npm version` ja sincronitza els dos; si has fet el tag a mà, esborra'l (`git tag -d vX.Y.Z`) i torna a fer `npm version` |
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view @aleixrocal/dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
-| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.5.0`) |
+| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.5.1`) |
 | `Publish to npm` falla amb **`404`** al `PUT` | l'intercanvi OIDC no troba cap entrada que encaixi | executa la sonda de §8.5: si `exchange` dona **404**, hi ha un camp de §8.2 que no coincideix (owner, repo, workflow o environment) |
 | `Publish to npm` falla amb **`ENEEDAUTH`** | hi ha un `_authToken` al config d'usuari, i amb un token npm **no** fa mai l'intercanvi OIDC | treu `registry-url` de `setup-node`: escriu `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` i deixa el publish anònim |
 

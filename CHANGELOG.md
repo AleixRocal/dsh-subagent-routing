@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-02
+
+### Fixed
+
+- **Release pipeline**: the scoped package publishes from CI again through npm OIDC trusted publishing (the trust relationship for `@aleixrocal/dsh-subagent-routing` now exists), and every release is mirrored to GitHub Packages in the same run.
+
 ## [0.5.0] - 2026-12-02
 
 ### Changed

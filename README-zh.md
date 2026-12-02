@@ -271,7 +271,7 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 | 事实 | 出处 |
 |---|---|
 | 版本 0.3.1 | `package.json` |
-| 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.5.0` |
+| 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.5.1` |
 | 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
 | 六个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`，都不需要运行中的 Harness |
 | Tarball | `npm pack --dry-run`：33 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
