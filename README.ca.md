@@ -13,6 +13,7 @@
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="descàrregues per mes" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -54,15 +55,19 @@ dsh plugin --profile <perfil> add link:C:/Users/<usuari>/pluguins_dsh/dsh-subage
 
 `dsh plugin` passa els arguments a pnpm dins del directori del perfil, així que l'especificador `link:` deixa una dependència que apunta al checkout: els canvis al codi es veuen sense reinstal·lar. Comprova que el bundle queda llistat a `dsh.profile.bundles` del perfil (si no hi és, afegeix-hi `dsh-subagent-routing`) i obre una **sessió nova** perquè es recompongui i apareguin la comanda, la skill i la pàgina.
 
-### Des d'npm i del mercat (prevista)
+### Des d'npm
 
-> Encara **no publicat**: el paquet no és a npm ni al catàleg del mercat DSH. Quan ho sigui, la instal·lació serà la mateixa que la de qualsevol plugin publicat:
+El paquet és publicat com a [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing):
 
 ```bash
 dsh plugin --profile <perfil> add dsh-subagent-routing
 ```
 
-i l'entrada apareixerà a *Settings → Plugins → Discover* quan el catàleg la inclogui. Fins llavors, la via del codi és l'única que funciona.
+Comprova que el bundle queda llistat a `dsh.profile.bundles` del perfil (si no hi és, afegeix-hi `dsh-subagent-routing`) i obre una **sessió nova** perquè es recompongui i apareguin la comanda, la skill i la pàgina.
+
+### Des del mercat
+
+El plugin és al catàleg del mercat DSH, així que apareix a *Settings → Plugins → Discover*: cerca `dsh-subagent-routing` i instal·la'l des d'allà. L'entrada del catàleg resol la versió des d'npm, o sigui que Discover sempre ofereix la versió publicada.
 
 Requereix DSH amb els serveis `skills`, `commands` i `webServer` (l'eina `subagent_route` s'afegeix si hi ha `tools`) i Node ≥ 22. El plugin no té dependències de runtime.
 

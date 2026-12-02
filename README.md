@@ -13,6 +13,7 @@
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -52,15 +53,19 @@ dsh plugin --profile <profile> add link:C:/Users/<user>/pluguins_dsh/dsh-subagen
 
 `dsh plugin` passes the arguments to pnpm inside the profile directory, so the `link:` specifier leaves a dependency that points at the checkout: code changes show up without reinstalling. Check that the bundle is listed in the profile's `dsh.profile.bundles` (if it is not there, add `dsh-subagent-routing`) and open a **new session** so that it is recomposed and the command, the skill and the page show up.
 
-### From npm and the market (planned)
+### From npm
 
-> **Not published yet**: the package is not on npm or in the DSH market catalog. Once it is, installation will be the same as for any published plugin:
+The package is published as [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing):
 
 ```bash
 dsh plugin --profile <profile> add dsh-subagent-routing
 ```
 
-and the entry will appear under *Settings → Plugins → Discover* when the catalog includes it. Until then, the source route is the only one that works.
+Check that the bundle is listed in the profile's `dsh.profile.bundles` (if it is not there, add `dsh-subagent-routing`) and open a **new session** so the command, the skill and the page show up.
+
+### From the market
+
+The plugin is listed in the DSH market catalog, so it appears under *Settings → Plugins → Discover*: search for `dsh-subagent-routing` and install it from there. The catalog entry resolves the version from npm, so Discover always offers the published release.
 
 Requires DSH with the `skills`, `commands` and `webServer` services (the `subagent_route` tool is added when `tools` is present) and Node ≥ 22. The plugin has no runtime dependencies.
 

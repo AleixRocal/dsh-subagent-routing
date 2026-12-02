@@ -15,6 +15,7 @@
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm package" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="每月下载" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 or higher" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
@@ -54,15 +55,19 @@ dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-sub
 
 `dsh plugin` 会在配置档目录内把参数传给 pnpm，因此 `link:` 说明符会留下一个指向该 checkout 的依赖：代码改动无需重新安装即可看到。确认 bundle 已列入配置档的 `dsh.profile.bundles`（如果没有，请把 `dsh-subagent-routing` 加进去），然后打开一个**新会话**，让它重新组合并显示该命令、skill 与页面。
 
-### 从 npm 与市场安装（计划中）
+### 从 npm 安装
 
-> 目前**尚未发布**：该包既不在 npm 上，也不在 DSH 市场目录中。发布之后，安装方式与任何已发布的插件相同：
+该包以 [`dsh-subagent-routing`](https://www.npmjs.com/package/dsh-subagent-routing) 发布：
 
 ```bash
 dsh plugin --profile <配置档> add dsh-subagent-routing
 ```
 
-当目录包含它时，条目会出现在 *Settings → Plugins → Discover* 中。在此之前，源码方式是唯一可用的方式。
+确认 bundle 已列入配置档的 `dsh.profile.bundles`（如果没有，请把 `dsh-subagent-routing` 加进去），然后打开一个**新会话**，让它重新组合并显示该命令、skill 与页面。
+
+### 从市场安装
+
+插件已收录进 DSH 市场目录，因此会出现在 *Settings → Plugins → Discover* 中：搜索 `dsh-subagent-routing` 并从那里安装。目录条目从 npm 解析版本，所以 Discover 始终提供已发布的版本。
 
 需要具备 `skills`、`commands` 与 `webServer` 服务的 DSH（若有 `tools`，还会加入 `subagent_route` 工具），以及 Node ≥ 22。插件没有运行时依赖。
 
