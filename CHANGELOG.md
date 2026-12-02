@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-02
+
+### Fixed
+
+- The two npm download badges carry explicit `downloads/week` and `downloads/month` labels, so the badge row no longer reads as a duplicated downloads badge.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

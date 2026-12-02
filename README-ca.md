@@ -12,8 +12,8 @@
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AleixRocal/dsh-subagent-routing/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AleixRocal/dsh-subagent-routing?sort=semver&label=release&display_name=tag"></a>
   <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-subagent-routing"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm per setmana" src="https://img.shields.io/npm/dw/dsh-subagent-routing"></a>
-  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm al mes" src="https://img.shields.io/npm/dm/dsh-subagent-routing"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm per setmana" src="https://img.shields.io/npm/dw/dsh-subagent-routing?label=desc%C3%A0rregues%2Fsetmana"></a>
+  <a href="https://www.npmjs.com/package/dsh-subagent-routing"><img alt="Descarregues npm al mes" src="https://img.shields.io/npm/dm/dsh-subagent-routing?label=desc%C3%A0rregues%2Fmes"></a>
   <a href="https://github.com/AleixRocal/dsh-subagent-routing/stargazers"><img alt="Estrelles de GitHub" src="https://img.shields.io/github/stars/AleixRocal/dsh-subagent-routing"></a>
   <a href="LICENSE"><img alt="Llicència MIT" src="https://img.shields.io/github/license/AleixRocal/dsh-subagent-routing"></a>
   <img alt="Node 22 o superior" src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white">
