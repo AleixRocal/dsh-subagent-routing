@@ -45,6 +45,10 @@ Every surface answers from the same configuration: the row declared in
 
 - `dsh.manifestVersion: 1`, `dsh.bundle.patch: "./cordis.patch.yml"`.
 - `dsh.client: { platform: "web", immediately: true, inject: ["@deepseek-ai/dsh-client-ui-settings-plugins"] }`.
+- `lib/client.js` registers through `window.__ModuleLoader__.load` with `id` set
+  to the resolved package name `@aleixrocal/dsh-subagent-routing`, because the host
+  keys the boot graph by that name. A short id leaves the bundle unregistered and
+  the page falls back to the host's schema form.
 - `exports`: `"."` → `./lib/index.js`, `"./client"` → `./lib/client.js`,
   `"./locale/*.json"`, `"./icon"` → `./assets/icon.png`, `"./package.json"`.
 - `icon` points at the raster `assets/icon.png` (384×384); the catalog accepts that
