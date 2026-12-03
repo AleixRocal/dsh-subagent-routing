@@ -11,11 +11,13 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "..", "lib", "client.js"), "utf8");
+const manifest = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8"));
 
 let loaded = null;
 globalThis.window = { __ModuleLoader__: { load: (definition) => { loaded = definition; } } };
 new Function(source)();
 assert.ok(loaded && typeof loaded.factory === "function", "bundle registers a factory");
+assert.equal(loaded.id, manifest.name, "bundle registers under the manifest package name");
 
 // --- fake React -------------------------------------------------------------
 
