@@ -8,6 +8,7 @@
         enabled: true
         injectTable: true
         manageGate: false
+        potetoMode: true
         levels:
           flash: opencode-go/deepseek-v4.1-flash
           strong: opencode-go/deepseek-v4-pro

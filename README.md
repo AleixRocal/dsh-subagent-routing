@@ -210,6 +210,7 @@ The command prints its own text in Catalan on this build, and takes one word:
 | `roles` | configured roles plus the ones Agent Teams declares, read-only |
 | `import` | imports every discovered role at its suggested level |
 | `import <role> <level>` | imports one role, discovered or any valid plugin name, at an existing level |
+| `team [<profile>]` | routed roster of an Agent Teams profile, or the readable profiles |
 | `gate` | subagent gate status and how to change it |
 | `reset` | discards my overrides |
 
@@ -262,6 +263,22 @@ A subagent gets the route only when the caller passes it. Ask `subagent_route` f
 
 If `subagent_route` answers `permitted: "unknown"`, check `list_subagent_models` before you delegate explicitly. When you cannot confirm the route, leave the member on the parent's model and say so in the report.
 
+## Agent Teams plans
+
+`subagent_team_plan` compiles one Agent Teams plan from this table: every member routed by role (or by kind) with `provider`, `model` and `reasoning_effort`, the roster and ordinary-work DAG for `agent_teams_create({ approval: "required", plan })`, and the quality-gate tasks for `agent_teams_create_task`. Pass `team` and either `members` or a readable `profile`.
+
+- The create payload carries only `work` tasks. Agent Teams accepts a quality kind only through `create_task`, with `objective` and `acceptance` and, for implementation and repair, `verify` and `inScope`; the tool refuses a gate that lacks them before anything reaches Agent Teams.
+- Quality tasks keep local ids in `dependsOn`, `reviewed` and `source`. After `create`, a local id is the created task's `seed_id`, and its `task_id` is what the quality calls take.
+- A configured role beats a route the profile member already declares, and the disagreement is reported as `declared-overridden` instead of applied silently. A member nothing covers gets the same keyword suggestion the role import uses, labelled `suggested`.
+- The plan is always staged. The tool never approves and never writes another plugin's row; approval stays with the user.
+- `permitted` is still `unknown`: check `list_subagent_models` before delegating.
+
+`GET /api/subagent-routing/teams` returns the same answer as `plans`: each readable profile with its members routed, so the roster is inspectable without a model. `/dsh-subagent-routing team <profile>` prints it in the command.
+
+### Poteto mode
+
+`potetoMode` serves a second skill from the same provider, `dsh-poteto-mode`: pick the playbook, plan on the strong tier, implement on flash in verifiable units, verify on the real artifact and review on premium, then run Agent Teams as a staged DAG with a route per member. The method is adapted from poteto mode in pstack-dsh (MIT, reference version 0.2.5); the full playbook library stays in pstack, so a profile whose installation keeps pstack current gets the playbooks from there, and this skill carries the routing-aware summary and the active table.
+
 ## Status
 
 Facts you can re-run on this checkout:
@@ -271,8 +288,8 @@ Facts you can re-run on this checkout:
 | Version 0.3.1 | `package.json` |
 | Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.5.1` |
 | CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
-| Six smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`; none needs a running Harness |
-| Tarball | `npm pack --dry-run`: 33 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
+| Seven smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`, `team-smoke`; none needs a running Harness |
+| Tarball | `npm pack --dry-run`: 35 files, 1.7 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
 | Exports | `.` to `lib/index.js`, `./client` to `lib/client.js`, `./locale/*.json`, `./icon` to `assets/icon.png`, `./package.json` |
 | Scripts | `check` and `test`, both declared in `package.json` |
 
@@ -281,8 +298,8 @@ The npm counters at the top are npm's own numbers: `npm/dw` counts the last week
 ## Development
 
 ```bash
-npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js
-npm test             # the six suites, chained
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js, team.js
+npm test             # the seven suites, chained
 npm pack --dry-run   # the published artifact
 ```
 
@@ -294,6 +311,7 @@ The suites need no running Harness and no network:
 - `skill-smoke` proves the skill serves the package Markdown with the table marker replaced, and follows the configuration.
 - `client-smoke` loads the settings bundle through a stub module loader and pins the composer badge, its kind menu and the registration contract with a fake React and a fake Cordis context.
 - `teams-smoke` pins the read-only Agent Teams role reader: the three read surfaces and their labels, the normalization, deduplication and skip reasons, and that no write ever reaches another plugin's row.
+- `team-smoke` pins the plan compiler and the host wiring: route provenance and drift, the work/quality split, the contract and graph validation, both skills from one provider, the registered plan tool and the `plans` field of the teams route.
 
 The tarball carries `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` and the nine captures under `docs/images/en/` with `docs/images/MANIFEST.md`. An image the README shows but the tarball lacks is a broken image on the plugin detail page.
 
@@ -306,9 +324,11 @@ lib/
   config.js    pure logic: levels, kinds, presets, roles, efforts, skill table, verification
   gate.js      subagent gate read and write
   teams.js     read-only Agent Teams role reader
+  team.js      plan compiler: routes per member, work DAG, quality-gate contracts
   store.js     user overrides
-  skill.js     skill provider, with the generated table
-skills/dsh-subagent-driven/  skill body and REFERENCE.md
+  skill.js     skill provider: routing skill, plus poteto mode when enabled
+skills/dsh-subagent-driven/  routing skill body and REFERENCE.md
+skills/dsh-poteto-mode/      poteto method, served while potetoMode is on
 locale/        display metadata (en, ca)
 assets/        SVG icon for the bundle, 384×384 PNG for the catalog
 docs/images/en/  the nine live captures, listed in docs/images/MANIFEST.md

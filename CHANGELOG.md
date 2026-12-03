@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Agent Teams plans**: `subagent_team_plan` compiles one plan from the routing table: a roster with a route per member, the staged roster plus ordinary-work DAG for `agent_teams_create({ approval: "required", plan })`, and the quality-gate tasks for `agent_teams_create_task`, with the contracts validated before any call. `GET /api/subagent-routing/teams` gains `plans`, and `/dsh-subagent-routing team [<profile>]` prints the routed roster. Routes carry their provenance, a configured role beats a route declared in the profile and reports the drift, and the tool never approves the plan.
+- **Poteto mode**: `potetoMode` serves a second skill from the same provider, `dsh-poteto-mode`: playbook selection, strong plan, flash implementation, verification on the real artifact, premium review, and the Agent Teams protocol. Adapted from poteto mode (pstack-dsh, MIT).
+
 ## [0.5.2] - 2026-12-03
 
 ### Fixed

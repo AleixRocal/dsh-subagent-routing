@@ -31,11 +31,12 @@ Every surface answers from the same configuration: the row declared in
 | `lib/config.js` | Levels, kinds, presets, roles, efforts, `language`, `normalizeConfig`, `normalizeLanguage`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
 | `lib/gate.js` | Reads the subagent model-selection gate through four surfaces; writes it only through the config editor. |
 | `lib/teams.js` | Reads the roles the `agent-teams` row declares (`profiles.<name>.members[].role`) through settings, the config editor and the loader tree; never writes another plugin's row. Findings feed the `roles`/`import` verbs, `GET /api/subagent-routing/teams` and the page block. |
+| `lib/team.js` | The plan compiler: routes every member (role, kind, declared or suggested), splits the request into the `agent_teams_create` payload (roster plus ordinary-work DAG) and the `agent_teams_create_task` quality gates, and validates the contracts and the dependency graph. Pure; never calls a tool and never approves. |
 | `lib/store.js` | The overrides file: coercion, atomic write, full-replacement sections. |
-| `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`. |
+| `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`, and lists `skills/dsh-poteto-mode/SKILL.md` as a second skill while `potetoMode` is on. |
 | `cordis.patch.yml` | Loader row and the deployment defaults. Editing it is never required to change routing. |
 | `package.json` | Manifest (`dsh` block), `exports`, `files`, `check`/`test` scripts. |
-| `test/*.mjs` | Six smoke suites; they need no Harness. |
+| `test/*.mjs` | Seven smoke suites; they need no Harness. |
 
 ## Invariants
 
@@ -178,15 +179,23 @@ were the app: a mockup presented as a capture is the one thing this repository d
 publish. If you add a diagram later, its caption says it is a diagram; if you add a
 screenshot, it comes from a real host and `MANIFEST.md` records how.
 
+### 9. The plan compiler routes members, never approves a team
+
+`lib/team.js` is pure: it takes the normalized config, one request and the readable Agent Teams profiles, and returns `{ ok, errors, plan }`. It compiles the payloads the `agent-teams` plugin takes: `create` (a staged roster plus ordinary-work DAG, because `agent_teams_create`'s plan accepts only `work`), and `qualityTasks` (the `requirements`, `implementation`, `verification`, `review`, `repair` and `integration` gates that need `agent_teams_create_task` and its explicit contract). It never calls a tool, never writes another plugin's row and never approves: the plan is always `approval: "required"`.
+
+Route provenance is part of the answer (`role`, `kind`, `declared`, `suggested`, `inherited`). A configured role wins over a route declared in the Agent Teams profile, and the disagreement is reported as `declared-overridden` instead of applied silently. Quality contracts are validated before anything reaches Agent Teams (`incomplete-contract`, `unknown-dependency`, `dependency-cycle`, `work-depends-on-quality`); a plan with any error is `ok: false` with a null plan.
+
+`potetoMode` adds the second shipped skill (`dsh-poteto-mode`) to the same provider. It changes what the model reads, never what the plugin writes.
+
 ## The gate: commands to run before you report
 
 ```bash
-npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js
-npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke, teams-smoke
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js, team.js
+npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke, teams-smoke, team-smoke
 npm pack --dry-run   # the published artifact: file list, nothing missing, nothing dev-only
 ```
 
-`npm test` is the six `node test/*-smoke.mjs` suites chained; one alone runs with
+`npm test` is the seven `node test/*-smoke.mjs` suites chained; one alone runs with
 `node test/gate-smoke.mjs`. CI runs the same three plus a tarball assertion that
 `lib/`, `assets/`, `skills/`, `locale/`, `docs/images/`, `cordis.patch.yml` and the
 root documents are all inside and that `test/`, `.github/` and

@@ -121,6 +121,7 @@ process.env.DSH_SUBAGENT_ROUTING_STATE = scratch;
 try {
   const { apply, Config, ROUTES } = await import("../lib/index.js");
   const handlers = new Map();
+  const tools = new Map();
   let tool;
   let command;
   const listed = [];
@@ -164,7 +165,7 @@ try {
     commands: { register: (definition) => { command = definition.handler; } },
     webServer: { register: ({ path, handler }) => handlers.set(path, handler) },
     effect: (callback) => callback(),
-    inject: (_keys, callback) => callback({ tools: { register: (value) => { tool = value; } } }),
+    inject: (_keys, callback) => callback({ tools: { register: (value) => { tools.set(value.name, value); if (value.name === "subagent_route") tool = value; } } }),
   };
   apply(ctx);
   const request = async (path, body, expectedStatus = 200) => {

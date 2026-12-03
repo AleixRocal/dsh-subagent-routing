@@ -56,6 +56,14 @@ Un membre d'Agent Teams **hereta la ruta del pare** si no rep cap model explíci
 
 `subagent_route` retorna `permitted: "unknown"` quan no pot acreditar els permisos de la sessió. Consulta `list_subagent_models` amb el proveïdor per comprovar la ruta exacta abans de passar-la al membre. Aquesta eina filtra per autorització: no és el catàleg complet del selector del plugin. Si no pots confirmar la ruta, deixa el membre amb el model del pare i digues-ho a l'informe.
 
+## Pla d'equip amb Agent Teams
+
+L'eina **subagent_team_plan** compila el pla sencer a partir d'aquesta taula: un membre per rol amb provider, model i reasoning_effort, el DAG de feina per a agent_teams_create amb approval "required", i les tasques de quality gate per a agent_teams_create_task. Passa-hi team i, o bé members, o bé profile (un perfil llegible de la fila agent-teams).
+
+Les tasques de quality gate porten ids locals. Després de create, cada id local és el seed_id de la tasca creada, i aquest task_id és el que va a dependencies, reviewedTaskId i sourceTaskId. Ordre: compila el pla, crea l'equip en estat staged, crea les tasques de quality gate, presenta el pla i espera l'aprovació. No aprovis mai el teu propi pla.
+
+Amb **potetoMode** actiu, la skill **dsh-poteto-mode** afegeix el mètode complet: tria de playbook, pla strong, implementació flash en unitats verificables, verificació sobre l'artefacte real i review premium.
+
 ## Configuració
 
 El plugin és la font de veritat d'aquesta taula; la skill només la llegeix.
