@@ -274,6 +274,7 @@ Què passa sol, un cop el tag `vX.Y.Z` arriba a GitHub:
 2. Executa `npm run check` i `npm test`.
 3. Executa `npm pack --dry-run --json` i verifica que el tarball conté `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `assets/icon.svg`, `assets/icon.png`, `locale/`, la skill i les imatges de `docs/images/`, i que no hi ha `docs/screenshots`, `docs/verification`, `docs/notes`, `docs/research`, `test` ni `.github`; si falta o sobra res, **falla** abans de publicar.
 4. Executa `npm publish --access public --provenance` **sense** `NODE_AUTH_TOKEN`: npm obté la identitat per OIDC i publica amb provenance de Sigstore.
+5. Crea la *release* de GitHub per al tag amb la secció corresponent del `CHANGELOG.md` com a notes. Si la release ja existeix no la toca, així que la pàgina de *releases* no queda per darrere de npm.
 
 ### 8.2 Configuració única a npmjs.com (només un cop)
 

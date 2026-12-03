@@ -6,7 +6,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   packages: write
 
@@ -125,4 +125,19 @@ jobs:
           npm config set @aleixrocal:registry https://npm.pkg.github.com
           npm config set //npm.pkg.github.com/:_authToken "${{ secrets.GITHUB_TOKEN }}"
           npm publish --access public
+
+      # Keep the Releases page level with the tag. Runs after npm accepted the
+      # version, so a release never advertises an unpublished build. Idempotent:
+      # re-running an old tag leaves its existing release untouched.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "release $GITHUB_REF_NAME already exists"
+            exit 0
+          fi
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$VERSION" --notes-file release-notes.md --verify-tag
 
