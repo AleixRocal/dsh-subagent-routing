@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-03
+
 ### Fixed
 
 - **Client bundle registration**: the web client registers under the package name `@aleixrocal/dsh-subagent-routing` instead of the bare row id `dsh-subagent-routing`. The host's client-modules table keys every boot entry by package name, so the old id left the bundle unregistered: the boot log reported `loaded without registering "@aleixrocal/dsh-subagent-routing" via __ModuleLoader__.load` and the plugin's settings page and composer badge never mounted.
