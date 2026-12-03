@@ -145,6 +145,8 @@ The plugin's own page texts come in pairs: the Catalan source strings in
 Releases are tagged, not published from a branch: pushing a `v<version>` tag whose
 number equals `package.json`'s `version` makes `.github/workflows/release.yml`
 re-check, re-test, re-verify the tarball and publish with `--provenance` through
-npm Trusted Publishing. The npm side is described in
+npm Trusted Publishing. After npm accepts the version, the same run creates the
+GitHub Release for the tag, with that version's `CHANGELOG.md` section as notes, so
+the Releases page never trails npm. The npm side is described in
 [docs/release/publish.md](docs/release/publish.md). Nothing in a normal pull request
 publishes anything.
