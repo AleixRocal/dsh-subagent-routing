@@ -388,6 +388,14 @@ try {
   const render = () => { cursor = 0; return page(); };
   const nodes = (node) => node && typeof node === "object" ? [node, ...node.children.flatMap(nodes)] : [];
   let rendered = nodes(render());
+  // The page's switches are found by their label, not by DOM order: adding an
+  // option must not silently re-point a test at the wrong checkbox.
+  const checkboxFor = (label) => {
+    const row = nodes(render()).find((node) => node.type === "label"
+      && node.children.some((child) => typeof child === "string" && child.includes(label)));
+    assert.ok(row, "the page renders the " + label + " switch");
+    return nodes(row).find((node) => node.type === "input" && node.props.type === "checkbox");
+  };
   const picker = rendered.find((node) => node.type === "select" && node.props["aria-label"] === "Catàleg de models: flash");
   assert.ok(picker, "the rendered page has an advertised model picker for each level");
   assert.ok(picker.children.some((node) => node.type === "optgroup" && node.props.label.includes("Codex OAuth")));
@@ -459,18 +467,18 @@ try {
   };
   apply({ ...ctx, get: (key) => key === "configEditor" ? editor : ctx.get(key) }, serverConfig);
   await request(ROUTES.config, { patch: { manageGate: false } });
-  assert.equal(rendered.filter((node) => node.type === "input" && node.props.type === "checkbox")[2].props.checked, false);
+  assert.equal(checkboxFor("Permet escriure el gate de models").props.checked, false);
   const unmanaged = await request(ROUTES.config, { gate: { enabled: true, allowedModels: [{ provider: "custom", model: "org/model" }] } });
   assert.equal(unmanaged.wrote.gate.code, "not-managed", "gate-only requests cannot grant permission implicitly");
   assert.equal(editedGate, undefined, "the editor is untouched without explicit permission");
   useRealHost = true;
-  rendered.filter((node) => node.type === "input" && node.props.type === "checkbox")[2].props.onChange({ target: { checked: true } });
+  checkboxFor("Permet escriure el gate de models").props.onChange({ target: { checked: true } });
   await nodes(render()).find((node) => node.type === "button" && node.children.includes("Aplica al gate")).props.onClick();
   rendered = nodes(render());
   const gateError = rendered.find((node) => node.type === "p" && node.children.join("").includes("Activa «Gestiona el gate»"));
   assert.equal(gateError, undefined, "checking manageGate then Apply must not hit not-managed: " + gateError?.children.join(""));
   assert.equal((await request(ROUTES.config)).config.manageGate, true, "Apply persists the checked permission");
-  assert.equal(rendered.filter((node) => node.type === "input" && node.props.type === "checkbox")[2].props.checked, true, "Apply must not revert the checkbox");
+  assert.equal(checkboxFor("Permet escriure el gate de models").props.checked, true, "Apply must not revert the checkbox");
   assert.deepEqual(editedGate, posted.gate, "the real config editor receives the requested gate");
   useRealHost = false;
   assert.deepEqual(posted.gate.allowedModels, [

@@ -112,6 +112,7 @@ This is the default configuration, the one declared in `cordis.patch.yml`. What 
 | Presets per task kind | Which level applies to explore, implement, test, refactor, debug, plan, review and migrate |
 | Serve the table to the skill, the command and the tool | Whether they answer with the table or stay neutral |
 | Generate the table inside the skill | Whether the skill embeds the generated table when it loads |
+| Serve the poteto mode skill | Whether the provider also lists `dsh-poteto-mode`, the routing-aware poteto summary |
 | Allow writing the model gate | Whether *Apply to the gate* may touch the profile's subagent policy |
 | Language | `Automatic` follows the DSH interface locale; `Catalan` and `English` force this page's copy only |
 
