@@ -386,7 +386,7 @@ try {
   const fallbackContrast = (luminance("#f9fafb") + 0.05) / (luminance("#2c2c2e") + 0.05);
   assert.ok(fallbackContrast >= 4.5, "dark popup fallback text contrast meets AA: " + fallbackContrast);
   const render = () => { cursor = 0; return page(); };
-  const nodes = (node) => node && typeof node === "object" ? [node, ...node.children.flatMap(nodes)] : [];
+  const nodes = (node) => node && typeof node === "object" ? [node, ...(Array.isArray(node.children) ? node.children.flatMap(nodes) : [])] : [];
   let rendered = nodes(render());
   // The page's switches are found by their label, not by DOM order: adding an
   // option must not silently re-point a test at the wrong checkbox.
@@ -581,6 +581,30 @@ try {
   const fallback = { ...ctx, get: (key) => key === "llm" ? { listProviders: llm.listProviders, listModels: llm.listModels } : null };
   apply(fallback);
   assert.equal((await request(ROUTES.catalog)).catalog.providers.length, 4, "active providers do not need configurable directory");
+  // The routed roster block reads teams.plans. The fake React runs no effects, so
+  // seed the teams slot directly, locating it by behaviour instead of hook order.
+  const routedPlan = {
+    source: "settings",
+    profiles: [{ name: "ship", members: [{ name: "alice", role: "reviewer" }] }],
+    roles: [],
+    skipped: [],
+    levels: LEVELS.slice(),
+    plans: [{ profile: "ship", members: [{ name: "alice", role: "reviewer", level: "premium", route: "opencode-go/kimi-k3", reasoning_effort: null, source: "role" }], warnings: [] }],
+  };
+  let plansBlock = null;
+  for (let index = 0; index < state.length; index += 1) {
+    const previous = state[index];
+    state[index] = routedPlan;
+    cursor = 0;
+    let block = null;
+    try { block = nodes(page()).find((node) => node.props?.["data-subagent-routing-teams"] === "plans"); } catch { block = null; }
+    state[index] = previous;
+    if (block) { plansBlock = block; break; }
+  }
+  assert.ok(plansBlock, "the page renders the routed roster block from teams.plans");
+  assert.ok(nodes(plansBlock).some((node) => node.children?.includes("opencode-go/kimi-k3")), "the block shows the member route");
+  assert.ok(nodes(plansBlock).some((node) => node.children?.includes("alice")), "the block shows the member name");
+  assert.ok(nodes(plansBlock).some((node) => node.children?.includes("ruta per rol")), "the block names where the route came from");
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

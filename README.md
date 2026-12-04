@@ -195,6 +195,8 @@ The command exposes the same thing:
 
 `import` writes through `validatePatch` and `writeOverrides`, like `role`: it never overwrites a role that already has a level and refuses a level this configuration does not know (`dangling-level-reference`). With no readable row it fails instead of guessing.
 
+The same read-only pass renders a *Team routes* block: one line per member of each readable profile with its level, its route and where the route came from (role, kind, declared, suggested or inherited). It is the same `plans` answer the teams route returns, and the page never writes it.
+
 The configuration page shows the same roster in an *Agent Teams roles* block (the Catalan interface calls it *Rols d'Agent Teams*), after the roles editor, with an origin line naming the row it read and its profiles. Each role is either the level already in the draft (an *already defined* pill, not editable from here) or a level select defaulting to the suggestion plus an *Import* button; *Import the suggested* adds every still-missing role at once, and the skipped roles are listed with their reason. The block only adds to the draft: saving the page validates and writes it, and a role already in the draft is never overwritten. Import never creates a level — the select offers the levels this draft knows, and falls back to them when a suggestion names one it does not. A host without the route hides the block and leaves the rest of the page working.
 
 ## The command
