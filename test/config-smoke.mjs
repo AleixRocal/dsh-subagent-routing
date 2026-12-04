@@ -581,6 +581,28 @@ try {
   const fallback = { ...ctx, get: (key) => key === "llm" ? { listProviders: llm.listProviders, listModels: llm.listModels } : null };
   apply(fallback);
   assert.equal((await request(ROUTES.catalog)).catalog.providers.length, 4, "active providers do not need configurable directory");
+  // Writing member routes into the agent-teams row is opt-in and additive.
+  let wroteTeams = null;
+  const teamsRow = { options: { id: "agent-teams", config: { profiles: { ship: { members: [{ name: "alice", role: "reviewer" }] } } } } };
+  const teamsEditor = {
+    entries: () => [teamsRow],
+    edit: async (entry, update) => { wroteTeams = update(entry.options.config); entry.options.config = wroteTeams; },
+  };
+  const teamsCtx = {
+    ...ctx,
+    get: (key) => key === "configEditor" ? teamsEditor : key === "settings" ? { describe: () => [
+      { ns: "subagent-model-selection-settings", value: { enabled: false, allowedModels: [] } },
+      { ns: "agent-teams", value: teamsRow.options.config },
+    ] } : null,
+  };
+  apply(teamsCtx, { roles: { reviewer: "premium" }, manageTeams: true });
+  const wrote = await request(ROUTES.teams, { profile: "ship" });
+  assert.equal(wrote.ok, true, "the write route answers ok");
+  assert.equal(wrote.written, 1, "one declared member carries a route");
+  assert.deepEqual(wroteTeams.profiles.ship.members, [{ name: "alice", role: "reviewer", provider: "opencode-go", model: "kimi-k3" }], "the declared member keeps its role and gains the route");
+  apply(teamsCtx, { roles: { reviewer: "premium" }, manageTeams: false });
+  const declined = await request(ROUTES.teams, { profile: "ship" }, 403);
+  assert.equal(declined.code, "not-managed", "without manageTeams the row is never touched");
   // The routed roster block reads teams.plans. The fake React runs no effects, so
   // seed the teams slot directly, locating it by behaviour instead of hook order.
   const routedPlan = {

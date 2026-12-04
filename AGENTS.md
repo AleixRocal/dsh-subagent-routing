@@ -30,7 +30,7 @@ Every surface answers from the same configuration: the row declared in
 | `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Registers the page in four slots: the legacy `plugins.row.config`/`plugins.bundle.config` pair and the lazily declared `settings.plugin.item`/`settings.section`, mounted only with `slots.inject` and recorded as skipped (not failed) when the host does not declare them. Duplicates `LEVELS`, `KINDS`, `LANGUAGES` and the name/route regexes — keep the copies in step with `lib/config.js`. |
 | `lib/config.js` | Levels, kinds, presets, roles, efforts, `language`, `normalizeConfig`, `normalizeLanguage`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
 | `lib/gate.js` | Reads the subagent model-selection gate through four surfaces; writes it only through the config editor. |
-| `lib/teams.js` | Reads the roles the `agent-teams` row declares (`profiles.<name>.members[].role`) through settings, the config editor and the loader tree; never writes another plugin's row. Findings feed the `roles`/`import` verbs, `GET /api/subagent-routing/teams` and the page block. |
+| `lib/teams.js` | Reads the roles the `agent-teams` row declares (`profiles.<name>.members[].role`) through settings, the config editor and the loader tree, and with `manageTeams` writes routed members back through that editor. Findings feed the `roles`/`import` verbs, `GET /api/subagent-routing/teams` and the page block. |
 | `lib/team.js` | The plan compiler: routes every member (role, kind, declared or suggested), splits the request into the `agent_teams_create` payload (roster plus ordinary-work DAG) and the `agent_teams_create_task` quality gates, and validates the contracts and the dependency graph. Pure; never calls a tool and never approves. |
 | `lib/store.js` | The overrides file: coercion, atomic write, full-replacement sections. |
 | `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`, and lists `skills/dsh-poteto-mode/SKILL.md` as a second skill while `potetoMode` is on. |
@@ -93,8 +93,8 @@ untouched.
 key deletes the entry, and `{}` clears the whole section. The deletion survives a
 restart even when `cordis.patch.yml` declared the same key (the merge in
 `mergeOverrides` honours `"section" in patch`). `levels` and `presets` merge per key
-instead, and drop empty values. `enabled`/`injectTable`/`manageGate` are booleans
-taken by presence.
+instead, and drop empty values. `enabled`/`injectTable`/`manageGate`/`potetoMode`/
+`manageTeams` are booleans taken by presence.
 
 Swapping one section's semantics for the other — in `store.js`, `config.js` or the
 page's POST body — breaks the documented deletion behaviour. Keep the comments in
@@ -143,11 +143,19 @@ empty lists, and the command and the page say so; an absent roster is never fill
 with plausible names. The four skip reasons (`empty-role`, `invalid-name`,
 `reserved-name`, `builtin-collision`) are reported, never imported.
 
-This plugin never writes the `agent-teams` row. Importing adds to the page draft, and
-the existing save validates and writes this plugin's own `roles` through
-`validatePatch`/`writeOverrides`; `import <role> <level>` accepts a name Agent Teams
-does not declare only because it is an explicit plugin name that the same validation
-still checks.
+Importing adds to the page draft, and the existing save validates and writes this
+plugin's own `roles` through `validatePatch`/`writeOverrides`; `import <role> <level>`
+accepts a name Agent Teams does not declare only because it is an explicit plugin name
+that the same validation still checks.
+
+The one write this plugin may make into that row is the opt-in member route.
+`manageTeams` (default off) allows `team apply <profile>` and `POST
+/api/subagent-routing/teams { profile }` to carry the routed members into
+`profiles.<name>.members[].provider/model/reasoning_effort` through the host config
+editor. `writeTeamRoutes` only touches members the row already declares, never creates a
+profile or a member, and reports `no-entry`/`no-editor`/`empty`/`rejected` instead of
+forcing anything. Agent Teams applies the new routes when it remounts. `team [<profile>]`
+and the GET side stay read-only.
 
 ### 8. Images are real captures or a generated icon — never a mockup
 

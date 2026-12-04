@@ -113,6 +113,7 @@ Aquesta és la configuració per defecte, la que declara `cordis.patch.yml`. La 
 | Serveix la taula a la skill, la comanda i l'eina | Si responen amb la taula o es queden neutres |
 | Genera la taula dins de la skill | Si la skill incrusta la taula generada quan es carrega |
 | Serveix la skill poteto mode | Si el proveïdor també llista `dsh-poteto-mode`, el resum de poteto amb routing |
+| Permet escriure les rutes als equips | Si *Aplica les rutes* pot escriure `provider`, `model` i esforç a la fila `agent-teams` |
 | Permet escriure el gate de models | Si *Apply to the gate* pot tocar la política de subagents del perfil |
 | Idioma | `Automàtic` segueix l'idioma de la interfície de DSH; `Català` i `English` només forcen el text d'aquesta pàgina |
 
@@ -272,6 +273,7 @@ Si `subagent_route` respon `permitted: "unknown"`, consulta `list_subagent_model
 - Les tasques de qualitat guarden ids locals a `dependsOn`, `reviewed` i `source`. Després de `create`, un id local és el `seed_id` de la tasca creada, i el seu `task_id` és el que reben les crides de qualitat.
 - Un rol configurat guanya una ruta que el membre del perfil ja declara, i el desacord surt com a `declared-overridden` en lloc d'aplicar-se en silenci. Un membre que res no cobreix rep el mateix suggeriment per paraules clau que la importació de rols, etiquetat `suggested`.
 - El pla sempre és staged. L'eina no aprova mai i no escriu la fila de cap altre plugin; l'aprovació és de l'usuari.
+- Amb `manageTeams` actiu, *Aplica les rutes* (i `team apply <perfil>`) porta els membres enrutats a `members[]` del perfil a través de l'editor de configuració, així un equip creat des d'aquell perfil hereta la ruta. Només es toquen membres que la fila ja declara; un perfil absent es reporta, no es crea, i Agent Teams recull el canvi quan remunta.
 - `permitted` continua sent `unknown`: comprova `list_subagent_models` abans de delegar.
 
 `GET /api/subagent-routing/teams` retorna la mateixa resposta a `plans`: cada perfil llegible amb els membres enrutats, així el roster és inspeccionable sense model. `/dsh-subagent-routing team <perfil>` ho imprimeix a la comanda.

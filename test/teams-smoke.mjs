@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { TEAMS_ENTRY_ID, readTeamRoles } from "../lib/teams.js";
+import { TEAMS_ENTRY_ID, readTeamRoles, writeTeamRoutes } from "../lib/teams.js";
 
 // The Agent Teams row belongs to another plugin (@nanmicoder/dsh-agent-teams).
 // This suite pins that this plugin only reads it: every fake ctx exposes the
@@ -215,4 +215,44 @@ assert.deepEqual(readTeamRoles(null), EMPTY, "a null ctx reads empty");
   assertNoWrites(noRow.writes);
 }
 
-console.log("teams-smoke: 7 groups ok");
+// 8. Writing member routes is opt-in, additive and never invents a member.
+{
+  let captured = null;
+  const entry = { options: { id: TEAMS_ENTRY_ID, config: { profiles: { captain: { members: [
+    { name: "alice", role: "Review Bot" },
+    { name: "bob", role: "Planner", provider: "openai", model: "gpt" },
+  ] } } } } };
+  const editor = { entries: () => [entry], edit: async (target, update) => { captured = update(structuredClone(target.options.config)); } };
+  const { ctx } = fakeCtx({ configEditor: editor });
+  const write = await writeTeamRoutes(ctx, "captain", [
+    { name: "alice", provider: "opencode-go", model: "kimi-k3", reasoning_effort: "high" },
+    { name: "ghost", provider: "opencode-go", model: "x" },
+  ]);
+  assert.deepEqual(write, { ok: true, written: 1 }, "only declared members are written");
+  assert.deepEqual(captured.profiles.captain.members, [
+    { name: "alice", role: "Review Bot", provider: "opencode-go", model: "kimi-k3", reasoning_effort: "high" },
+    { name: "bob", role: "Planner", provider: "openai", model: "gpt" },
+  ], "the route lands on the declared member and the rest is untouched");
+}
+{
+  const { ctx } = fakeCtx({ configEditor: { entries: () => [{ options: { id: TEAMS_ENTRY_ID, config: { profiles: { captain: { members: [] } } } } }], edit: async () => {} } });
+  const missing = await writeTeamRoutes(ctx, "captain", []);
+  assert.deepEqual([missing.ok, missing.code], [false, "empty"], "nothing to write is reported before the editor is touched");
+}
+{
+  const { ctx } = fakeCtx({});
+  const noEntry = await writeTeamRoutes(ctx, "captain", [{ name: "alice", provider: "p", model: "m" }]);
+  assert.deepEqual([noEntry.ok, noEntry.code], [false, "no-entry"], "an absent row is reported, not created");
+}
+{
+  const { ctx } = fakeCtx({ configEditor: { entries: () => [{ options: { id: TEAMS_ENTRY_ID, config: { profiles: {} } } }] } });
+  const noEditor = await writeTeamRoutes(ctx, "captain", [{ name: "alice", provider: "p", model: "m" }]);
+  assert.deepEqual([noEditor.ok, noEditor.code], [false, "no-editor"], "a row without an editor is reported");
+}
+{
+  const { ctx } = fakeCtx({ configEditor: { entries: () => [{ options: { id: TEAMS_ENTRY_ID, config: { profiles: {} } } }], edit: async (target, update) => { update(target.options.config); } } });
+  const unknown = await writeTeamRoutes(ctx, "worker", [{ name: "alice", provider: "p", model: "m" }]);
+  assert.deepEqual([unknown.ok, unknown.code], [false, "rejected"], "an unknown profile is refused, never created");
+}
+
+console.log("teams-smoke: 8 groups ok");

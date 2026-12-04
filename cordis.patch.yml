@@ -9,6 +9,7 @@
         injectTable: true
         manageGate: false
         potetoMode: true
+        manageTeams: false
         levels:
           flash: opencode-go/deepseek-v4.1-flash
           strong: opencode-go/deepseek-v4-pro

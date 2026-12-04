@@ -115,6 +115,7 @@ dsh plugin --profile <配置档> add @aleixrocal/dsh-subagent-routing
 | 向 skill、命令和工具提供路由表 | skill、命令与工具是返回该表，还是保持中性 |
 | 在 skill 内生成路由表 | skill 是否在加载时嵌入生成的表 |
 | 提供 poteto 模式 skill | 提供者是否同时列出 `dsh-poteto-mode`，即带路由感知的 poteto 摘要 |
+| 允许写入成员路由到团队 | *应用路由* 能否把 `provider`、`model` 与推理强度写入 `agent-teams` 行 |
 | 允许写入模型 gate | *Apply to the gate* 能否改动配置档的子代理策略 |
 | 语言 | `Automatic` 跟随 DSH 界面语言；`Catalan` 与 `English` 只强制此页面的文案 |
 
@@ -274,6 +275,7 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 - 质量任务用本地 id 记录在 `dependsOn`、`reviewed` 与 `source`。`create` 之后，本地 id 就是已创建任务的 `seed_id`，其 `task_id` 才是质量调用要用的值。
 - 已配置的角色优先于成员行里已声明的路由，分歧以 `declared-overridden` 报告，而不是静默覆盖。没有任何配置覆盖的成员会得到与角色导入相同的关键词建议，标记为 `suggested`。
 - 计划始终是 staged。工具从不批准，也从不写入其他插件的行；批准由用户完成。
+- 开启 `manageTeams` 后，*应用路由*（以及 `team apply <配置档>`）会把已路由成员经配置编辑器写入该配置档的 `members[]`，因此从该配置档创建的团队会继承路由。只改动该行已声明的成员；缺失的配置档会报告，不会创建，Agent Teams 在重新挂载时生效。
 - `permitted` 仍是 `unknown`：委派前用 `list_subagent_models` 核对。
 
 `GET /api/subagent-routing/teams` 的 `plans` 返回同一份答案：每个可读取的配置档及其已路由成员，因此无需模型即可查看名册。`/dsh-subagent-routing team <配置档>` 会在命令里打印它。

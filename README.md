@@ -113,6 +113,7 @@ This is the default configuration, the one declared in `cordis.patch.yml`. What 
 | Serve the table to the skill, the command and the tool | Whether they answer with the table or stay neutral |
 | Generate the table inside the skill | Whether the skill embeds the generated table when it loads |
 | Serve the poteto mode skill | Whether the provider also lists `dsh-poteto-mode`, the routing-aware poteto summary |
+| Allow writing member routes to the teams | Whether *Apply routes* may write `provider`, `model` and effort into the `agent-teams` row |
 | Allow writing the model gate | Whether *Apply to the gate* may touch the profile's subagent policy |
 | Language | `Automatic` follows the DSH interface locale; `Catalan` and `English` force this page's copy only |
 
@@ -274,6 +275,7 @@ If `subagent_route` answers `permitted: "unknown"`, check `list_subagent_models`
 - Quality tasks keep local ids in `dependsOn`, `reviewed` and `source`. After `create`, a local id is the created task's `seed_id`, and its `task_id` is what the quality calls take.
 - A configured role beats a route the profile member already declares, and the disagreement is reported as `declared-overridden` instead of applied silently. A member nothing covers gets the same keyword suggestion the role import uses, labelled `suggested`.
 - The plan is always staged. The tool never approves and never writes another plugin's row; approval stays with the user.
+- With `manageTeams` on, *Apply routes* (and `team apply <profile>`) carries the routed members into the profile's `members[]` through the profile config editor, so a team created from that profile inherits the route. Only members the row already declares are touched; a missing profile is reported, never created, and Agent Teams picks the change up when it remounts.
 - `permitted` is still `unknown`: check `list_subagent_models` before delegating.
 
 `GET /api/subagent-routing/teams` returns the same answer as `plans`: each readable profile with its members routed, so the roster is inspectable without a model. `/dsh-subagent-routing team <profile>` prints it in the command.
