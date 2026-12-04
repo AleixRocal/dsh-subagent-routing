@@ -112,6 +112,7 @@ Aquesta és la configuració per defecte, la que declara `cordis.patch.yml`. La 
 | Presets per tipus de tasca | Quin nivell toca a explore, implement, test, refactor, debug, plan, review i migrate |
 | Serveix la taula a la skill, la comanda i l'eina | Si responen amb la taula o es queden neutres |
 | Genera la taula dins de la skill | Si la skill incrusta la taula generada quan es carrega |
+| Serveix la skill poteto mode | Si el proveïdor també llista `dsh-poteto-mode`, el resum de poteto amb routing |
 | Permet escriure el gate de models | Si *Apply to the gate* pot tocar la política de subagents del perfil |
 | Idioma | `Automàtic` segueix l'idioma de la interfície de DSH; `Català` i `English` només forcen el text d'aquesta pàgina |
 
@@ -210,6 +211,7 @@ La comanda imprimeix el seu text en català en aquesta versió i accepta una par
 | `roles` | rols configurats i rols que declara Agent Teams, només lectura |
 | `import` | importa tots els rols descoberts amb el nivell suggerit |
 | `import <rol> <nivell>` | importa un sol rol, descobert o un nom vàlid, amb un nivell existent |
+| `team [<perfil>]` | roster enrutat d'un perfil d'Agent Teams, o els perfils llegibles |
 | `gate` | estat del gate de subagents i com canviar-lo |
 | `reset` | descarta les meves sobreescriptures |
 
@@ -262,6 +264,22 @@ Un subagent només rep la ruta si qui crida la passa. Demana la ruta a `subagent
 
 Si `subagent_route` respon `permitted: "unknown"`, consulta `list_subagent_models` abans de delegar explícitament. Si no pots confirmar la ruta, deixa el membre amb el model del pare i digues-ho a l'informe.
 
+## Plans d'Agent Teams
+
+`subagent_team_plan` compila un pla d'Agent Teams a partir d'aquesta taula: cada membre enrutat per rol (o per tipus) amb `provider`, `model` i `reasoning_effort`, el roster i el DAG de feina corrent per a `agent_teams_create({ approval: "required", plan })`, i les tasques de quality gate per a `agent_teams_create_task`. Passa-hi `team` i, o bé `members`, o bé un `profile` llegible.
+
+- El payload de create només porta tasques `work`. Agent Teams accepta un tipus de qualitat només per `create_task`, amb `objective` i `acceptance` i, per a implementation i repair, `verify` i `inScope`; l'eina rebutja una porta sense contracte abans que arribi enlloc.
+- Les tasques de qualitat guarden ids locals a `dependsOn`, `reviewed` i `source`. Després de `create`, un id local és el `seed_id` de la tasca creada, i el seu `task_id` és el que reben les crides de qualitat.
+- Un rol configurat guanya una ruta que el membre del perfil ja declara, i el desacord surt com a `declared-overridden` en lloc d'aplicar-se en silenci. Un membre que res no cobreix rep el mateix suggeriment per paraules clau que la importació de rols, etiquetat `suggested`.
+- El pla sempre és staged. L'eina no aprova mai i no escriu la fila de cap altre plugin; l'aprovació és de l'usuari.
+- `permitted` continua sent `unknown`: comprova `list_subagent_models` abans de delegar.
+
+`GET /api/subagent-routing/teams` retorna la mateixa resposta a `plans`: cada perfil llegible amb els membres enrutats, així el roster és inspeccionable sense model. `/dsh-subagent-routing team <perfil>` ho imprimeix a la comanda.
+
+### Mode poteto
+
+`potetoMode` serveix una segona skill des del mateix proveïdor, `dsh-poteto-mode`: tria el playbook, planifica amb strong, implementa amb flash en unitats verificables, verifica sobre l'artefacte real i revisa amb premium, i després corre Agent Teams com un DAG staged amb una ruta per membre. El mètode adapta el mode poteto de pstack-dsh (MIT, versió de referència 0.2.5); la biblioteca completa de playbooks es queda a pstack, i aquesta skill porta el resum amb routing i la taula activa.
+
 ## Estat
 
 Fets que pots tornar a comprovar en aquest checkout:
@@ -271,8 +289,8 @@ Fets que pots tornar a comprovar en aquest checkout:
 | Versió 0.3.1 | `package.json` |
 | Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.5.1` |
 | CI a cada push i pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test` i una comprovació del tarball sobre `npm pack --dry-run --json` |
-| Sis suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke` i `teams-smoke`; cap no necessita un Harness en marxa |
-| Tarball | `npm pack --dry-run`: 33 fitxers, 1,7 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |
+| Set suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke` i `team-smoke`; cap no necessita un Harness en marxa |
+| Tarball | `npm pack --dry-run`: 35 fitxers, 1,7 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |
 | Exports | `.` a `lib/index.js`, `./client` a `lib/client.js`, `./locale/*.json`, `./icon` a `assets/icon.png`, `./package.json` |
 | Scripts | `check` i `test`, tots dos declarats a `package.json` |
 
@@ -281,8 +299,8 @@ Els comptadors npm de dalt són les xifres de npm: `npm/dw` compta l'última set
 ## Desenvolupament
 
 ```bash
-npm run check        # node --check de lib/index.js, client.js, config.js, store.js, gate.js i teams.js
-npm test             # les sis suites, encadenades
+npm run check        # node --check de lib/index.js, client.js, config.js, store.js, gate.js, teams.js i team.js
+npm test             # les set suites, encadenades
 npm pack --dry-run   # l'artefacte publicat
 ```
 
@@ -294,6 +312,7 @@ Les suites no necessiten cap Harness en marxa ni xarxa:
 - `skill-smoke` demostra que la skill serveix el Markdown del paquet amb el marcador de la taula substituït, i que segueix la configuració.
 - `client-smoke` carrega el bundle de la pàgina amb un carregador de mòduls fals i fixa la insígnia del compositor, el seu menú de tipus i el contracte de registre amb un React fals i un context Cordis fals.
 - `teams-smoke` fixa el lector de només lectura dels rols d'Agent Teams: les tres superfícies de lectura i les seves etiquetes, la normalització, la deduplicació i les raons de descart, i que cap escriptura no arriba mai a la fila d'un altre plugin.
+- `team-smoke` fixa el compilador de plans i el cablejat del host: procedència i deriva de les rutes, la separació entre feina i qualitat, la validació de contractes i del graf, les dues skills d'un sol proveïdor, l'eina de pla registrada i el camp `plans` de la ruta d'equips.
 
 El tarball porta `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` per al bundle i `icon.png` de 384×384 per al catàleg), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` i les nou captures de `docs/images/en/` amb `docs/images/MANIFEST.md`. Una imatge que el README mostra i el tarball no porta és una imatge trencada a la pàgina del plugin.
 
@@ -306,9 +325,11 @@ lib/
   config.js    lògica pura: nivells, tipus, presets, rols, esforços, taula de la skill, verificació
   gate.js      lectura i escriptura del gate de subagents
   teams.js     lector de només lectura dels rols d'Agent Teams
+  team.js      compilador de plans: rutes per membre, DAG de feina, contractes de qualitat
   store.js     sobreescriptures de l'usuari
-  skill.js     proveïdor de la skill, amb la taula generada
-skills/dsh-subagent-driven/  cos de la skill i REFERENCE.md
+  skill.js     proveïdor de les skills: routing, més poteto mode quan està actiu
+skills/dsh-subagent-driven/  cos de la skill de routing i REFERENCE.md
+skills/dsh-poteto-mode/      mètode poteto, servit mentre potetoMode està actiu
 locale/        metadades de visualització (en, ca)
 assets/        icona SVG per al bundle, PNG de 384×384 per al catàleg
 docs/images/en/  les nou captures en directe, llistades a docs/images/MANIFEST.md

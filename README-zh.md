@@ -114,6 +114,7 @@ dsh plugin --profile <配置档> add @aleixrocal/dsh-subagent-routing
 | 各任务类型的预设 | 探索、实现、测试、重构、调试、规划、审查与迁移分别对应哪个级别 |
 | 向 skill、命令和工具提供路由表 | skill、命令与工具是返回该表，还是保持中性 |
 | 在 skill 内生成路由表 | skill 是否在加载时嵌入生成的表 |
+| 提供 poteto 模式 skill | 提供者是否同时列出 `dsh-poteto-mode`，即带路由感知的 poteto 摘要 |
 | 允许写入模型 gate | *Apply to the gate* 能否改动配置档的子代理策略 |
 | 语言 | `Automatic` 跟随 DSH 界面语言；`Catalan` 与 `English` 只强制此页面的文案 |
 
@@ -212,6 +213,7 @@ Agent Teams 声明的角色可以直接导入，不必重新输入。它们以�
 | `roles` | 已配置的角色以及 Agent Teams 声明的角色，只读 |
 | `import` | 导入所有已发现的角色，使用建议级别 |
 | `import <角色> <级别>` | 导入单个角色（已发现的或插件允许的任意名称），使用已存在的级别 |
+| `team [<配置档>]` | Agent Teams 配置档的已路由名册，或可读取的配置档列表 |
 | `gate` | 子代理 gate 的状态以及如何修改 |
 | `reset` | 丢弃我的覆盖 |
 
@@ -264,6 +266,22 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 
 如果 `subagent_route` 返回 `permitted: "unknown"`，在显式委派之前先查 `list_subagent_models`。无法确认路由时，让成员保留父级模型，并在报告中说明。
 
+## Agent Teams 计划
+
+`subagent_team_plan` 根据本表编译一份 Agent Teams 计划：每个成员按角色（或按任务类型）路由，带上 `provider`、`model` 与 `reasoning_effort`，普通工作的名册与 DAG 交给 `agent_teams_create({ approval: "required", plan })`，质量门禁任务交给 `agent_teams_create_task`。传入 `team`，再传 `members` 或一个可读取的 `profile`。
+
+- create 载荷只包含 `work` 任务。Agent Teams 只通过 `create_task` 接受质量类型，且需要 `objective` 与 `acceptance`；implementation 与 repair 还需要 `verify` 与 `inScope`。缺少契约的门禁在到达 Agent Teams 之前就会被拒绝。
+- 质量任务用本地 id 记录在 `dependsOn`、`reviewed` 与 `source`。`create` 之后，本地 id 就是已创建任务的 `seed_id`，其 `task_id` 才是质量调用要用的值。
+- 已配置的角色优先于成员行里已声明的路由，分歧以 `declared-overridden` 报告，而不是静默覆盖。没有任何配置覆盖的成员会得到与角色导入相同的关键词建议，标记为 `suggested`。
+- 计划始终是 staged。工具从不批准，也从不写入其他插件的行；批准由用户完成。
+- `permitted` 仍是 `unknown`：委派前用 `list_subagent_models` 核对。
+
+`GET /api/subagent-routing/teams` 的 `plans` 返回同一份答案：每个可读取的配置档及其已路由成员，因此无需模型即可查看名册。`/dsh-subagent-routing team <配置档>` 会在命令里打印它。
+
+### poteto 模式
+
+`potetoMode` 从同一个提供者提供第二个 skill，`dsh-poteto-mode`：选择 playbook，用 strong 规划，用 flash 以可验证单元实现，在真实产物上验证，用 premium 审查，然后把 Agent Teams 当作带每成员路由的 staged DAG 运行。该方法改编自 pstack-dsh 的 poteto 模式（MIT，参考版本 0.2.5）；完整 playbook 库留在 pstack，这个 skill 只带路由感知的摘要与当前表。
+
 ## 状态
 
 可以在这个 checkout 上重新核对的事实：
@@ -273,8 +291,8 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 | 版本 0.3.1 | `package.json` |
 | 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.5.1` |
 | 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
-| 六个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`，都不需要运行中的 Harness |
-| Tarball | `npm pack --dry-run`：33 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
+| 七个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`、`team-smoke`，都不需要运行中的 Harness |
+| Tarball | `npm pack --dry-run`：35 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
 | 导出 | `.` 指向 `lib/index.js`、`./client` 指向 `lib/client.js`、`./locale/*.json`、`./icon` 指向 `assets/icon.png`、`./package.json` |
 | 脚本 | `check` 与 `test`，二者都在 `package.json` 中声明 |
 
@@ -283,8 +301,8 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 ## 开发
 
 ```bash
-npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js、teams.js 执行 node --check
-npm test             # 六个套件，串联执行
+npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js、teams.js、team.js 执行 node --check
+npm test             # 七个套件，串联执行
 npm pack --dry-run   # 实际发布的产物
 ```
 
@@ -296,6 +314,7 @@ npm pack --dry-run   # 实际发布的产物
 - `skill-smoke` 证明 skill 提供包内 Markdown、替换表标记，并跟随配置。
 - `client-smoke` 通过桩模块加载器载入配置页 bundle，并用伪造的 React 与 Cordis 上下文固定组合区徽标、其类型菜单与注册契约。
 - `teams-smoke` 固定只读的 Agent Teams 角色读取器：三层读取来源及其标签、规范化、去重与跳过原因，以及任何写入都不会落到其他插件的行上。
+- `team-smoke` 固定计划编译器与宿主接线：路由来源与偏差、工作与质量任务的拆分、契约与依赖图的校验、同一提供者的两个 skill、注册的计划工具，以及 teams 路由的 `plans` 字段。
 
 tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `icon.svg` 与目录用的 384×384 `icon.png`）、`cordis.patch.yml`、`README.md`、`README-ca.md`、`README-zh.md`、`CHANGELOG.md`、`LICENSE`，以及 `docs/images/en/` 的九张截图和 `docs/images/MANIFEST.md`。README 展示但 tarball 没有的图片，会在插件详情页显示为破图。
 
@@ -308,9 +327,11 @@ lib/
   config.js    纯逻辑：级别、任务类型、预设、角色、推理强度、skill 表、校验
   gate.js      子代理 gate 的读取与写入
   teams.js     只读的 Agent Teams 角色读取器
+  team.js      计划编译器：每成员路由、工作 DAG、质量门禁契约
   store.js     用户覆盖
-  skill.js     skill 提供者，带生成的表
-skills/dsh-subagent-driven/  skill 正文与 REFERENCE.md
+  skill.js     skill 提供者：路由 skill，启用时再加 poteto 模式
+skills/dsh-subagent-driven/  路由 skill 正文与 REFERENCE.md
+skills/dsh-poteto-mode/      poteto 方法，potetoMode 开启时提供
 locale/        显示元数据（en、ca）
 assets/        bundle 用的 SVG 图标，目录用的 384×384 PNG
 docs/images/en/  九张实时截图，列在 docs/images/MANIFEST.md
