@@ -24,16 +24,28 @@
 
 <p align="center"><b>为每个子代理选择用哪个模型运行，并确认会话允许这么做。</b></p>
 
-`@aleixrocal/dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route` 工具的形式交给 agent，并在 *Settings → Plugins* 下提供配置页面，同时在 Settings 侧边栏有独立入口。
+`@aleixrocal/dsh-subagent-routing` 把模型选择集中在一张表里：八种任务类型、三个级别（`flash`、`strong`、`premium`），以及每个级别的一个推理强度。插件把这张表以 skill、斜杠命令和 `subagent_route`、`subagent_team_plan` 两个工具的形式交给 agent，并在 *Settings → Plugins* 下提供配置页面，同时在 Settings 侧边栏有独立入口。
 
 - `dsh-subagent-driven` skill 携带根据实时配置生成的表，每次 skill 加载时重建。
 - `/dsh-subagent-routing` 输出状态、列出预设、按供应商目录校验路由，并可固定某个级别。
 - `subagent_route` 返回某类任务的级别、`provider/model` 与推理强度。它回答 `permitted: "unknown"`，因为会话授权是另一个问题。
+- `subagent_team_plan` 编译 Agent Teams 计划：为每个成员指定路由，生成工作 DAG 与质量门禁任务；它校验契约，且从不批准计划。
 - 配置页面用于编辑级别、预设、推理强度和开关，并能把整张表写入子代理 gate。
+
+## 文档与开发
+
+| 指南 | 内容 |
+|---|---|
+| [使用](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/usage.md) | 架构与接口、路由配置、Agent Teams 角色与计划、poteto 模式及限制 |
+| [维护](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/maintenance.md) | DSH 兼容性、发布与发布流程、CI 门禁、文件与工作流同步、升级 |
+| [验证](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/verification.md) | 离线、组合、真实运行时与 GUI 检查；临时配置档；测试证明什么、不证明什么 |
+| [开发](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/development.md) | 模块地图、配置流、DSH 0.3 工具契约、客户端插槽、扩展级别/推理强度/任务类型与测试 |
+
+这四份指南是仓库内的英文文档，不包含在 npm tarball 中。[CONTRIBUTING.md](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/CONTRIBUTING.md) 是人工贡献流程；[AGENTS.md](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/AGENTS.md) 是面向 agent 的不变量。
 
 ![已启用路由的配置页面](docs/images/en/settings-panel.png)
 
-<sub>dsh-subagent-routing 0.3.0 在 DeepSeek Harness Web 中的实时截图，界面为英文。*Settings → Plugins → Subagent routing* 已启用路由：三行级别各带模型与推理强度选择器，分别保存为 `low`、`high`、`high`。本 README 用到的每张截图及其内容说明都列在 [docs/images/MANIFEST.md](docs/images/MANIFEST.md) 中。</sub>
+<sub>dsh-subagent-routing 0.6.0 在 DeepSeek Harness 0.3.0-rc.4 Web 中的实时截图，界面为英文。*Settings → Subagent routing* 已启用路由：三行级别各带模型与推理强度选择器，分别保存为 `low`、`high`、`high`。本 README 用到的每张截图及其内容说明都列在 [docs/images/MANIFEST.md](docs/images/MANIFEST.md) 中。</sub>
 
 ## 思考级别
 
@@ -65,7 +77,7 @@ dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-sub
 
 ![已安装插件页面](docs/images/en/plugins-installed.png)
 
-<sub>实时截图，界面为英文：同一宿主的 *Settings → Plugins → Installed plugins*，其中是 Subagent routing 卡片。</sub>
+<sub>实时截图，界面为英文：同一宿主的 *Plugins → Installed plugins*，其中 Subagent routing 行与 AgentTeams 并列显示。</sub>
 
 ### 从 npm
 
@@ -75,7 +87,7 @@ dsh plugin --profile <配置档> add link:C:/Users/<用户>/pluguins_dsh/dsh-sub
 dsh plugin --profile <配置档> add @aleixrocal/dsh-subagent-routing
 ```
 
-要求：DSH 需具备 `skills`、`commands` 与 `webServer` 服务（若有 `tools`，会加入 `subagent_route` 工具），以及 Node ≥ 22。插件没有运行时依赖，也没有构建步骤。
+要求：DeepSeek Harness `0.3.0-rc.4`（manifest 声明 `engines.dsh: "^0.3.0-rc.4"`），具备 `skills`、`commands` 与 `webServer` 服务（若有 `tools`，会加入 `subagent_route` 与 `subagent_team_plan` 两个工具），以及 Node ≥ 22。已针对 Agent Teams `0.1.34` 验证。插件没有运行时依赖，也没有构建步骤。
 
 ## 路由表
 
@@ -123,13 +135,13 @@ dsh plugin --profile <配置档> add @aleixrocal/dsh-subagent-routing
 
 语言随其余配置一起保存（`language`：`auto`、`ca` 或 `en`）。`auto` 跟随页面所绑定的 DSH 界面语言；`ca` 强制使用加泰罗尼亚语原文，`en` 提供面板自带的英文文案，未翻译的字符串回退为加泰罗尼亚语。该选择只影响此页面：命令仍输出加泰罗尼亚语，DSH 其余界面不受影响。选择器一变更页面就重绘；该选择在保存配置时写入。保存值缺失或未知时按 `auto` 读取；POST 中给出其他值会以 `invalid-language` 被拒绝。
 
-同一个页面挂载在四个位置：`plugins.row.config`（Plugins 列表中插件行上的配置）与 `plugins.bundle.config`（bundle 页面）是原有的一对，另有 `settings.plugin.item`（Plugins 列表中的独立卡片）与 `settings.section`（Settings 侧边栏中的独立分区，标签为 *Subagent routing*，与其他分区一起排序）。后两者由 settings shell 惰性声明，因此只有宿主提供 `slots.inject` 时才会注册；既不声明这些插槽、又没有 `slots.inject` 的宿主只失去那个挂载点，页面会在 `window.__dshSubagentRouting` 上公布挂载报告（已挂载、已跳过与失败）。
+同一个页面挂载在三个位置：`plugins.row.config`（Plugins 列表中插件行上的配置）、`plugins.bundle.config`（bundle 页面）与 `settings.section`（Settings 侧边栏中的独立分区，标签为 *Subagent routing*，与其他分区一起排序）。所有槽位挂载都经过 `mountSlot`：当宿主提供 `slots.inject` 时，实际注册会推迟到宿主声明该槽位之后；宿主始终不声明的槽位只是不会渲染。页面在 `window.__dshSubagentRouting` 上公布挂载报告（`mounted`、`skipped`、`failures`）：只要 `inject`（或直接 `register`）接受请求，该界面就记为已挂载；只有 `slots.inject` 或其注册回调抛出异常时才记为 `skipped`；没有 `slots.inject` 时，直接 `register` 失败会记入 `failures`。组合区徽章单独挂载在 `conversation.input.left`。DSH 0.3.0-rc.4 已没有 `settings.plugin.item` 插槽，因此页面不再使用它。
 
 保存会以原子方式替换覆盖文件。如果写入或替换失败，原有内容保留，API 返回错误；页面不会宣称「已保存」。只有 `ENOENT` 会初始化空配置，而读取错误（`EACCES`、`EIO`）、文件位置上是一个目录、无效 JSON，或不是对象的 JSON 值，都会阻止读取与合并，且不会覆盖未知数据。*丢弃我的更改* 会删除该文件；目录可通过 `DSH_SUBAGENT_ROUTING_STATE` 更改。
 
 ![选项与配置档 gate](docs/images/en/settings-options.png)
 
-<sub>实时截图，界面为英文：同一页面滚动到配置档 gate 与选项开关。</sub>
+<sub>实时截图，界面为英文：同一页面上的选项开关与配置档 gate 区块。</sub>
 
 ![按实时目录校验路由](docs/images/en/settings-verification.png)
 
@@ -196,7 +208,7 @@ Agent Teams 声明的角色可以直接导入，不必重新输入。它们以�
 | `import` | 导入所有尚无级别的已发现角色，使用建议级别 |
 | `import <角色> <级别>` | 导入单个角色（已发现的，或插件允许的任意名称），使用已存在的级别 |
 
-`import` 与 `role` 一样通过 `validatePatch` 和 `writeOverrides` 写入：绝不覆盖已有级别的角色，并拒绝本配置不认识的级别（`dangling-level-reference`）。没有可读的行时它会报错，而不是猜测。
+`import` 与 `role` 一样通过 `validatePatch` 和 `writeOverrides` 写入。无参数的批量 `import` 只在角色尚无级别时按建议级别加入，不会改动已有角色；`import <角色> <级别>` 与 `role <名称> <级别>` 会把指定角色设为给定的已存在级别，并可能替换其当前级别。所有形式都会拒绝本配置不认识的级别（`dangling-level-reference`）。没有可读的行时，批量导入会报错，而不是猜测。
 
 配置页面在角色编辑器之后用同样的名单显示一个 *Agent Teams roles* 区块（加泰罗尼亚语界面为 *Rols d'Agent Teams*），并有一行来源说明该行读自哪里、包含哪些配置文件。每个角色要么是草稿中已有的级别（显示 *already defined* 标记，不能在这里编辑），要么是一个默认取建议值的级别下拉框加一个 *Import* 按钮；*Import the suggested* 一次加入所有仍缺的角色，被跳过的角色会连同原因列出。该区块只向草稿添加内容：页面保存时再校验并写入，草稿中已有的角色绝不覆盖。导入不会创建级别——下拉框只提供本草案知道的级别，当建议指向未知级别时回退到这些级别。没有该路由的宿主会隐藏整个区块，页面其余部分照常工作。
 
@@ -290,11 +302,11 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 
 | 事实 | 出处 |
 |---|---|
-| 版本 0.3.1 | `package.json` |
-| 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.5.1` |
+| 版本 0.6.0 | `package.json` |
+| 已发布到 npm | `npm view @aleixrocal/dsh-subagent-routing version` 返回 `0.6.0` |
 | 每次 push 与 pull request 都跑 CI | `.github/workflows/ci.yml`：Node 22、`npm run check`、`npm test`，然后按 `npm pack --dry-run --json` 校验 tarball |
-| 七个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`、`team-smoke`，都不需要运行中的 Harness |
-| Tarball | `npm pack --dry-run`：35 个文件，打包后约 1.7 MB，包含九张截图与 `docs/images/MANIFEST.md` |
+| 八个 smoke 套件 | `npm test`：`config-smoke`、`gate-smoke`、`store-smoke`、`skill-smoke`、`client-smoke`、`teams-smoke`、`team-smoke`、`compat-smoke`，都不需要运行中的 Harness |
+| Tarball | `npm pack --dry-run`：35 个文件，打包后约 1.6 MB，包含九张截图与 `docs/images/MANIFEST.md` |
 | 导出 | `.` 指向 `lib/index.js`、`./client` 指向 `lib/client.js`、`./locale/*.json`、`./icon` 指向 `assets/icon.png`、`./package.json` |
 | 脚本 | `check` 与 `test`，二者都在 `package.json` 中声明 |
 
@@ -304,7 +316,7 @@ Presets: explore=flash implement=flash test=flash refactor=strong debug=strong p
 
 ```bash
 npm run check        # 对 lib/index.js、client.js、config.js、store.js、gate.js、teams.js、team.js 执行 node --check
-npm test             # 七个套件，串联执行
+npm test             # 八个套件，串联执行
 npm pack --dry-run   # 实际发布的产物
 ```
 
@@ -317,6 +329,7 @@ npm pack --dry-run   # 实际发布的产物
 - `client-smoke` 通过桩模块加载器载入配置页 bundle，并用伪造的 React 与 Cordis 上下文固定组合区徽标、其类型菜单与注册契约。
 - `teams-smoke` 固定只读的 Agent Teams 角色读取器：三层读取来源及其标签、规范化、去重与跳过原因，以及任何写入都不会落到其他插件的行上。
 - `team-smoke` 固定计划编译器与宿主接线：路由来源与偏差、工作与质量任务的拆分、契约与依赖图的校验、同一提供者的两个 skill、注册的计划工具，以及 teams 路由的 `plans` 字段。
+- `compat-smoke` 固定 DSH 0.3.0-rc.4 契约：工具的 `ValueSchemaSpec` 编写映射、注册表接受的编译后原始 schema、两个已注册工具及其 renderer、不再含退役注入的客户端 manifest，以及 `engines.dsh`。
 
 tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `icon.svg` 与目录用的 384×384 `icon.png`）、`cordis.patch.yml`、`README.md`、`README-ca.md`、`README-zh.md`、`CHANGELOG.md`、`LICENSE`，以及 `docs/images/en/` 的九张截图和 `docs/images/MANIFEST.md`。README 展示但 tarball 没有的图片，会在插件详情页显示为破图。
 
@@ -324,8 +337,8 @@ tarball 会带上 `lib/`、`skills/`、`locale/`、`assets/`（bundle 用的 `ic
 
 ```text
 lib/
-  index.js     宿主：skill、命令、页面 API 与 subagent_route 工具
-  client.js    配置页面（plugins.row.config、plugins.bundle.config、settings.plugin.item 与 settings.section 插槽）、面板语言、组合区徽标与菜单
+  index.js     宿主：skill、命令、页面 API 与 subagent_route、subagent_team_plan 工具
+  client.js    配置页面（plugins.row.config、plugins.bundle.config 与 settings.section 插槽）、面板语言、组合区徽标与菜单
   config.js    纯逻辑：级别、任务类型、预设、角色、推理强度、skill 表、校验
   gate.js      子代理 gate 的读取与写入
   teams.js     只读的 Agent Teams 角色读取器
