@@ -599,7 +599,7 @@ assert.notEqual(renderOnce(sessionComponent, propsWithSessions("real")), null, "
   }
 }
 
-// --- Host generations: inject is optional, silence is not -------------------
+// --- Slot registration: the four current mounts, no retired slot ------------
 
 /** Read the capability report the bundle exposes for diagnostics. */
 const slotReport = composerOccupant().Component.test.slotReport;
@@ -621,39 +621,33 @@ function bareContext(slots) {
 }
 
 {
-  // The inject-capable Host gets five mounts: the composer plus the four page
-  // placements; only that path may add the Plugins-list card and the Settings
-  // section, and slotReport has to agree with what actually registered.
+  // DSH 0.3.0-rc.4 gets four mounts: the composer badge plus the plugin row,
+  // bundle page and Settings section. `settings.plugin.item` is retired and
+  // must never be injected or registered again.
   resetSlotReport();
   const { injected, registered } = composerOccupant();
   const row = registered.find((entry) => entry.options.name === "plugins.row.config");
   const bundle = registered.find((entry) => entry.options.name === "plugins.bundle.config");
-  assert.ok(row && bundle, "the legacy row and bundle pages keep mounting");
+  assert.ok(row && bundle, "the row and bundle pages mount");
   assert.equal(row.options.key, "@aleixrocal/dsh-subagent-routing#dsh-subagent-routing");
   assert.equal(bundle.options.key, "@aleixrocal/dsh-subagent-routing");
-  assert.ok(injected.includes("settings.plugin.item"), "the Plugins-list card is injected");
-  const card = registered.find((entry) => entry.options.name === "settings.plugin.item");
-  assert.ok(card, "the Plugins-list card is registered when slots.inject exists");
-  assert.equal(card.options.id, "dsh-subagent-routing", "card id");
-  assert.equal(card.options.key, "dsh-subagent-routing", "card key");
-  assert.equal(card.options.order, 40, "card order");
-  assert.equal(typeof card.Component, "function", "the card mounts the configuration page");
+  assert.ok(!injected.includes("settings.plugin.item"), "the retired Plugins-list card is not injected");
+  assert.ok(!registered.some((entry) => entry.options.name === "settings.plugin.item"), "no retired slot is registered");
   assert.ok(injected.includes("settings.section"), "the Settings section is injected");
   const section = registered.find((entry) => entry.options.name === "settings.section");
-  assert.ok(section, "the Settings section is registered when slots.inject exists");
+  assert.ok(section, "the Settings section is registered");
   assert.equal(section.options.id, "subagent-routing", "section id");
   assert.equal(section.options.order, 60, "section order");
   assert.equal(section.options.locale, "subagentRouting", "section locale");
   assert.equal(section.options.label(), "Routing de subagents", "section label goes through the dictionary");
   assert.equal(typeof section.Component, "function", "the section mounts the configuration page");
-  assert.equal(registered.length, 5, "the composer plus the four page placements");
+  assert.equal(registered.length, 4, "the composer plus the three page placements");
   assert.deepEqual(slotReport.mounted, [
     "conversation.input.left",
     "plugins.row.config",
     "plugins.bundle.config",
-    "settings.plugin.item",
     "settings.section",
-  ], "slotReport lists the five live mounts");
+  ], "slotReport lists the four live mounts");
   assert.deepEqual(slotReport.skipped, [], "nothing is skipped when the Host can inject");
   assert.deepEqual(slotReport.failures, []);
   assert.equal(slotReport.register, true);
@@ -662,8 +656,8 @@ function bareContext(slots) {
 
 
 {
-  // The Host this machine runs first (dsh 0.2.1-rc.2) exposes slots.register
-  // and no slots.inject. The client must still mount, not no-op.
+  // A register-only slots service still gets a direct registration instead of
+  // losing the surface; the fallback is not a supported DSH generation claim.
   resetSlotReport();
   const mounted = [];
   const warnings = [];
@@ -677,8 +671,8 @@ function bareContext(slots) {
     console.warn = originalWarn;
   }
   const names = mounted.map((row) => row.options.name);
-  assert.deepEqual(names, ["conversation.input.left", "plugins.row.config", "plugins.bundle.config"], "all three surfaces register without ctx.slots.inject");
-  assert.ok(!names.some((name) => name.startsWith("settings.")), "the two new placements need slots.inject, so the inject-less Host skips them");
+  assert.deepEqual(names, ["conversation.input.left", "plugins.row.config", "plugins.bundle.config", "settings.section"], "all four surfaces register without ctx.slots.inject");
+  assert.ok(!names.includes("settings.plugin.item"), "the retired slot is not part of the fallback either");
   assert.equal(mounted.find((row) => row.options.name === "plugins.row.config").options.key, "@aleixrocal/dsh-subagent-routing#dsh-subagent-routing", "the row page keeps the <package>#<row id> key");
   assert.deepEqual(warnings, [], "a working fallback warns about nothing");
   assert.equal(slotReport.register, true, "the report sees the register API");
@@ -687,7 +681,7 @@ function bareContext(slots) {
 }
 
 {
-  // No slots service at all: three surfaces, three warnings, no throw.
+  // No slots service at all: four surfaces, four warnings, no throw.
   resetSlotReport();
   const warnings = [];
   const originalWarn = console.warn;
@@ -697,11 +691,11 @@ function bareContext(slots) {
   } finally {
     console.warn = originalWarn;
   }
-  assert.equal(warnings.length, 3, "every surface that cannot mount says so once");
+  assert.equal(warnings.length, 4, "every surface that cannot mount says so once");
   assert.ok(warnings.every((line) => line.startsWith("[dsh-subagent-routing] ")), "the warning names the plugin");
   assert.ok(warnings[0].includes("ctx.slots.register"), "the warning names the API it needs");
   assert.equal(slotReport.register, false);
-  assert.equal(slotReport.failures.length, 3, "the failures stay addressable");
+  assert.equal(slotReport.failures.length, 4, "the failures stay addressable");
 }
 
 {
@@ -718,7 +712,7 @@ function bareContext(slots) {
   } finally {
     console.warn = originalWarn;
   }
-  assert.equal(warnings.length, 3, "each rejected registration is reported");
+  assert.equal(warnings.length, 4, "each rejected registration is reported");
   assert.ok(warnings[0].includes("no ctx.slots.inject"), "the warning says which generation of API was missing");
   assert.ok(warnings[0].includes("unknown slot"), "the Host's own reason travels with it");
 }

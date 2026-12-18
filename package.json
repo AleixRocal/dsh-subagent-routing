@@ -35,18 +35,16 @@
     },
     "client": {
       "platform": "web",
-      "immediately": true,
-      "inject": [
-        "@deepseek-ai/dsh-client-ui-settings-plugins"
-      ]
+      "immediately": true
     }
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.4"
   },
   "scripts": {
     "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/config.js && node --check lib/store.js && node --check lib/gate.js && node --check lib/teams.js && node --check lib/team.js",
-    "test": "node test/config-smoke.mjs && node test/gate-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs && node test/client-smoke.mjs && node test/teams-smoke.mjs && node test/team-smoke.mjs"
+    "test": "node test/config-smoke.mjs && node test/gate-smoke.mjs && node test/store-smoke.mjs && node test/skill-smoke.mjs && node test/client-smoke.mjs && node test/teams-smoke.mjs && node test/team-smoke.mjs && node test/compat-smoke.mjs"
   },
   "repository": {
     "type": "git",
