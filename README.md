@@ -302,8 +302,8 @@ Facts you can re-run on this checkout:
 
 | Fact | Where it comes from |
 |---|---|
-| Version 0.6.0 | `package.json` |
-| Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.6.0` |
+| Version 0.6.1 | `package.json` |
+| Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.6.1` |
 | CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
 | Eight smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`, `team-smoke`, `compat-smoke`; none needs a running Harness |
 | Tarball | `npm pack --dry-run`: 35 files, 1.6 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |

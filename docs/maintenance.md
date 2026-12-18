@@ -9,12 +9,12 @@ those sources without replacing them.
 
 ## Current state
 
-- The package version in [package.json](../package.json) is `0.6.0`;
-  `@aleixrocal/dsh-subagent-routing@0.6.0` is the version published on npm.
+- The package version in [package.json](../package.json) is `0.6.1`;
+  `@aleixrocal/dsh-subagent-routing@0.6.1` is the version published on npm.
 - The compatibility repair for DeepSeek Harness 0.3.0-rc.4 and Agent Teams
-  0.1.34 is recorded under `## [Unreleased]` in
-  [CHANGELOG.md](../CHANGELOG.md). It is not a new version, tag or publication
-  by itself; a release still needs the normal version bump and tag below.
+  0.1.34 shipped as `0.6.1` on 2026-12-18, with its notes under
+  `## [0.6.1]` in [CHANGELOG.md](../CHANGELOG.md). New unreleased work goes
+  under `## [Unreleased]`.
 - There are no runtime npm dependencies and no build step. The published
   tarball currently contains 35 files; the four guides under `docs/*.md` are
   repository documentation and are intentionally outside it.

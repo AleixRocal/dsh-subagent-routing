@@ -161,7 +161,7 @@ changes.
 
 ## Releasing (maintainer)
 
-Version `0.6.0` is the version currently published on npm; new unreleased work is
+Version `0.6.1` is the version currently published on npm; new unreleased work is
 listed under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Releases are
 tagged, not published from a branch: move the notes to a dated version section,
 bump `package.json`, commit, and push a `v<version>` tag whose number equals

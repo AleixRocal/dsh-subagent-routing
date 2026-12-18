@@ -6,15 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-18
+
+### Added
+
+- **Documentation guides**: English guides for usage, maintenance, verification and development under `docs/`, linked from the three READMEs.
+- `compat-smoke` regression suite for the tool authoring/registration contract, manifest, client composition and `engines.dsh`.
+
+### Changed
+
+- **Live README captures**: refreshed all nine reader images from the repaired plugin on DeepSeek Harness 0.3.0-rc.4, with the `MANIFEST.md`, capture recipe and step scripts updated.
+- **Documentation accuracy**: aligned the release, verification and development guides with the current plugin, including the real slot mount-report behaviour and role-import semantics.
+
 ### Fixed
 
 - **DSH 0.3.0-rc.4 tool contract**: `subagent_route` and `subagent_team_plan` are now authored through DSH's `defineTool` with `ValueSchemaSpec` parameter maps and object output schemas, then registered as compiled definitions. The old raw JSON Schema parameters and the `type: ["string", "null"]` output rejected registration on 0.3.0-rc.4, leaving both tools absent; both now register and execute with the same routing, `permitted: "unknown"`, reasoning effort and plan validation behavior.
 - **Client manifest and slots**: removed the absent `@deepseek-ai/dsh-client-ui-settings-plugins` injection and the retired `settings.plugin.item` mount. The page mounts in `plugins.row.config`, `plugins.bundle.config` and `settings.section`; the composer badge stays in `conversation.input.left`.
 - **Verified runtime declaration**: `engines.dsh: "^0.3.0-rc.4"` declares the DSH line the plugin supports, and the READMEs, `AGENTS.md` and tests describe only the current surfaces.
-
-### Added
-
-- `compat-smoke` regression suite for the tool authoring/registration contract, manifest, client composition and `engines.dsh`.
 
 ## [0.6.0] - 2026-12-04
 

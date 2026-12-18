@@ -6,11 +6,11 @@
 > i queden fora de l'abast del treball de preparació. Cada comanda d'aquí és una proposta
 > que l'usuari aprova i executa quan ho decideixi.
 >
-> **Estat a 2026-12-18:** l'última versió publicada a npm és `0.6.0`; la reparació
-> de compatibilitat amb DeepSeek Harness 0.3.0-rc.4 i Agent Teams 0.1.34 és a
-> `## [Unreleased]` del `CHANGELOG.md`, pendent de bump, commit, tag i publicació.
-> El tarball actual té 35 fitxers. Per a la via normal de release, §8 i
-> `CONTRIBUTING.md`; la guia de manteniment és `docs/maintenance.md`.
+> **Estat a 2026-12-18:** l'última versió publicada a npm és `0.6.1`, que inclou
+> la reparació de compatibilitat amb DeepSeek Harness 0.3.0-rc.4 i Agent Teams
+> 0.1.34 (notes a `## [0.6.1]` del `CHANGELOG.md`). El tarball actual té 35
+> fitxers. Per a la via normal de release, §8 i `CONTRIBUTING.md`; la guia de
+> manteniment és `docs/maintenance.md`.
 
 Fonts de veritat: `docs/research/market-publishing.md` (recerca de la via de publicació)
 i els `contributing.md` d'awesome-dsh-plugin. Quan aquest runbook contradigui la
@@ -54,7 +54,7 @@ npm pack --dry-run --json
 ```
 
 El tarball ha de llistar **35 fitxers** (verificat amb `npm pack --dry-run --json`
-el 2026-12-18, versió 0.6.0):
+el 2026-12-18, versió 0.6.1):
 
 - `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
 - `lib/` (index, client, config, gate, teams, store, skill, team)
@@ -104,10 +104,10 @@ publicar; no s'ha de publicar amb el gate del tarball fallant.
 ## 4. Publicació manual a npm (recuperació; requereix confirmació explícita de l'usuari)
 
 ```bash
-# 1. Comprova la identitat i la versió. L'última publicada és 0.6.0; el número
+# 1. Comprova la identitat i la versió. L'última publicada és 0.6.1; el número
 #    següent encara no existeix i ha de coincidir amb package.json i el tag.
 npm whoami
-npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.6.0 abans de publicar la propera versió
+npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.6.1 abans de publicar la propera versió
 
 # 2. Verifica el tarball una última vegada
 npm pack --dry-run --json
@@ -125,9 +125,8 @@ curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/@aleixrocal%2F
 Notes:
 
 - Aquesta via manual és només una recuperació si el workflow de tag (§8) no es
-  pot executar; la via normal des de `0.6.0` és etiquetar i deixar publicar
-  `release.yml`. Tampoc no cal publicar la reparació actual fins que l'usuari
-  decideixi fer el bump de versió.
+  pot executar; la via normal des de `0.6.1` és etiquetar i deixar publicar
+  `release.yml`. La `0.6.1` ja inclou la reparació de compatibilitat actual.
 - El paquet és **scoped** i `publishConfig.access` és `public` a `package.json`; `--access public` és redundant però explícit.
 - `private` és `false` a `package.json`; sense això npm refusaria publicar.
 - `repository` és a `package.json` (necessari perquè les imatges relatives del README es renderitzin a npmjs.com).
@@ -241,7 +240,7 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
 ### 6.1 npm
 
 ```bash
-npm view @aleixrocal/dsh-subagent-routing version          # 0.6.0 (o la versió publicada)
+npm view @aleixrocal/dsh-subagent-routing version          # 0.6.1 (o la versió publicada)
 npm view @aleixrocal/dsh-subagent-routing repository.url   # git+https://github.com/AleixRocal/dsh-subagent-routing.git
 curl -s https://registry.npmjs.org/@aleixrocal%2Fdsh-subagent-routing | head -c 200
 ```
@@ -289,7 +288,7 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 
 La via normal és el workflow `.github/workflows/release.yml`, que publica sol en
 empènyer un tag, sense cap token de llarga durada (OIDC / trusted publishing).
-La `0.6.0` ja és publicada; per a una versió nova, mou les notes de
+La `0.6.1` ja és publicada; per a una versió nova, mou les notes de
 `## [Unreleased]` a una secció datada, puja `version` a `package.json`, fes el
 commit i crea el tag `v<version>` que coincideixi exactament. La publicació
 manual de §4 queda com a recuperació.

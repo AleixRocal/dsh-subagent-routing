@@ -82,7 +82,7 @@ New-Item -ItemType Directory -Force -Path $env:DSH_HOME, $env:DSH_SUBAGENT_ROUTI
 
 # Build the candidate tarball in the repository and install it into a disposable profile.
 npm pack --pack-destination $tmp
-dsh plugin --profile verify add (Join-Path $tmp "aleixrocal-dsh-subagent-routing-0.6.0.tgz")
+dsh plugin --profile verify add (Join-Path $tmp "aleixrocal-dsh-subagent-routing-0.6.1.tgz")
 dsh --profile verify --no-open --port 0
 ```
 
