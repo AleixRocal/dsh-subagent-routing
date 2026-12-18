@@ -1,0 +1,98 @@
+[
+ {
+  "locale": "en-US"
+ },
+ {
+  "goto": "http://127.0.0.1:<port>/?token=<token>",
+  "wait": 8000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Continue|Got it)$/i.test((x.textContent||'').trim()));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "account",
+  "eval": "(()=>{const b=document.querySelector('button[aria-label=\"Account menu\"]');if(!b)return 'no-account';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "settings",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=menuitem]')].find(x=>/^Settings/.test((x.innerText||'').trim()));if(!b)return 'no-settings';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "label": "routing",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Subagent routing');if(!b)return 'no-tab';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 2200
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "scroll-efforts",
+  "eval": "(()=>{const b=[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^ROUTES PER LEVEL/.test((x.innerText||'').trim()));if(!b)return 'no-block';b.scrollIntoView({block:'start'});return 'ok'})()"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "shot": "docs/images/en/settings-efforts.png"
+ },
+ {
+  "label": "crop-presets",
+  "shotExprUnion": [
+   "[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^PRESETS PER TASK KIND/.test((x.innerText||'').trim()))"
+  ],
+  "file": "docs/images/en/settings-presets.png",
+  "scale": 2,
+  "pad": 16
+ },
+ {
+  "label": "crop-options-gate",
+  "shotExprUnion": [
+   "[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^OPTIONS/.test((x.innerText||'').trim()))",
+   "[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^PROFILE GATE/.test((x.innerText||'').trim()))"
+  ],
+  "file": "docs/images/en/settings-options.png",
+  "scale": 2,
+  "pad": 16
+ },
+ {
+  "label": "crop-verification",
+  "shotExprUnion": [
+   "[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^VERIFICATION/.test((x.innerText||'').trim()))"
+  ],
+  "file": "docs/images/en/settings-verification.png",
+  "scale": 2,
+  "pad": 16
+ },
+ {
+  "label": "crop-gate",
+  "shotExprUnion": [
+   "[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^PROFILE GATE/.test((x.innerText||'').trim()))"
+  ],
+  "file": "docs/images/en/gate-read.png",
+  "scale": 2,
+  "pad": 16
+ },
+ {
+  "label": "gate-text",
+  "eval": "JSON.stringify({gate:[...document.querySelectorAll('.sr-page > .sr-block')].find(x=>/^PROFILE GATE/.test((x.innerText||'').trim()))?.innerText})"
+ }
+]

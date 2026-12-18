@@ -1,0 +1,65 @@
+[
+ {
+  "locale": "en-US"
+ },
+ {
+  "goto": "http://127.0.0.1:<port>/?token=<token>",
+  "wait": 8000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Continue|Got it)$/i.test((x.textContent||'').trim()));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "account",
+  "eval": "(()=>{const b=document.querySelector('button[aria-label=\"Account menu\"]');if(!b)return 'no-account';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "settings",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button,[role=menuitem]')].find(x=>/^Settings/.test((x.innerText||'').trim()));if(!b)return 'no-settings';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "label": "routing",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Subagent routing');if(!b)return 'no-tab';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 2200
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "top",
+  "eval": "(()=>{const p=document.querySelector('.sr-page');if(!p)return 'no-page';let sc=p;while(sc&&!(/(auto|scroll)/.test(getComputedStyle(sc).overflowY)&&sc.scrollHeight>sc.clientHeight+10))sc=sc.parentElement;if(sc)sc.scrollTop=0;return sc?'ok':'no-scroller'})()"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "label": "readback",
+  "eval": "(async()=>{const j=await (await fetch('/api/subagent-routing/config')).json();return JSON.stringify({enabled:j.config.enabled,manageGate:j.config.manageGate,manageTeams:j.config.manageTeams,levels:j.config.levels,presets:j.config.presets,roles:j.config.roles,efforts:j.config.efforts,gate:j.gate,gateSource:j.gateSource})})()"
+ },
+ {
+  "label": "dom",
+  "eval": "JSON.stringify({heading:document.querySelector('.sr-page h2,.sr-page .sr-title')?.innerText||document.querySelector('.sr-head')?.innerText,slots:window.__dshSubagentRouting,scrollables:[...document.querySelectorAll('*')].filter(e=>{const s=getComputedStyle(e);return (s.overflowY==='auto'||s.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+10}).length})"
+ },
+ {
+  "shot": "docs/images/en/settings-panel.png"
+ }
+]
