@@ -10,11 +10,12 @@ A DSH plugin with two halves and one source of truth:
 - `lib/index.js` — the host half: registers the `dsh-subagent-driven` skill provider,
   the `/dsh-subagent-routing` command, the three JSON routes
   (`/api/subagent-routing/config`, `/api/subagent-routing/catalog`,
-  `/api/subagent-routing/teams`) and the `subagent_route` tool.
-- `lib/client.js` — the web half: the settings page mounted in four slots
-  (`plugins.row.config`, `plugins.bundle.config`, `settings.plugin.item`,
-  `settings.section`), with a language selector for its own copy (`auto`/`ca`/`en`),
-  plus the composer badge and its kind menu.
+  `/api/subagent-routing/teams`), the `subagent_route` tool and the
+  `subagent_team_plan` tool.
+- `lib/client.js` — the web half: the settings page mounted in three slots
+  (`plugins.row.config`, `plugins.bundle.config`, `settings.section`), with a
+  language selector for its own copy (`auto`/`ca`/`en`), plus the composer badge
+  mounted in `conversation.input.left` and its kind menu.
 - `lib/config.js` — the pure decision layer both halves and the skill text agree on.
 
 Every surface answers from the same configuration: the row declared in
@@ -26,8 +27,8 @@ Every surface answers from the same configuration: the row declared in
 
 | File | Role |
 |---|---|
-| `lib/index.js` | Manifest exports (`name`, `inject`, `Config`), command, HTTP routes, tool, catalog read, `apply()`. |
-| `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Registers the page in four slots: the legacy `plugins.row.config`/`plugins.bundle.config` pair and the lazily declared `settings.plugin.item`/`settings.section`, mounted only with `slots.inject` and recorded as skipped (not failed) when the host does not declare them. Duplicates `LEVELS`, `KINDS`, `LANGUAGES` and the name/route regexes — keep the copies in step with `lib/config.js`. |
+| `lib/index.js` | Manifest exports (`name`, `inject`, `Config`), command, HTTP routes, both tools (`defineTool` options over ValueSchemaSpec maps), catalog read, `apply()`. |
+| `lib/client.js` | The whole UI, loaded through `window.__ModuleLoader__.load`. Registers the page in three slots (`plugins.row.config`, `plugins.bundle.config`, `settings.section`) and the badge in `conversation.input.left`. With `slots.inject`, `mountSlot` defers `register` until the host declares the slot and records `mounted` as soon as `inject` accepts it; `skipped` is recorded only when `inject` or its registration callback throws. Without `slots.inject`, a direct `register` failure is recorded under `failures`; a slot the host never declares is not detected as skipped. `settings.plugin.item` is retired by DSH and is not targeted. Duplicates `LEVELS`, `KINDS`, `LANGUAGES` and the name/route regexes — keep the copies in step with `lib/config.js`. |
 | `lib/config.js` | Levels, kinds, presets, roles, efforts, `language`, `normalizeConfig`, `normalizeLanguage`, `mergeOverrides`, `validatePatch`, `buildSkillTable`, `verifyRoutes`, `allowedRoutes`. Pure: no services, no filesystem, no clock. |
 | `lib/gate.js` | Reads the subagent model-selection gate through four surfaces; writes it only through the config editor. |
 | `lib/teams.js` | Reads the roles the `agent-teams` row declares (`profiles.<name>.members[].role`) through settings, the config editor and the loader tree, and with `manageTeams` writes routed members back through that editor. Findings feed the `roles`/`import` verbs, `GET /api/subagent-routing/teams` and the page block. |
@@ -36,7 +37,9 @@ Every surface answers from the same configuration: the row declared in
 | `lib/skill.js` | Skill provider; injects the generated table at the `<!-- ROUTING_TABLE -->` marker in `skills/dsh-subagent-driven/SKILL.md`, and lists `skills/dsh-poteto-mode/SKILL.md` as a second skill while `potetoMode` is on. |
 | `cordis.patch.yml` | Loader row and the deployment defaults. Editing it is never required to change routing. |
 | `package.json` | Manifest (`dsh` block), `exports`, `files`, `check`/`test` scripts. |
-| `test/*.mjs` | Seven smoke suites; they need no Harness. |
+| `test/*.mjs` | Eight smoke suites; they need no Harness. |
+| `docs/usage.md`, `docs/maintenance.md`, `docs/verification.md`, `docs/development.md` | English guides for using, maintaining, verifying and changing the plugin. Repository documentation only: they are outside `files` and the npm tarball. This file remains the source of truth for invariants. |
+| `docs/release/publish.md`, `CONTRIBUTING.md` | Release/publication runbook and human contribution workflow. |
 
 ## Invariants
 
@@ -45,7 +48,16 @@ Every surface answers from the same configuration: the row declared in
 `package.json` is the contract with the host loader. Do not reshape these:
 
 - `dsh.manifestVersion: 1`, `dsh.bundle.patch: "./cordis.patch.yml"`.
-- `dsh.client: { platform: "web", immediately: true, inject: ["@deepseek-ai/dsh-client-ui-settings-plugins"] }`.
+- `dsh.client: { platform: "web", immediately: true }`; no client package is
+  injected because the bundle only uses the baseline React and the slots/locale
+  services. The removed `dsh-client-ui-settings-plugins` package must not return.
+- `engines.dsh: "^0.3.0-rc.4"` declares the DSH line this plugin is verified on
+  (0.3.0-rc.4 and later 0.3.x); do not widen it to versions that are not tested.
+- Tools are authored with DSH's `defineTool` contract: `parameters` is the
+  implicit `ValueSchemaSpec` property map with `required: true` on mandatory
+  properties, and `output.schema` is a `ValueSchemaSpec` object (not the old
+  JSON Schema root with `required` arrays or `type` unions). The host compiles
+  both and validates arguments and output.
 - `lib/client.js` registers through `window.__ModuleLoader__.load` with `id` set
   to the resolved package name `@aleixrocal/dsh-subagent-routing`, because the host
   keys the boot graph by that name. A short id leaves the bundle unregistered and
@@ -143,10 +155,13 @@ empty lists, and the command and the page say so; an absent roster is never fill
 with plausible names. The four skip reasons (`empty-role`, `invalid-name`,
 `reserved-name`, `builtin-collision`) are reported, never imported.
 
-Importing adds to the page draft, and the existing save validates and writes this
-plugin's own `roles` through `validatePatch`/`writeOverrides`; `import <role> <level>`
-accepts a name Agent Teams does not declare only because it is an explicit plugin name
-that the same validation still checks.
+Importing from the page block or with the bulk `import` command adds only roles that
+have no level yet and leaves existing roles untouched; saving the page validates and
+writes this plugin's own `roles` through `validatePatch`/`writeOverrides`. The
+explicit `import <role> <level>` and `role <name> <level>` forms set that role's
+level directly and may replace its current level; `import <role> <level>` accepts a
+name Agent Teams does not declare only because it is an explicit plugin name that
+the same validation still checks.
 
 The one write this plugin may make into that row is the opt-in member route.
 `manageTeams` (default off) allows `team apply <profile>` and `POST
@@ -198,12 +213,12 @@ Route provenance is part of the answer (`role`, `kind`, `declared`, `suggested`,
 ## The gate: commands to run before you report
 
 ```bash
-npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js, team.js
-npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke, teams-smoke, team-smoke
+npm run check        # node --check on lib/index.js, client.js, config.js, store.js, gate.js, teams.js, team.js (seven of the eight lib modules; lib/skill.js is not in the script)
+npm test             # config-smoke, gate-smoke, store-smoke, skill-smoke, client-smoke, teams-smoke, team-smoke, compat-smoke
 npm pack --dry-run   # the published artifact: file list, nothing missing, nothing dev-only
 ```
 
-`npm test` is the seven `node test/*-smoke.mjs` suites chained; one alone runs with
+`npm test` is the eight `node test/*-smoke.mjs` suites chained; one alone runs with
 `node test/gate-smoke.mjs`. CI runs the same three plus a tarball assertion that
 `lib/`, `assets/`, `skills/`, `locale/`, `docs/images/`, `cordis.patch.yml` and the
 root documents are all inside and that `test/`, `.github/` and

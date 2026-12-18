@@ -1,0 +1,69 @@
+[
+ {
+  "locale": "en-US"
+ },
+ {
+  "goto": "http://127.0.0.1:<port>/?token=<token>",
+  "wait": 8000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Continue|Got it)$/i.test((x.textContent||'').trim()));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "label": "newsession",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^New Session/i.test((x.innerText||'').trim()));if(!b)return 'no-new-session';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "label": "focus",
+  "eval": "(()=>{const ed=document.querySelector('[contenteditable=true],textarea');if(!ed)return 'no-editor';ed.focus();ed.click();return 'focused'})()"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "type": "hola",
+  "wait": 400
+ },
+ {
+  "press": "Enter",
+  "wait": 1200
+ },
+ {
+  "wait": 9000
+ },
+ {
+  "label": "badge",
+  "eval": "JSON.stringify({n:document.querySelectorAll('.sr-ind').length,status:document.querySelector('.sr-ind')?.getAttribute('data-subagent-routing'),label:document.querySelector('.sr-ind-btn')?.getAttribute('aria-label'),title:document.title})"
+ },
+ {
+  "shot": "docs/images/en/composer-badge.png"
+ },
+ {
+  "label": "open",
+  "eval": "(()=>{const b=document.querySelector('.sr-ind-btn');if(!b)return 'no-badge';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 1400
+ },
+ {
+  "label": "menurows",
+  "eval": "JSON.stringify({menu:document.querySelectorAll('.sr-menu').length,rows:document.querySelectorAll('.sr-menu-row').length,kinds:[...document.querySelectorAll('.sr-menu-row')].map(r=>r.getAttribute('data-kind')),first:[...document.querySelectorAll('.sr-menu-row')].slice(0,8).map(r=>(r.querySelector('.sr-menu-kind')?.innerText||'')+' '+(r.querySelector('.sr-menu-route')?.innerText||''))})"
+ },
+ {
+  "shot": "docs/images/en/composer-menu.png"
+ }
+]

@@ -22,16 +22,28 @@
 
 <p align="center"><b>Tria amb quin model corre cada subagent, i comprova que la sessió ho permet.</b></p>
 
-`@aleixrocal/dsh-subagent-routing` manté l'elecció de model en una sola taula: vuit tipus de tasca, tres nivells (`flash`, `strong`, `premium`) i un esforç de raonament per nivell. El plugin serveix aquesta taula a l'agent com a skill, com a comanda i com a eina `subagent_route`, i ofereix una pàgina de configuració a *Settings → Plugins*, i una entrada pròpia a la barra lateral de Settings, per editar-la.
+`@aleixrocal/dsh-subagent-routing` manté l'elecció de model en una sola taula: vuit tipus de tasca, tres nivells (`flash`, `strong`, `premium`) i un esforç de raonament per nivell. El plugin serveix aquesta taula a l'agent com a skill, com a comanda i com a eines `subagent_route` i `subagent_team_plan`, i ofereix una pàgina de configuració a *Settings → Plugins*, i una entrada pròpia a la barra lateral de Settings, per editar-la.
 
 - La skill `dsh-subagent-driven` porta la taula generada des de la configuració viva, reconstruïda cada vegada que la skill es carrega.
 - `/dsh-subagent-routing` mostra l'estat, llista els presets, verifica les rutes contra el catàleg del proveïdor i fixa un nivell.
 - `subagent_route` retorna el nivell, el `provider/model` i l'esforç d'un tipus de tasca. Respon `permitted: "unknown"` perquè l'autorització de sessió és una altra pregunta.
+- `subagent_team_plan` compila un pla d'Agent Teams amb una ruta per membre, un DAG de feina i tasques de quality gate; valida els contractes i no l'aprova mai.
 - La pàgina de configuració edita els nivells, els presets, els esforços i els interruptors, i pot escriure la taula completa al gate de subagents.
+
+## Documentació i desenvolupament
+
+| Guia | Què cobreix |
+|---|---|
+| [Ús](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/usage.md) | Arquitectura i superfícies, configuració del routing, rols i plans d'Agent Teams, poteto mode i límits |
+| [Manteniment](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/maintenance.md) | Compatibilitat amb DSH, publicació i release, el gate de CI, sincronització de fitxers i fluxos de treball, actualitzacions |
+| [Verificació](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/verification.md) | Comprovacions offline, de composició, de runtime real i de GUI; perfils temporals; què proven els tests i què no |
+| [Desenvolupament](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/docs/development.md) | Mapa de mòduls, flux de configuració, contracte d'eines de DSH 0.3, slots del client, afegir nivells/esforços/tipus i proves |
+
+Aquestes quatre guies són documentació en anglès del repositori i no formen part del tarball de npm. [CONTRIBUTING.md](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/CONTRIBUTING.md) és el flux humà; [AGENTS.md](https://github.com/AleixRocal/dsh-subagent-routing/blob/main/AGENTS.md) conté les invariants per a agents.
 
 ![Pàgina de configuració amb el routing activat](docs/images/en/settings-panel.png)
 
-<sub>Captura en directe de dsh-subagent-routing 0.3.0 a DeepSeek Harness Web, amb la interfície en anglès. *Settings → Plugins → Subagent routing* amb el routing activat: les tres files de nivell amb els selectors de model i d'esforç de raonament, desades com a `low`, `high` i `high`. Totes les captures d'aquest README surten, amb què mostra cadascuna, a [docs/images/MANIFEST.md](docs/images/MANIFEST.md).</sub>
+<sub>Captura en directe de dsh-subagent-routing 0.6.0 a DeepSeek Harness 0.3.0-rc.4 Web, amb la interfície en anglès. *Settings → Subagent routing* amb el routing activat: les tres files de nivell amb els selectors de model i d'esforç de raonament, desades com a `low`, `high` i `high`. Totes les captures d'aquest README surten, amb què mostra cadascuna, a [docs/images/MANIFEST.md](docs/images/MANIFEST.md).</sub>
 
 ## Nivell de pensament
 
@@ -63,7 +75,7 @@ dsh plugin --profile <perfil> add link:C:/Users/<usuari>/pluguins_dsh/dsh-subage
 
 ![Pàgina de plugins instal·lats](docs/images/en/plugins-installed.png)
 
-<sub>Captura en directe, interfície en anglès: *Settings → Plugins → Installed plugins* al mateix host, amb la targeta Subagent routing.</sub>
+<sub>Captura en directe, interfície en anglès: *Plugins → Installed plugins* al mateix host, amb la fila Subagent routing al costat d'AgentTeams.</sub>
 
 ### Des d'npm
 
@@ -73,7 +85,7 @@ El paquet és a npm com a [`@aleixrocal/dsh-subagent-routing`](https://www.npmjs
 dsh plugin --profile <perfil> add @aleixrocal/dsh-subagent-routing
 ```
 
-Requisits: DSH amb els serveis `skills`, `commands` i `webServer` (l'eina `subagent_route` s'afegeix si hi ha `tools`), i Node ≥ 22. El plugin no té dependències de runtime ni cap pas de build.
+Requisits: DeepSeek Harness `0.3.0-rc.4` (el manifest declara `engines.dsh: "^0.3.0-rc.4"`) amb els serveis `skills`, `commands` i `webServer` (les eines `subagent_route` i `subagent_team_plan` s'afegeixen si hi ha `tools`), i Node ≥ 22. Verificat amb Agent Teams `0.1.34`. El plugin no té dependències de runtime ni cap pas de build.
 
 ## Taula de routing
 
@@ -121,13 +133,13 @@ Els selectors de ruta mantenen tots els models del catàleg i accepten rutes esc
 
 L'idioma es desa amb la resta de la configuració (`language`: `auto`, `ca` o `en`). `auto` segueix l'idioma de DSH al qual la pàgina està enllaçada; `ca` força el text font català i `en` serveix la còpia anglesa que porta el panell, amb retorn al català per a qualsevol cadena que no tradueixi. L'elecció només afecta aquesta pàgina: la comanda continua imprimint en català i la resta de la interfície de DSH no es toca. La pàgina es repinta tan bon punt canvia el selector; l'elecció s'escriu quan es desa la configuració. Un valor desat absent o desconegut es llegeix com a `auto`; un POST que n'anomeni qualsevol altre es rebutja amb `invalid-language`.
 
-La mateixa pàgina es munta en quatre llocs: `plugins.row.config` (la configuració enganxada a la fila del plugin a la llista de Plugins) i `plugins.bundle.config` (la pàgina del bundle), la parella original, més `settings.plugin.item` (una targeta pròpia a la llista de Plugins) i `settings.section` (una secció pròpia a la barra lateral de Settings, etiquetada *Subagent routing* i ordenada amb les altres seccions). Les dues últimes les declara mandrosament el shell de settings, així que només es registren quan el host exposa `slots.inject`; un host que no declari cap d'aquestes dues seccions (o no tingui `slots.inject`) perd aquell muntatge i res més, i la pàgina publica l'informe de muntatge a `window.__dshSubagentRouting` (muntats, omesos i fallits).
+La mateixa pàgina es munta en tres llocs: `plugins.row.config` (la configuració enganxada a la fila del plugin a la llista de Plugins), `plugins.bundle.config` (la pàgina del bundle) i `settings.section` (una secció pròpia a la barra lateral de Settings, etiquetada *Subagent routing* i ordenada amb les altres seccions). Tots els muntatges de slots passen per `mountSlot`: quan el host ofereix `slots.inject`, el registre s'ajorna fins que aquell slot es declara, i un slot que el host no declara mai simplement no es renderitza. La pàgina publica l'informe de muntatge a `window.__dshSubagentRouting` (`mounted`, `skipped`, `failures`): una superfície es registra com a muntada tan bon punt `inject` (o un `register` directe) l'accepta, i com a omesa només quan `slots.inject` o el seu callback de registre llança; sense `slots.inject`, un error de `register` directe es registra a `failures`. La insígnia del compositor es munta a part, a `conversation.input.left`. DSH 0.3.0-rc.4 ja no té l'espai `settings.plugin.item`, així que la pàgina no l'usa.
 
 Un desament substitueix el fitxer de sobreescriptures de manera atòmica. Si falla l'escriptura o la substitució, el contingut anterior es manté i l'API respon amb un error; la pàgina no anuncia «Desat». Només `ENOENT` inicialitza una configuració buida, i els errors de lectura (`EACCES`, `EIO`), un directori al lloc del fitxer, JSON invàlid o un valor JSON que no sigui objecte bloquegen la lectura i el merge sense sobreescriure dades desconegudes. *Descarta els meus canvis* esborra el fitxer; el directori es pot canviar amb `DSH_SUBAGENT_ROUTING_STATE`.
 
 ![Opcions i gate del perfil](docs/images/en/settings-options.png)
 
-<sub>Captura en directe, interfície en anglès: la mateixa pàgina baixada fins al gate del perfil i els interruptors d'opcions.</sub>
+<sub>Captura en directe, interfície en anglès: els interruptors d'opcions i el bloc del gate del perfil a la mateixa pàgina.</sub>
 
 ![Verificació de rutes contra el catàleg viu](docs/images/en/settings-verification.png)
 
@@ -194,7 +206,7 @@ La comanda exposa el mateix:
 | `import` | importa tots els rols descoberts sense nivell, amb el nivell suggerit |
 | `import <rol> <nivell>` | importa un sol rol, descobert o un nom vàlid del plugin, amb un nivell existent |
 
-`import` escriu passant per `validatePatch` i `writeOverrides`, com `role`: no sobreescriu mai un rol que ja té nivell i rebutja un nivell que aquesta configuració no coneix (`dangling-level-reference`). Sense cap fila llegible falla en lloc d'endevinar.
+`import` escriu passant per `validatePatch` i `writeOverrides`, com `role`. La importació massiva `import` només afegeix els rols que encara no tenen nivell, amb el nivell suggerit, i deixa intactes els existents; `import <rol> <nivell>` i `role <nom> <nivell>` assignen al rol indicat el nivell existent indicat i poden substituir-ne el nivell actual. Totes les formes rebutgen un nivell que aquesta configuració no coneix (`dangling-level-reference`). Sense cap fila llegible, la importació massiva falla en lloc d'endevinar.
 
 La pàgina de configuració mostra el mateix roster en un bloc *Rols d'Agent Teams*, després de l'editor de rols, amb una línia d'origen que diu d'on s'ha llegit la fila i quins perfils té. Cada rol és o el nivell que ja hi ha a l'esborrany (una etiqueta *ja definit*, que no s'edita des d'aquí) o un selector de nivell amb el suggeriment per defecte i un botó *Importa*; *Importa els suggerits* afegeix de cop tots els que encara falten, i els rols descartats es llisten amb la seva raó. El bloc només afegeix a l'esborrany: el desat de la pàgina els valida i els escriu, i un rol que ja és a l'esborrany no es sobreescriu mai. La importació no crea cap nivell — el selector ofereix els nivells que aquest esborrany coneix, i hi cau quan un suggeriment en nomena un que no té. Un host sense la ruta amaga el bloc i deixa la resta de la pàgina funcionant.
 
@@ -288,11 +300,11 @@ Fets que pots tornar a comprovar en aquest checkout:
 
 | Fet | D'on surt |
 |---|---|
-| Versió 0.3.1 | `package.json` |
-| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.5.1` |
+| Versió 0.6.0 | `package.json` |
+| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.6.0` |
 | CI a cada push i pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test` i una comprovació del tarball sobre `npm pack --dry-run --json` |
-| Set suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke` i `team-smoke`; cap no necessita un Harness en marxa |
-| Tarball | `npm pack --dry-run`: 35 fitxers, 1,7 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |
+| Vuit suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`, `team-smoke` i `compat-smoke`; cap no necessita un Harness en marxa |
+| Tarball | `npm pack --dry-run`: 35 fitxers, 1,6 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |
 | Exports | `.` a `lib/index.js`, `./client` a `lib/client.js`, `./locale/*.json`, `./icon` a `assets/icon.png`, `./package.json` |
 | Scripts | `check` i `test`, tots dos declarats a `package.json` |
 
@@ -302,7 +314,7 @@ Els comptadors npm de dalt són les xifres de npm: `npm/dw` compta l'última set
 
 ```bash
 npm run check        # node --check de lib/index.js, client.js, config.js, store.js, gate.js, teams.js i team.js
-npm test             # les set suites, encadenades
+npm test             # les vuit suites, encadenades
 npm pack --dry-run   # l'artefacte publicat
 ```
 
@@ -315,6 +327,7 @@ Les suites no necessiten cap Harness en marxa ni xarxa:
 - `client-smoke` carrega el bundle de la pàgina amb un carregador de mòduls fals i fixa la insígnia del compositor, el seu menú de tipus i el contracte de registre amb un React fals i un context Cordis fals.
 - `teams-smoke` fixa el lector de només lectura dels rols d'Agent Teams: les tres superfícies de lectura i les seves etiquetes, la normalització, la deduplicació i les raons de descart, i que cap escriptura no arriba mai a la fila d'un altre plugin.
 - `team-smoke` fixa el compilador de plans i el cablejat del host: procedència i deriva de les rutes, la separació entre feina i qualitat, la validació de contractes i del graf, les dues skills d'un sol proveïdor, l'eina de pla registrada i el camp `plans` de la ruta d'equips.
+- `compat-smoke` fixa el contracte de DSH 0.3.0-rc.4: els mapes `ValueSchemaSpec` de les eines, els esquemes raw compilats que accepta el registre, les dues eines registrades amb els seus renderers, el manifest del client sense cap injecció retirada i `engines.dsh`.
 
 El tarball porta `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` per al bundle i `icon.png` de 384×384 per al catàleg), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` i les nou captures de `docs/images/en/` amb `docs/images/MANIFEST.md`. Una imatge que el README mostra i el tarball no porta és una imatge trencada a la pàgina del plugin.
 
@@ -322,8 +335,8 @@ El tarball porta `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` per al bund
 
 ```text
 lib/
-  index.js     host: skill, comanda, API de la pàgina i eina subagent_route
-  client.js    pàgina de configuració (slots plugins.row.config, plugins.bundle.config, settings.plugin.item i settings.section), idioma del panell, insígnia i menú del compositor
+  index.js     host: skill, comanda, API de la pàgina i eines subagent_route i subagent_team_plan
+  client.js    pàgina de configuració (slots plugins.row.config, plugins.bundle.config i settings.section), idioma del panell, insígnia i menú del compositor
   config.js    lògica pura: nivells, tipus, presets, rols, esforços, taula de la skill, verificació
   gate.js      lectura i escriptura del gate de subagents
   teams.js     lector de només lectura dels rols d'Agent Teams

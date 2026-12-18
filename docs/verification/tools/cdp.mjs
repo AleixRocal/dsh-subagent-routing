@@ -33,7 +33,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
 async function main() {
   const [url, stepsFile] = process.argv.slice(2)
-  const steps = JSON.parse(await (await import('node:fs/promises')).readFile(stepsFile, 'utf8'))
+  const targetUrl = new URL(url)
+  const rawSteps = await (await import('node:fs/promises')).readFile(stepsFile, 'utf8')
+  // Step scripts are reusable: `http://127.0.0.1:<port>/?token=<token>` is
+  // filled from the host URL passed on the command line. Literal URLs still work.
+  const substitutions = {
+    '<port>': targetUrl.port,
+    '<token>': targetUrl.searchParams.get('token') ?? '',
+  }
+  const resolvedSteps = Object.entries(substitutions).reduce((text, [key, value]) => text.split(key).join(value), rawSteps)
+  const steps = JSON.parse(resolvedSteps)
   await connect()
   const target = await newTarget('about:blank')
   const attached = await send('Target.attachToTarget', { targetId: target.id, flatten: true })
@@ -88,6 +97,20 @@ async function main() {
       const r = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: b.x, y: b.y, width: b.width, height: b.height, scale: step.scale ?? 2 } })
       writeFileSync(step.file, Buffer.from(r.data, 'base64'))
       results.push({ label: 'shotExpr', file: step.file, box: b })
+    } else if (step.shotExprUnion) {
+      // Crop the bounding box of several expressions (for example the Options
+      // block together with the Profile gate block) after centring the first.
+      const exprs = JSON.stringify(step.shotExprUnion)
+      const box = await call('Runtime.evaluate', {
+        expression: '(function(){const es=' + exprs + '.map(function(e){return eval(e)}).filter(Boolean);if(!es.length)return null;es[0].scrollIntoView({block:"center"});const rs=es.map(function(e){return e.getBoundingClientRect()});const pad=' + Number(step.pad ?? 0) + ';const x=Math.min.apply(null,rs.map(function(r){return r.left}))-pad;const y=Math.min.apply(null,rs.map(function(r){return r.top}))-pad;const right=Math.max.apply(null,rs.map(function(r){return r.right}))+pad;const bottom=Math.max.apply(null,rs.map(function(r){return r.bottom}))+pad;return {x:x,y:y,width:right-x,height:bottom-y}})()',
+        returnByValue: true,
+      })
+      const b = box.result?.value
+      if (!b || !b.width) { results.push({ label: 'shotExprUnion', file: step.file, error: 'expressions missing' }); continue }
+      await sleep(500)
+      const r = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x: b.x, y: b.y, width: b.width, height: b.height, scale: step.scale ?? 2 } })
+      writeFileSync(step.file, Buffer.from(r.data, 'base64'))
+      results.push({ label: 'shotExprUnion', file: step.file, box: b })
     } else if (step.shotSelector) {
       // Element crop: real pixels from the live page, at step.scale (2 = retina).
       const box = await call('Runtime.evaluate', {

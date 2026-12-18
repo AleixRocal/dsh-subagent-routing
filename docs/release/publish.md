@@ -5,6 +5,12 @@
 > del tag de release i la PR al catàleg requereixen **confirmació explícita de l'usuari**
 > i queden fora de l'abast del treball de preparació. Cada comanda d'aquí és una proposta
 > que l'usuari aprova i executa quan ho decideixi.
+>
+> **Estat a 2026-12-18:** l'última versió publicada a npm és `0.6.0`; la reparació
+> de compatibilitat amb DeepSeek Harness 0.3.0-rc.4 i Agent Teams 0.1.34 és a
+> `## [Unreleased]` del `CHANGELOG.md`, pendent de bump, commit, tag i publicació.
+> El tarball actual té 35 fitxers. Per a la via normal de release, §8 i
+> `CONTRIBUTING.md`; la guia de manteniment és `docs/maintenance.md`.
 
 Fonts de veritat: `docs/research/market-publishing.md` (recerca de la via de publicació)
 i els `contributing.md` d'awesome-dsh-plugin. Quan aquest runbook contradigui la
@@ -33,7 +39,7 @@ No hi ha cap formulari ni cap keyword d'npm: aquestes dues passes són el camí 
 | P4 | **Edat del repo ≥ 24 h** | creat **2026-11-27T10:50Z**; la finestra de 24 h es va complir el **2026-11-28T10:50Z**, així que ja no bloqueja la PR |
 | P5 | Canvis del repo **comessos i empesos** (gate fix + routing Agent Teams) | `git status` net excepte `.agent-teams/` (que està a `.gitignore`) |
 | P6 | CI verd al repo (check + test) | `.github/workflows/ci.yml` |
-| P7 | `npm pack --dry-run` llista el contingut esperat | vegeu §3 |
+| P7 | `npm pack --dry-run --json` llista el contingut esperat | 35 fitxers; vegeu §3 |
 
 > **Precondició amb data (P4):** la PR al catàleg es refusa automàticament fins que el
 > repo tingui 24 h. Es va crear el **2026-11-27T10:50Z**, així que la finestra es va
@@ -42,15 +48,16 @@ No hi ha cap formulari ni cap keyword d'npm: aquestes dues passes són el camí 
 ## 3. Contingut del tarball (verificació prèvia)
 
 ```bash
-npm run check   # node --check dels mòduls de lib/
-npm test        # 6 smoke suites
-npm pack --dry-run
+npm run check   # node --check dels set dels vuit mòduls de lib/ que llista el script check (lib/skill.js queda fora)
+npm test        # 8 smoke suites
+npm pack --dry-run --json
 ```
 
-El tarball ha de llistar **33 fitxers** (verificat amb `npm pack --dry-run` el 2026-12-02, versió 0.5.1):
+El tarball ha de llistar **35 fitxers** (verificat amb `npm pack --dry-run --json`
+el 2026-12-18, versió 0.6.0):
 
 - `README.md` (anglès, l'idioma per defecte), `README-ca.md` (català), `README-zh.md` (xinès simplificat), `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `AGENTS.md`, `SECURITY.md`, `package.json`, `cordis.patch.yml`
-- `lib/` (index, client, config, gate, teams, store, skill)
+- `lib/` (index, client, config, gate, teams, store, skill, team)
 - `skills/dsh-subagent-driven/` (SKILL.md, REFERENCE.md)
 - `locale/` (en.json, ca.json)
 - `assets/` (icon.svg per al bundle, icon.png **384×384** per al catàleg)
@@ -69,28 +76,58 @@ I **no** ha de contenir: `docs/screenshots/` (fonts HTML dels mockups retirats, 
 `.agent-teams/`, `.gitignore`. El camp `files` de `package.json` ja ho delimita;
 `docs/images` hi és i `docs/screenshots` no.
 
-## 4. Publicació a npm (requereix confirmació explícita de l'usuari)
+Tampoc no hi viatgen les guies de repositori `docs/usage.md`, `docs/maintenance.md`,
+`docs/verification.md`, `docs/development.md` ni aquest mateix runbook: no són a
+`files`, i el tarball ha de continuar tenint 35 fitxers. Si alguna cosa ha de
+viatjar, s'afegeix a `files` i a les llistes requerides de `ci.yml` i `release.yml`.
+
+### 3.1 Format de sortida de `npm pack --dry-run --json`
+
+Els passos de tarball de `.github/workflows/ci.yml` i `release.yml` llegeixen
+`require("./pack.json")[0].files`, és a dir, esperen una **matriu**. Amb npm 10
+(Node 22 del runner de CI) i npm 11 la sortida és una matriu. Amb npm 12 en una
+màquina de desenvolupament la sortida és un **objecte indexat pel nom del
+paquet**; el tarball és el mateix, però el parser local `[0]` donaria
+`undefined`. Abans d'etiquetar una release, comprova el format al runner o amb
+la seva versió de npm:
 
 ```bash
-# 1. Comprova la identitat i la versió (ha de ser 0.5.1; l'última publicada és la 0.3.0)
+npm pack --dry-run --json > pack.json
+node -e 'const p = require("./pack.json"); console.log(Array.isArray(p) ? "array" : Object.keys(p))'
+```
+
+Per reproduir-ho localment amb npm 12, selecciona l'entrada sigui quina sigui la
+forma (`Array.isArray(p) ? p[0] : Object.values(p)[0]`). Si el runner canvia a
+la forma d'objecte, caldrà actualitzar el parser dels dos workflows abans de
+publicar; no s'ha de publicar amb el gate del tarball fallant.
+
+## 4. Publicació manual a npm (recuperació; requereix confirmació explícita de l'usuari)
+
+```bash
+# 1. Comprova la identitat i la versió. L'última publicada és 0.6.0; el número
+#    següent encara no existeix i ha de coincidir amb package.json i el tag.
 npm whoami
-npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.3.0 abans de publicar (404 abans de la primera publicació); 0.5.1 després del pas 3
+npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.6.0 abans de publicar la propera versió
 
 # 2. Verifica el tarball una última vegada
-npm pack --dry-run
+npm pack --dry-run --json
 
 # 3. Publica el paquet scoped (publishConfig.access ja és "public"; --access public
 #    és redundant i explícit)
 npm publish --access public
 
-# 4. Verifica
-npm view @aleixrocal/dsh-subagent-routing version    # esperat: 0.5.1
+# 4. Verifica (substitueix <X.Y.Z> per la versió acabada de publicar)
+npm view @aleixrocal/dsh-subagent-routing version    # esperat: <X.Y.Z>
 curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/@aleixrocal%2Fdsh-subagent-routing
 # esperat: 200
 ```
 
 Notes:
 
+- Aquesta via manual és només una recuperació si el workflow de tag (§8) no es
+  pot executar; la via normal des de `0.6.0` és etiquetar i deixar publicar
+  `release.yml`. Tampoc no cal publicar la reparació actual fins que l'usuari
+  decideixi fer el bump de versió.
 - El paquet és **scoped** i `publishConfig.access` és `public` a `package.json`; `--access public` és redundant però explícit.
 - `private` és `false` a `package.json`; sense això npm refusaria publicar.
 - `repository` és a `package.json` (necessari perquè les imatges relatives del README es renderitzin a npmjs.com).
@@ -204,7 +241,7 @@ Regles que s'han de complir (font: `contributing.md` + recerca):
 ### 6.1 npm
 
 ```bash
-npm view @aleixrocal/dsh-subagent-routing version          # 0.5.1
+npm view @aleixrocal/dsh-subagent-routing version          # 0.6.0 (o la versió publicada)
 npm view @aleixrocal/dsh-subagent-routing repository.url   # git+https://github.com/AleixRocal/dsh-subagent-routing.git
 curl -s https://registry.npmjs.org/@aleixrocal%2Fdsh-subagent-routing | head -c 200
 ```
@@ -227,8 +264,9 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 
 - La skill `dsh-subagent-driven`.
 - La comanda `/dsh-subagent-routing` (prova `status`, `presets`, `gate`, `verify`).
-- L'eina `subagent_route`.
-- La pàgina a *Settings → Plugins*.
+- Les eines `subagent_route` i `subagent_team_plan`.
+- La pàgina a *Settings → Plugins* i a la barra lateral de Settings, i la insígnia del compositor quan la sessió la mostra.
+- Els rols d'Agent Teams només si la fila `agent-teams` és llegible; si no, `roles` i `GET /api/subagent-routing/teams` ho diuen amb `source: null` i llistes buides.
 
 ### 6.3 Aparició al mercat
 
@@ -240,8 +278,8 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 
 | Situació | Comanda | Nota |
 |---|---|---|
-| Versió acabada de publicar amb un bug greu, encara sense usuaris | `npm unpublish @aleixrocal/dsh-subagent-routing@0.3.0` | npm només ho permet en una finestra curta (72 h) i si cap altre paquet en depèn; preferiu la deprecació |
-| Marcar una versió com a no recomanada | `npm deprecate dsh-subagent-routing "Renamed to @aleixrocal/dsh-subagent-routing"` | La forma segura: no esborra res |
+| Versió acabada de publicar amb un bug greu, encara sense usuaris | `npm unpublish @aleixrocal/dsh-subagent-routing@<X.Y.Z>` | npm només ho permet en una finestra curta (72 h) i si cap altre paquet en depèn; preferiu la deprecació |
+| Marcar una versió com a no recomanada | `npm deprecate @aleixrocal/dsh-subagent-routing@<X.Y.Z> "<motiu>"` | La forma segura: no esborra res |
 | Publicar la correcció | `npm version patch && npm publish --access public` | puja la versió i publica la correcció |
 
 - Si cal retirar l'entrada del catàleg, és una altra PR a `awesome-dsh-plugin` (editar o treure el YAML).
@@ -249,9 +287,12 @@ Després, en una **sessió nova** del perfil de prova, comprova que hi apareixen
 
 ## 8. Publicació automàtica de versions (trusted publishing)
 
-La versió **0.3.0 es publica manualment ara** (vegeu §4). Per a les **següents**,
-hi ha un workflow `.github/workflows/release.yml` que publica sol en empènyer un tag,
-sense cap token de llarga durada (OIDC / trusted publishing).
+La via normal és el workflow `.github/workflows/release.yml`, que publica sol en
+empènyer un tag, sense cap token de llarga durada (OIDC / trusted publishing).
+La `0.6.0` ja és publicada; per a una versió nova, mou les notes de
+`## [Unreleased]` a una secció datada, puja `version` a `package.json`, fes el
+commit i crea el tag `v<version>` que coincideixi exactament. La publicació
+manual de §4 queda com a recuperació.
 
 > **Empènyer el tag és una acció de l'usuari.** `npm version` crea el commit i el tag, i
 > `git push --follow-tags` dispara la publicació automàtica a npm: les dues requereixen
@@ -261,6 +302,7 @@ sense cap token de llarga durada (OIDC / trusted publishing).
 
 ```bash
 # 1. Puja la versió al CHANGELOG i al package.json (patch, minor o major).
+#    Mou abans les notes de [Unreleased] a la secció datada.
 #    `npm version` actualitza package.json + package-lock (si n'hi ha) i crea el commit + tag.
 npm version patch   # o minor / major
 
@@ -288,8 +330,8 @@ A la pàgina del paquet a npmjs.com:
    També es pot fer des del terminal, amb autenticació web/2FA:
 
    ```bash
-   npm trust github dsh-subagent-routing --file release.yml --repo AleixRocal/dsh-subagent-routing -y
-   npm trust list dsh-subagent-routing
+   npm trust github @aleixrocal/dsh-subagent-routing --file release.yml --repo AleixRocal/dsh-subagent-routing -y
+   npm trust list @aleixrocal/dsh-subagent-routing
    ```
 
    `--file` vol el **nom** del fitxer dins de `.github/workflows/` (`release.yml`), no la ruta.
@@ -318,7 +360,7 @@ Si el compte npm o l'organització no permet trusted publishing:
 | `Verify tag matches package version` falla | el tag no coincideix amb `version` de package.json | `npm version` ja sincronitza els dos; si has fet el tag a mà, esborra'l (`git tag -d vX.Y.Z`) i torna a fer `npm version` |
 | `npm publish` falla amb `403 Forbidden` o `404` | la versió ja està publicada, o falta l'entrada de Trusted Publishing | comprova `npm view @aleixrocal/dsh-subagent-routing versions`; si ja hi és, fes `npm version patch` i torna a empènyer; si no, revisa §8.2 |
 | `npm publish` falla per OTP/2FA | trusted publishing no configurat o environment incorrecte | confirma l'Owner/Repository/Workflow a §8.2 i que l'Environment sigui buit |
-| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.5.1`) |
+| El workflow no s'activa | el tag no comença per `v` | assegura't que el tag és `v*` (p. ex. `v0.6.0`) |
 | `Publish to npm` falla amb **`404`** al `PUT` | l'intercanvi OIDC no troba cap entrada que encaixi | executa la sonda de §8.5: si `exchange` dona **404**, hi ha un camp de §8.2 que no coincideix (owner, repo, workflow o environment) |
 | `Publish to npm` falla amb **`ENEEDAUTH`** | hi ha un `_authToken` al config d'usuari, i amb un token npm **no** fa mai l'intercanvi OIDC | treu `registry-url` de `setup-node`: escriu `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` i deixa el publish anònim |
 
@@ -353,4 +395,3 @@ i la PR al catàleg awesome-dsh-plugin (§5) són **tres accions independents i 
 requereix confirmació explícita de l'usuari**; les comandes de rollback de §7 també. La
 preparació (paquet publicable, CI, tests, README i aquest document) és l'únic que queda
 dins de l'abast del treball.
-

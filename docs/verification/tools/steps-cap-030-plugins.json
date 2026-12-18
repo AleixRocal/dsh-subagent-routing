@@ -1,0 +1,44 @@
+[
+ {
+  "locale": "en-US"
+ },
+ {
+  "goto": "http://127.0.0.1:<port>/?token=<token>",
+  "wait": 8000
+ },
+ {
+  "label": "dismiss",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Continue|Got it)$/i.test((x.textContent||'').trim()));if(b){b.click();return 'closed'}return 'none'})()"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "dpr": 2
+  }
+ },
+ {
+  "label": "plugins",
+  "eval": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Plugins');if(!b)return 'no-plugins';b.click();return 'clicked'})()"
+ },
+ {
+  "wait": 3500
+ },
+ {
+  "label": "installed",
+  "eval": "(async()=>{for(let i=0;i<30;i++){const all=[...document.querySelectorAll('*')];const h=all.filter(e=>e.children.length===0&&(e.textContent||'').trim()==='Installed plugins').pop();if(h){h.scrollIntoView({block:'start'});return 'scrolled'}await new Promise(r=>setTimeout(r,300))}return 'timeout'})()"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "label": "dom",
+  "eval": "JSON.stringify({heading:[...document.querySelectorAll('h1,h2,h3,h4')].map(e=>e.innerText.trim()).filter(Boolean).slice(0,10),pluginRow:[...document.querySelectorAll('button')].filter(b=>/^Subagent routing/.test((b.innerText||'').trim())).map(b=>b.innerText.trim().slice(0,160)),agentTeams:[...document.querySelectorAll('button')].filter(b=>/^AgentTeams/.test((b.innerText||'').trim())).length,locale:document.documentElement.lang})"
+ },
+ {
+  "shot": "docs/images/en/plugins-installed.png"
+ }
+]

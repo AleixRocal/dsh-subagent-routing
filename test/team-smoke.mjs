@@ -164,7 +164,7 @@ assert.deepEqual(QUALITY_KINDS, ["requirements", "implementation", "verification
   ], "the tool returns the routed roster");
   assert.deepEqual(answer.plan.create.plan.tasks, [{ id: "read-the-plugin", subject: "read the plugin", assignee: "alice" }], "work keeps its local id");
   assert.deepEqual(answer.plan.qualityTasks, [], "no quality gate was requested");
-  assert.throws(
+  await assert.rejects(
     () => planTool.execute({ team: "ship", members: [{ name: "m" }], tasks: [{ subject: "x", kind: "review" }] }),
     /incomplete-contract/,
     "an invalid plan throws with its code",
