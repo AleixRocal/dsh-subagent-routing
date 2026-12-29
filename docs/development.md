@@ -58,12 +58,13 @@ The write path is deliberately narrower than the read path:
 
 The complete rules, error codes and section semantics are in
 [AGENTS.md](../AGENTS.md) §2–§4. The gate belongs to another plugin: it is read
-through settings, the live `subagentModelSelection` service, the config editor
-and a loader-tree walk, and written only through the config editor when
-`manageGate` is on (§6). Agent Teams roles are read from its row and never
-fabricated (§7).
+through settings, the live `subagentModelSelection` service (`current()` on DSH
+0.3, `allowedRoutes()` on DSH 0.4), the config editor and a loader-tree walk
+(`loader.entries()` may be a generator), and written only through the config
+editor when `manageGate` is on (§6). Agent Teams roles are read from its row and
+never fabricated (§7).
 
-## Tool contract on DSH 0.3.0-rc.4
+## Tool contract on DSH 0.3.0-rc.4 and 0.4.0-rc.1
 
 The two model-facing tools are `subagent_route` and `subagent_team_plan`.
 `toolDefinition(getConfig)` and
@@ -97,8 +98,8 @@ The raw schemas the host expects are the enforced JSON Schema subset: one scalar
 `type` per node (or `oneOf`), object `properties`/`required` arrays/boolean
 `additionalProperties`, array `items`, scalar `enum`/`const`, and annotations.
 The old raw root parameters (`{ type: "object", properties: ...,
-additionalProperties: false }`) and type arrays are rejected by the 0.3.0-rc.4
-tool contract. `subagent_route` keeps the semantic rules in `execute` too
+additionalProperties: false }`) and type arrays are rejected by the DSH tool
+contract. `subagent_route` keeps the semantic rules in `execute` too
 (exactly one of `kind`/`role`, known kind/role, `permitted: "unknown"`);
 `subagent_team_plan` keeps the compiler errors and never approves.
 
@@ -137,7 +138,7 @@ records failures instead of throwing):
 | Composer badge/menu | `conversation.input.left` | `id: "subagent-routing"`, `order: 20`; component `RoutingIndicator` |
 
 The badge is a separate component, not a fourth placement of `ConfigPage`.
-DSH 0.3.0-rc.4 does not declare `settings.plugin.item`; do not register it.
+DSH does not declare `settings.plugin.item`; do not register it.
 `mountSlot` uses `ctx.slots.inject` when available, which defers the actual
 `slots.register` call until the host declares that slot; `slotReport.mounted`
 records the surface as soon as `inject` accepts the request. `slotReport.skipped`

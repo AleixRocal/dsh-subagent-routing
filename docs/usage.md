@@ -40,7 +40,7 @@ dependency. The module map and the configuration flow are in
 The two tools are registered only when DSH provides the `tools` service. The
 skills, command and page keep working in a composition without it. The client
 is a web client (`dsh.client.platform: "web"`, `immediately: true`) and does
-not inject any other client package. DSH 0.3.0-rc.4 has no
+not inject any other client package. DSH has no
 `settings.plugin.item` slot, so the plugin does not target it. Every slot
 mount goes through `mountSlot`: when the host offers `slots.inject`, the actual
 registration is deferred until that slot is declared, and a slot the host never
@@ -204,5 +204,6 @@ or changed by this plugin.
   payloads; creating, approving and running a team stay with Agent Teams and
   the user.
 - **Compatibility is bounded by the manifest.** `engines.dsh` is
-  `^0.3.0-rc.4`; see [maintenance.md](maintenance.md). The plugin has no build
-  step and no runtime npm dependencies.
+  `^0.3.0-rc.4 || ^0.4.0-rc.1` (verified on 0.3.0-rc.4 and 0.4.0-rc.1); see
+  [maintenance.md](maintenance.md). The plugin has no build step and no runtime
+  npm dependencies.

@@ -85,7 +85,7 @@ The package is on npm as [`@aleixrocal/dsh-subagent-routing`](https://www.npmjs.
 dsh plugin --profile <profile> add @aleixrocal/dsh-subagent-routing
 ```
 
-Requirements: DeepSeek Harness `0.3.0-rc.4` (the manifest declares `engines.dsh: "^0.3.0-rc.4"`) with the `skills`, `commands` and `webServer` services (the `subagent_route` and `subagent_team_plan` tools are added when `tools` is present), and Node ≥ 22. Verified against Agent Teams `0.1.34`. The plugin has no runtime dependencies and no build step.
+Requirements: DeepSeek Harness `0.3.0-rc.4` or `0.4.0-rc.1` (verified on both; the manifest declares `engines.dsh: "^0.3.0-rc.4 || ^0.4.0-rc.1"`) with the `skills`, `commands` and `webServer` services (the `subagent_route` and `subagent_team_plan` tools are added when `tools` is present), and Node ≥ 22. Verified against Agent Teams `0.1.34`. The plugin has no runtime dependencies and no build step.
 
 ## Routing table
 
@@ -133,7 +133,7 @@ The route selectors keep every model in the catalog and accept hand-written rout
 
 The language is saved with the rest of the configuration (`language`: `auto`, `ca` or `en`). `auto` follows the DSH locale the page is bound to; `ca` forces the Catalan source text and `en` serves the English copy the panel ships, falling back to Catalan for any string it does not translate. The choice covers this page only — the command keeps printing Catalan and the rest of the DSH interface is untouched. The page repaints as soon as the selector changes; the choice is written when the configuration is saved. A missing or unknown stored value reads as `auto`; a POST that names anything else is refused with `invalid-language`.
 
-The same page mounts in three places: `plugins.row.config` (the configuration attached to the plugin's row in the Plugins list), `plugins.bundle.config` (the bundle page) and `settings.section` (a section of its own in the Settings sidebar, labelled *Subagent routing* and ordered with the other sections). Every slot mount goes through `mountSlot`: when the host offers `slots.inject`, registration is deferred until that slot is declared, and a slot the host never declares simply does not render. The page publishes its mount report on `window.__dshSubagentRouting` (`mounted`, `skipped`, `failures`): a surface is recorded as mounted as soon as `inject` (or a direct `register`) accepts it, and as skipped only when `slots.inject` or its registration callback throws; without `slots.inject`, a direct `register` failure is recorded under `failures`. The composer badge mounts separately in `conversation.input.left`. DSH 0.3.0-rc.4 no longer has a `settings.plugin.item` slot, so the page does not target it.
+The same page mounts in three places: `plugins.row.config` (the configuration attached to the plugin's row in the Plugins list), `plugins.bundle.config` (the bundle page) and `settings.section` (a section of its own in the Settings sidebar, labelled *Subagent routing* and ordered with the other sections). Every slot mount goes through `mountSlot`: when the host offers `slots.inject`, registration is deferred until that slot is declared, and a slot the host never declares simply does not render. The page publishes its mount report on `window.__dshSubagentRouting` (`mounted`, `skipped`, `failures`): a surface is recorded as mounted as soon as `inject` (or a direct `register`) accepts it, and as skipped only when `slots.inject` or its registration callback throws; without `slots.inject`, a direct `register` failure is recorded under `failures`. The composer badge mounts separately in `conversation.input.left`. DSH no longer has a `settings.plugin.item` slot, so the page does not target it.
 
 A save replaces the overrides file atomically. If the write or the replacement fails, the previous content stays and the API answers with an error; the page does not announce "Saved". Only `ENOENT` initializes an empty configuration, and read errors (`EACCES`, `EIO`), a directory in place of the file, invalid JSON or a JSON value that is not an object block the read and the merge without overwriting unknown data. *Discard my changes* deletes the file; the directory moves with `DSH_SUBAGENT_ROUTING_STATE`.
 
@@ -302,8 +302,8 @@ Facts you can re-run on this checkout:
 
 | Fact | Where it comes from |
 |---|---|
-| Version 0.6.1 | `package.json` |
-| Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.6.1` |
+| Version 0.6.2 | `package.json` |
+| Published on npm | `npm view @aleixrocal/dsh-subagent-routing version` answers `0.6.2` |
 | CI on every push and pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test`, then a tarball assertion over `npm pack --dry-run --json` |
 | Eight smoke suites | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`, `team-smoke`, `compat-smoke`; none needs a running Harness |
 | Tarball | `npm pack --dry-run`: 35 files, 1.6 MB packed, with the nine captures and `docs/images/MANIFEST.md` inside |
@@ -329,7 +329,7 @@ The suites need no running Harness and no network:
 - `client-smoke` loads the settings bundle through a stub module loader and pins the composer badge, its kind menu and the registration contract with a fake React and a fake Cordis context.
 - `teams-smoke` pins the read-only Agent Teams role reader: the three read surfaces and their labels, the normalization, deduplication and skip reasons, and that no write ever reaches another plugin's row.
 - `team-smoke` pins the plan compiler and the host wiring: route provenance and drift, the work/quality split, the contract and graph validation, both skills from one provider, the registered plan tool and the `plans` field of the teams route.
-- `compat-smoke` pins the DSH 0.3.0-rc.4 contract: the `ValueSchemaSpec` tool authoring maps, the compiled raw schemas accepted by the registry, both registered tools executing with their renderers, the client manifest without a retired injection, and `engines.dsh`.
+- `compat-smoke` pins the DSH tool and client contract (verified on 0.3.0-rc.4 and 0.4.0-rc.1): the `ValueSchemaSpec` tool authoring maps, the compiled raw schemas accepted by the registry, both registered tools executing with their renderers, the client manifest without a retired injection, and `engines.dsh`.
 
 The tarball carries `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` for the bundle and the 384×384 `icon.png` for the catalog), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` and the nine captures under `docs/images/en/` with `docs/images/MANIFEST.md`. An image the README shows but the tarball lacks is a broken image on the plugin detail page.
 

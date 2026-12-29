@@ -51,8 +51,9 @@ Every surface answers from the same configuration: the row declared in
 - `dsh.client: { platform: "web", immediately: true }`; no client package is
   injected because the bundle only uses the baseline React and the slots/locale
   services. The removed `dsh-client-ui-settings-plugins` package must not return.
-- `engines.dsh: "^0.3.0-rc.4"` declares the DSH line this plugin is verified on
-  (0.3.0-rc.4 and later 0.3.x); do not widen it to versions that are not tested.
+- `engines.dsh: "^0.3.0-rc.4 || ^0.4.0-rc.1"` declares the DSH lines this plugin
+  is verified on (0.3.0-rc.4 and later 0.3.x, plus 0.4.0-rc.1 and later 0.4.x);
+  do not widen it to versions that are not tested.
 - Tools are authored with DSH's `defineTool` contract: `parameters` is the
   implicit `ValueSchemaSpec` property map with `required: true` on mandatory
   properties, and `output.schema` is a `ValueSchemaSpec` object (not the old
@@ -138,22 +139,24 @@ caller checks `list_subagent_models`.
 ### 6. The gate is read, never fabricated
 
 `lib/gate.js` reads `subagent-model-selection-settings` through four surfaces, most
-trustworthy first: `settings.describe()` (the row id is the namespace),
-`subagentModelSelection.current()`, `configEditor.entries()`, and a tolerant walk of
-the loader tree. A gate that cannot be read is `null` and is reported as such; it is
-never guessed into `enabled: false`. Writes go through the host config editor and
-only when `manageGate` is on — the page asks, the host writes. Gate changes apply to
-new sessions.
+trustworthy first: `settings.describe()` (the row id is the namespace), the live
+`subagentModelSelection` service (`current()` on DSH 0.3, `allowedRoutes()` on DSH
+0.4), `configEditor.entries()`, and a tolerant walk of the loader tree
+(`loader.entries()` may be a generator). A gate that cannot be read is `null` and is
+reported as such; it is never guessed into `enabled: false`. Writes go through the
+host config editor and only when `manageGate` is on — the page asks, the host writes.
+Gate changes apply to new sessions.
 
 ### 7. Roles are read from Agent Teams, never fabricated
 
 Agent Teams (`@nanmicoder/dsh-agent-teams`, loader row `agent-teams`) declares its
 members' roles in `profiles.<name>.members[].role`. `lib/teams.js` only reads that
 row, most trustworthy surface first: `settings.describe()`, the config editor, then a
-tolerant walk of the loader tree. No readable row degrades to `source: null` with
-empty lists, and the command and the page say so; an absent roster is never filled
-with plausible names. The four skip reasons (`empty-role`, `invalid-name`,
-`reserved-name`, `builtin-collision`) are reported, never imported.
+tolerant walk of the loader tree (`loader.entries()` may be a generator). No readable
+row degrades to `source: null` with empty lists, and the command and the page say so;
+an absent roster is never filled with plausible names. The four skip reasons
+(`empty-role`, `invalid-name`, `reserved-name`, `builtin-collision`) are reported,
+never imported.
 
 Importing from the page block or with the bulk `import` command adds only roles that
 have no level yet and leaves existing roles untouched; saving the page validates and

@@ -158,6 +158,19 @@ function assertNoWrites(writes) {
   assert.equal(viaLoader.source, "loader", "a loader-tree row is labeled loader");
   assert.deepEqual(viaLoader.roles.map((role) => role.name), ["planner"]);
   assertNoWrites(loader.writes);
+
+  const generatorLoader = fakeCtx({
+    loader: {
+      *entries() {
+        yield { options: { id: "other", config: {} } };
+        yield { options: { id: TEAMS_ENTRY_ID, config: value } };
+      },
+    },
+  });
+  const viaGenerator = readTeamRoles(generatorLoader.ctx);
+  assert.equal(viaGenerator.source, "loader", "a generator loader row is labeled loader");
+  assert.deepEqual(viaGenerator.roles.map((role) => role.name), ["planner"]);
+  assertNoWrites(generatorLoader.writes);
 }
 {
   const settingsValue = { profiles: { captain: { members: [{ role: "Planner" }] } } };

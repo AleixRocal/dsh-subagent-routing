@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-29
+
+### Fixed
+
+- **DeepSeek Harness 0.4.0-rc.1 compatibility**: `engines.dsh` now declares `^0.3.0-rc.4 || ^0.4.0-rc.1`, so DSH no longer refuses the bundle with `incompatible-version` on 0.4.0-rc.1 while the verified 0.3 line stays supported. Re-verified on a real 0.4.0-rc.1 host: both tools through the real `defineTool`, the catalog and route verification, settings and config-editor reads, the gate write, the Agent Teams route write, and the client's four slot mounts plus the composer badge and menu. `compat-smoke` pins the manifest range and the 0.4 contract; the READMEs and guides describe both verified lines.
+- **Gate and loader reads on DSH 0.4**: the live `subagentModelSelection` service is now read through `allowedRoutes()` (an array while enabled, `undefined` while disabled) as well as the DSH 0.3 `current()`, so the service surface still answers when settings cannot describe the namespace. The loader fallback consumes the generator `loader.entries()` exposes on DSH 0.4 (arrays still work), keeping the loader surface usable for the gate and Agent Teams roles. Covered in `gate-smoke` and `teams-smoke`.
+
 ## [0.6.1] - 2026-12-18
 
 ### Added

@@ -9,12 +9,16 @@ those sources without replacing them.
 
 ## Current state
 
-- The package version in [package.json](../package.json) is `0.6.1`;
-  `@aleixrocal/dsh-subagent-routing@0.6.1` is the version published on npm.
+- The package version in [package.json](../package.json) is `0.6.2`;
+  `@aleixrocal/dsh-subagent-routing@0.6.2` is the version published on npm.
 - The compatibility repair for DeepSeek Harness 0.3.0-rc.4 and Agent Teams
   0.1.34 shipped as `0.6.1` on 2026-12-18, with its notes under
   `## [0.6.1]` in [CHANGELOG.md](../CHANGELOG.md). New unreleased work goes
   under `## [Unreleased]`.
+- The DeepSeek Harness 0.4.0-rc.1 compatibility pass (the wider `engines.dsh`
+  line, the gate's `allowedRoutes()` live-service read and the loader generator
+  fallback) shipped as `0.6.2` on 2026-12-29, with its notes under
+  `## [0.6.2]` in [CHANGELOG.md](../CHANGELOG.md).
 - There are no runtime npm dependencies and no build step. The published
   tarball currently contains 35 files; the four guides under `docs/*.md` are
   repository documentation and are intentionally outside it.
@@ -26,15 +30,17 @@ those sources without replacing them.
 ```json
 "engines": {
   "node": ">=22",
-  "dsh": "^0.3.0-rc.4"
+  "dsh": "^0.3.0-rc.4 || ^0.4.0-rc.1"
 }
 ```
 
-`engines.dsh` is the compatibility boundary. `^0.3.0-rc.4` accepts the running
-`0.3.0-rc.4` prerelease and later `0.3.x` releases, but not `0.4.0`. Raising or
-widering this range is a compatibility claim that needs a new verification
-pass, not a version-number convenience. The verified runtime for this repair is
-DeepSeek Harness `0.3.0-rc.4`; the Agent Teams integration was verified against
+`engines.dsh` is the compatibility boundary. `^0.3.0-rc.4` accepts the
+`0.3.0-rc.4` prerelease and later `0.3.x` releases; `^0.4.0-rc.1` accepts
+`0.4.0-rc.1` and later `0.4.x` releases, but neither line accepts the other.
+Raising or widening this range is a compatibility claim that needs a new
+verification pass, not a version-number convenience. The verified runtimes are
+DeepSeek Harness `0.3.0-rc.4` (the 0.6.1 repair) and `0.4.0-rc.1` (the 0.6.2
+release); the Agent Teams integration was verified against
 `@nanmicoder/dsh-agent-teams@0.1.34`.
 
 What that verification covers:
@@ -51,12 +57,18 @@ What that verification covers:
   and lets a runtime with an unresolvable host package keep the same tool
   shape. It is a test/runtime-resilience fallback, not a second tool contract;
   keep it in step with the host contract. Both tools pass the real 0.3.0-rc.4
-  `defineTool` and `NativeToolRegistry` contract.
+  and 0.4.0-rc.1 `defineTool` and `NativeToolRegistry` contracts.
+- The live gate service is read across both host shapes: DSH 0.3's
+  `subagentModelSelection.current()` and DSH 0.4's `allowedRoutes()` (an array
+  while enabled, `undefined` while disabled). The loader fallback consumes
+  `loader.entries()` whether it is an array or the generator DSH 0.4 exposes,
+  so the gate and Agent Teams role readers still work without a settings
+  registry or config editor.
 - The client manifest has `platform: "web"` and `immediately: true` with no
   package `inject` list. The page uses `plugins.row.config`,
   `plugins.bundle.config` and `settings.section`; the badge uses
-  `conversation.input.left`. `settings.plugin.item` is retired in 0.3.0-rc.4 and
-  is not targeted.
+  `conversation.input.left`. `settings.plugin.item` is retired in DSH and is not
+  targeted.
 - The HTTP routes, the read-only gate lookup, the gate write through the config
   editor, Agent Teams role discovery, plan compilation and the client mount
   contract are exercised in an isolated host with a temporary `DSH_HOME`. The
@@ -76,8 +88,9 @@ npm pack --dry-run --json
 The eight suites are `config`, `gate`, `store`, `skill`, `client`, `teams`,
 `team` and `compat` smoke tests; [CONTRIBUTING.md](../CONTRIBUTING.md) lists what
 each pins and [docs/verification.md](verification.md) explains their limits.
-`compat-smoke` checks the DSH 0.3.0-rc.4 shape and the local fallback, not a
-running host. The real runtime run is a separate step.
+`compat-smoke` checks the DSH tool/manifest shape against the 0.3.0-rc.4 and
+0.4.0-rc.1 contracts and the local fallback, not a running host. The real
+runtime run is a separate step.
 
 `.github/workflows/ci.yml` runs on pushes and pull requests with Node 22:
 `npm install --no-audit --no-fund`, `npm run check`, `npm test`, then a tarball
