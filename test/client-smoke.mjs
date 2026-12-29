@@ -621,7 +621,7 @@ function bareContext(slots) {
 }
 
 {
-  // DSH 0.3.0-rc.4 gets four mounts: the composer badge plus the plugin row,
+  // DSH gets four mounts: the composer badge plus the plugin row,
   // bundle page and Settings section. `settings.plugin.item` is retired and
   // must never be injected or registered again.
   resetSlotReport();

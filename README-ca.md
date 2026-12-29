@@ -85,7 +85,7 @@ El paquet és a npm com a [`@aleixrocal/dsh-subagent-routing`](https://www.npmjs
 dsh plugin --profile <perfil> add @aleixrocal/dsh-subagent-routing
 ```
 
-Requisits: DeepSeek Harness `0.3.0-rc.4` (el manifest declara `engines.dsh: "^0.3.0-rc.4"`) amb els serveis `skills`, `commands` i `webServer` (les eines `subagent_route` i `subagent_team_plan` s'afegeixen si hi ha `tools`), i Node ≥ 22. Verificat amb Agent Teams `0.1.34`. El plugin no té dependències de runtime ni cap pas de build.
+Requisits: DeepSeek Harness `0.3.0-rc.4` o `0.4.0-rc.1` (verificat en tots dos; el manifest declara `engines.dsh: "^0.3.0-rc.4 || ^0.4.0-rc.1"`) amb els serveis `skills`, `commands` i `webServer` (les eines `subagent_route` i `subagent_team_plan` s'afegeixen si hi ha `tools`), i Node ≥ 22. Verificat amb Agent Teams `0.1.34`. El plugin no té dependències de runtime ni cap pas de build.
 
 ## Taula de routing
 
@@ -133,7 +133,7 @@ Els selectors de ruta mantenen tots els models del catàleg i accepten rutes esc
 
 L'idioma es desa amb la resta de la configuració (`language`: `auto`, `ca` o `en`). `auto` segueix l'idioma de DSH al qual la pàgina està enllaçada; `ca` força el text font català i `en` serveix la còpia anglesa que porta el panell, amb retorn al català per a qualsevol cadena que no tradueixi. L'elecció només afecta aquesta pàgina: la comanda continua imprimint en català i la resta de la interfície de DSH no es toca. La pàgina es repinta tan bon punt canvia el selector; l'elecció s'escriu quan es desa la configuració. Un valor desat absent o desconegut es llegeix com a `auto`; un POST que n'anomeni qualsevol altre es rebutja amb `invalid-language`.
 
-La mateixa pàgina es munta en tres llocs: `plugins.row.config` (la configuració enganxada a la fila del plugin a la llista de Plugins), `plugins.bundle.config` (la pàgina del bundle) i `settings.section` (una secció pròpia a la barra lateral de Settings, etiquetada *Subagent routing* i ordenada amb les altres seccions). Tots els muntatges de slots passen per `mountSlot`: quan el host ofereix `slots.inject`, el registre s'ajorna fins que aquell slot es declara, i un slot que el host no declara mai simplement no es renderitza. La pàgina publica l'informe de muntatge a `window.__dshSubagentRouting` (`mounted`, `skipped`, `failures`): una superfície es registra com a muntada tan bon punt `inject` (o un `register` directe) l'accepta, i com a omesa només quan `slots.inject` o el seu callback de registre llança; sense `slots.inject`, un error de `register` directe es registra a `failures`. La insígnia del compositor es munta a part, a `conversation.input.left`. DSH 0.3.0-rc.4 ja no té l'espai `settings.plugin.item`, així que la pàgina no l'usa.
+La mateixa pàgina es munta en tres llocs: `plugins.row.config` (la configuració enganxada a la fila del plugin a la llista de Plugins), `plugins.bundle.config` (la pàgina del bundle) i `settings.section` (una secció pròpia a la barra lateral de Settings, etiquetada *Subagent routing* i ordenada amb les altres seccions). Tots els muntatges de slots passen per `mountSlot`: quan el host ofereix `slots.inject`, el registre s'ajorna fins que aquell slot es declara, i un slot que el host no declara mai simplement no es renderitza. La pàgina publica l'informe de muntatge a `window.__dshSubagentRouting` (`mounted`, `skipped`, `failures`): una superfície es registra com a muntada tan bon punt `inject` (o un `register` directe) l'accepta, i com a omesa només quan `slots.inject` o el seu callback de registre llança; sense `slots.inject`, un error de `register` directe es registra a `failures`. La insígnia del compositor es munta a part, a `conversation.input.left`. DSH ja no té l'espai `settings.plugin.item`, així que la pàgina no l'usa.
 
 Un desament substitueix el fitxer de sobreescriptures de manera atòmica. Si falla l'escriptura o la substitució, el contingut anterior es manté i l'API respon amb un error; la pàgina no anuncia «Desat». Només `ENOENT` inicialitza una configuració buida, i els errors de lectura (`EACCES`, `EIO`), un directori al lloc del fitxer, JSON invàlid o un valor JSON que no sigui objecte bloquegen la lectura i el merge sense sobreescriure dades desconegudes. *Descarta els meus canvis* esborra el fitxer; el directori es pot canviar amb `DSH_SUBAGENT_ROUTING_STATE`.
 
@@ -300,8 +300,8 @@ Fets que pots tornar a comprovar en aquest checkout:
 
 | Fet | D'on surt |
 |---|---|
-| Versió 0.6.1 | `package.json` |
-| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.6.1` |
+| Versió 0.6.2 | `package.json` |
+| Publicat a npm | `npm view @aleixrocal/dsh-subagent-routing version` respon `0.6.2` |
 | CI a cada push i pull request | `.github/workflows/ci.yml`: Node 22, `npm run check`, `npm test` i una comprovació del tarball sobre `npm pack --dry-run --json` |
 | Vuit suites de smoke | `npm test`: `config-smoke`, `gate-smoke`, `store-smoke`, `skill-smoke`, `client-smoke`, `teams-smoke`, `team-smoke` i `compat-smoke`; cap no necessita un Harness en marxa |
 | Tarball | `npm pack --dry-run`: 35 fitxers, 1,6 MB empaquetats, amb les nou captures i `docs/images/MANIFEST.md` a dins |
@@ -327,7 +327,7 @@ Les suites no necessiten cap Harness en marxa ni xarxa:
 - `client-smoke` carrega el bundle de la pàgina amb un carregador de mòduls fals i fixa la insígnia del compositor, el seu menú de tipus i el contracte de registre amb un React fals i un context Cordis fals.
 - `teams-smoke` fixa el lector de només lectura dels rols d'Agent Teams: les tres superfícies de lectura i les seves etiquetes, la normalització, la deduplicació i les raons de descart, i que cap escriptura no arriba mai a la fila d'un altre plugin.
 - `team-smoke` fixa el compilador de plans i el cablejat del host: procedència i deriva de les rutes, la separació entre feina i qualitat, la validació de contractes i del graf, les dues skills d'un sol proveïdor, l'eina de pla registrada i el camp `plans` de la ruta d'equips.
-- `compat-smoke` fixa el contracte de DSH 0.3.0-rc.4: els mapes `ValueSchemaSpec` de les eines, els esquemes raw compilats que accepta el registre, les dues eines registrades amb els seus renderers, el manifest del client sense cap injecció retirada i `engines.dsh`.
+- `compat-smoke` fixa el contracte d'eines i client de DSH (verificat a 0.3.0-rc.4 i 0.4.0-rc.1): els mapes `ValueSchemaSpec` de les eines, els esquemes raw compilats que accepta el registre, les dues eines registrades amb els seus renderers, el manifest del client sense cap injecció retirada i `engines.dsh`.
 
 El tarball porta `lib/`, `skills/`, `locale/`, `assets/` (`icon.svg` per al bundle i `icon.png` de 384×384 per al catàleg), `cordis.patch.yml`, `README.md`, `README-ca.md`, `README-zh.md`, `CHANGELOG.md`, `LICENSE` i les nou captures de `docs/images/en/` amb `docs/images/MANIFEST.md`. Una imatge que el README mostra i el tarball no porta és una imatge trencada a la pàgina del plugin.
 

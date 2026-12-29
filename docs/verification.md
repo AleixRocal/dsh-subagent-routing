@@ -12,9 +12,9 @@ is in [AGENTS.md](../AGENTS.md), and the hands-on development map is in
 | Layer | Command or setup | Proves | Does not prove |
 |---|---|---|---|
 | Offline module checks | `npm run check` | Seven of the eight `lib` modules parse as JavaScript: the seven named by the `check` script, with `lib/skill.js` not in the script. | Runtime behavior or compatibility. |
-| Offline smoke suites | `npm test` | Pure routing logic, store behavior, skill provider, plan compiler, fake-service wiring, client registration with a fake React/Cordis and the DSH 0.3 tool/manifest shape. | A real host loads or exposes anything. |
-| Tool contract probe | Real `@deepseek-ai/dsh-tools` `defineTool`/`NativeToolRegistry` (inside the 0.3.0-rc.4 installation) | Both tool definitions pass the real registry contract and execute. | Other plugin surfaces or a composed profile. |
-| Isolated real runtime | DSH `0.3.0-rc.4` with a temporary `DSH_HOME` and a packed tarball | The plugin installs, composes, registers its routes/tools/gate/Agent Teams readers and answers in a real process. | Visual rendering quality or the user's own profile. |
+| Offline smoke suites | `npm test` | Pure routing logic, store behavior, skill provider, plan compiler, fake-service wiring, client registration with a fake React/Cordis and the DSH tool/manifest shape. | A real host loads or exposes anything. |
+| Tool contract probe | Real `@deepseek-ai/dsh-tools` `defineTool`/`NativeToolRegistry` (inside the 0.4.0-rc.1 installation) | Both tool definitions pass the real registry contract and execute. | Other plugin surfaces or a composed profile. |
+| Isolated real runtime | DSH `0.4.0-rc.1` with a temporary `DSH_HOME` and a packed tarball | The plugin installs, composes, registers its routes/tools/gate/Agent Teams readers and answers in a real process. | Visual rendering quality or the user's own profile. |
 | Real GUI | A browser against the isolated host | The page and badge mount in the real client and a user can interact. | Every edge case; manual acceptance still matters. |
 
 ## Offline gate and what the suites cover
@@ -43,7 +43,7 @@ The eight suites in `npm test` need no running Harness and no network:
 | `test/client-smoke.mjs` | The bundle registers under the package name; `ConfigPage` mounts in the three page slots and the separate badge in `conversation.input.left`; the retired `settings.plugin.item` is absent; badge/menu helpers and fake React/Cordis rendering work. |
 | `test/teams-smoke.mjs` | Read-only Agent Teams role discovery through settings, config editor and loader; normalization, deduplication, skip reasons; no write reaches another plugin's row unless explicitly tested. |
 | `test/team-smoke.mjs` | Route provenance and drift, work/quality split, quality contracts and dependency-graph validation, both skills from one provider, the registered plan tool and the `plans` field of the teams route. |
-| `test/compat-smoke.mjs` | The DSH 0.3.0-rc.4 contract: `defineTool`/`ValueSchemaSpec` authoring maps, the raw schemas compiled from them, both registered tools executing with renderers, executable invalid-argument paths, the client manifest and `engines.dsh`. |
+| `test/compat-smoke.mjs` | The DSH 0.4.0-rc.1 contract (also pinned for 0.3.0-rc.4): `defineTool`/`ValueSchemaSpec` authoring maps, the raw schemas compiled from them, both registered tools executing with renderers, executable invalid-argument paths, the client manifest and `engines.dsh`. |
 
 Run one suite directly with `node test/config-smoke.mjs` (or any other name).
 
@@ -62,7 +62,7 @@ separate probe, not part of `npm test`.
 The proof against the **real registry** is done with the runtime's own
 `@deepseek-ai/dsh-tools` (`defineTool`) and
 `@deepseek-ai/dsh-tool-registry-native` (`NativeToolRegistry`) from the
-0.3.0-rc.4 installation (inside Desktop's `app.asar` in the packaged app). Both
+0.4.0-rc.1 installation (inside Desktop's `app.asar` in the packaged app). Both
 definitions pass registration, both names are listed, `subagent_route` resolves
 `kind` and `role` with `reasoning_effort` and `permitted: "unknown"`, and
 `subagent_team_plan` returns an unapproved plan. The separate real-runtime pass
@@ -82,17 +82,17 @@ New-Item -ItemType Directory -Force -Path $env:DSH_HOME, $env:DSH_SUBAGENT_ROUTI
 
 # Build the candidate tarball in the repository and install it into a disposable profile.
 npm pack --pack-destination $tmp
-dsh plugin --profile verify add (Join-Path $tmp "aleixrocal-dsh-subagent-routing-0.6.1.tgz")
+dsh plugin --profile verify add (Join-Path $tmp "aleixrocal-dsh-subagent-routing-0.6.2.tgz")
 dsh --profile verify --no-open --port 0
 ```
 
 On Linux/macOS use a temporary directory with `DSH_HOME` and
 `DSH_SUBAGENT_ROUTING_STATE` exported for the same commands. The `dsh` binary
-must be the installed `0.3.0-rc.4` runtime; confirm the running version rather
-than an unrelated copy on `PATH`. The port is printed with a per-process token
-in the URL. Leaving the user's own `DSH_HOME` untouched is the point of the
-exercise: the real profile's settings file must keep the same hash before and
-after.
+must be the installed `0.4.0-rc.1` runtime (the 0.6.1 repair was verified on
+`0.3.0-rc.4`); confirm the running version rather than an unrelated copy on
+`PATH`. The port is printed with a per-process token in the URL. Leaving the
+user's own `DSH_HOME` untouched is the point of the exercise: the real profile's
+settings file must keep the same hash before and after.
 
 Check in that isolated host:
 
@@ -131,10 +131,11 @@ Check in that isolated host:
    forbidden lists; keep the runner's `npm pack` JSON shape in mind (see
    [maintenance.md](maintenance.md#npm-pack---dry-run---json-output-format)).
 
-The independent verification of this repair used exactly this pattern: an
-isolated temporary `DSH_HOME` and `DSH_SUBAGENT_ROUTING_STATE`, a disposable
-profile seeded from the packed tarball, and the installed 0.3.0-rc.4 runtime
-with Agent Teams 0.1.34. It did not edit repository files or the user's profile.
+The independent verification of the 0.4 compatibility pass used exactly this
+pattern: an isolated temporary `DSH_HOME` and `DSH_SUBAGENT_ROUTING_STATE`, a
+disposable profile seeded from the packed tarball, and the installed 0.4.0-rc.1
+runtime with Agent Teams 0.1.34. It did not edit repository files or the user's
+profile. The 0.6.1 repair used the same pattern on 0.3.0-rc.4.
 
 ## Historical evidence in this repository
 

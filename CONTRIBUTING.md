@@ -10,9 +10,10 @@ this file assumes. The four guides under `docs/` cover
 ## Requirements
 
 - Node.js >= 22, the version range in `package.json`'s `engines` field.
-- DeepSeek Harness `0.3.0-rc.4` for the real-host checks (`engines.dsh` is
-  `^0.3.0-rc.4`; see [docs/maintenance.md](docs/maintenance.md)). A DSH
-  installation is optional for the offline loop.
+- DeepSeek Harness `0.4.0-rc.1` (or `0.3.0-rc.4`) for the real-host checks
+  (`engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`; see
+  [docs/maintenance.md](docs/maintenance.md)). A DSH installation is optional for
+  the offline loop.
 - Git. No network is needed for the tests.
 - No lockfile is committed. CI installs with `npm install` and there is nothing to
   install at runtime, so do not add a lockfile unless a real dependency appears.
@@ -58,7 +59,7 @@ npm pack --dry-run   # the tarball, i.e. the published artifact
 | `test/client-smoke.mjs` | The settings-page bundle loads through a stub module loader; the page's three slots, the separate composer badge and its kind menu, and the registration contract are pinned with a fake React and a fake Cordis context. |
 | `test/teams-smoke.mjs` | Read-only Agent Teams role discovery through its three read surfaces, normalization, deduplication, skip reasons and no unintended writes. |
 | `test/team-smoke.mjs` | The plan compiler and host wiring: route provenance/drift, work/quality split, contract and graph validation, both skills, the registered plan tool and the `plans` field of the teams route. |
-| `test/compat-smoke.mjs` | The DSH 0.3.0-rc.4 tool authoring/registration shape, manifest and client-slot contract; see [docs/verification.md](docs/verification.md) for what it does and does not prove. |
+| `test/compat-smoke.mjs` | The DSH tool authoring/registration shape on 0.3.0-rc.4 and 0.4.0-rc.1, the manifest and the client-slot contract; see [docs/verification.md](docs/verification.md) for what it does and does not prove. |
 
 Run one suite on its own with `node test/config-smoke.mjs` (any of the eight).
 
@@ -161,7 +162,7 @@ changes.
 
 ## Releasing (maintainer)
 
-Version `0.6.1` is the version currently published on npm; new unreleased work is
+Version `0.6.2` is the version currently published on npm; new unreleased work is
 listed under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Releases are
 tagged, not published from a branch: move the notes to a dated version section,
 bump `package.json`, commit, and push a `v<version>` tag whose number equals

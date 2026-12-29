@@ -59,6 +59,48 @@ const throwing = readGateWithSource({
 assert.equal(throwing.source, "row");
 assert.equal(throwing.gate.enabled, false);
 
+// 3b. DSH 0.4's live service exposes allowedRoutes(), not current().
+const viaService04 = readGateWithSource({
+  get(key) {
+    if (key === "settings") return { describe: () => [] };
+    if (key === "subagentModelSelection") {
+      return {
+        allowedRoutes: () => GATE.allowedModels,
+        defaultRoute: () => ({ provider: "opencode-go", model: "kimi-k3" }),
+      };
+    }
+    return null;
+  },
+});
+assert.equal(viaService04.source, "service", "0.4 allowedRoutes() is a live service surface");
+assert.equal(viaService04.gate.enabled, true);
+assert.deepEqual(viaService04.gate.allowedModels, GATE.allowedModels);
+
+// 3c. allowedRoutes() answers undefined while the gate is disabled.
+const disabled04 = readGateWithSource({
+  get(key) {
+    if (key === "subagentModelSelection") {
+      return { allowedRoutes: () => undefined, defaultRoute: () => GATE.allowedModels[0] };
+    }
+    return null;
+  },
+});
+assert.equal(disabled04.source, "service");
+assert.deepEqual(disabled04.gate, { enabled: false, allowedModels: [] });
+
+// 4b. Enabled with no routes throws on 0.4 too; the editable row still wins.
+const throwing04 = readGateWithSource({
+  get(key) {
+    if (key === "subagentModelSelection") {
+      return { allowedRoutes: () => { throw new Error("enabled setting has no route"); } };
+    }
+    if (key === "configEditor") return { entries: () => [entry] };
+    return null;
+  },
+});
+assert.equal(throwing04.source, "row");
+assert.equal(throwing04.gate.enabled, true);
+
 // 5. Loader fallback: grouped rows, children as arrays and as functions. The
 // gate found only through the tree is labeled "loader", not "row".
 const nested = { options: { id: "subagent-model-selection-settings", config: GATE } };
@@ -66,6 +108,15 @@ const group = { options: { id: "web-app" }, subTree: { entries: [{ options: { id
 const ctx = { get: (key) => (key === "loader" ? { entries: () => [group] } : null) };
 assert.equal(findEntry(ctx, GATE_ENTRY_ID), nested, "nested row found");
 assert.equal(readGateWithSource(ctx).source, "loader");
+
+// 5a. DSH 0.4's loader.entries() is a generator over every entry.
+const generatorCtx = {
+  get: (key) => (key === "loader" ? { *entries() { yield { options: { id: "other" } }; yield nested; } } : null),
+};
+assert.equal(findEntry(generatorCtx, GATE_ENTRY_ID), nested, "generator row found");
+const viaGenerator = readGateWithSource(generatorCtx);
+assert.equal(viaGenerator.source, "loader", "the generator loader is a reading surface");
+assert.equal(viaGenerator.gate.allowedModels[0].model, "kimi-k3");
 
 // 5b. The same row reached through the config editor is labeled "row".
 const viaEditorLoader = readGateWithSource({

@@ -45,11 +45,11 @@ Fixes go out in a new tagged release; older tags are not backported.
   `DSH_SUBAGENT_ROUTING_STATE` — its parse, its atomic replacement, and what happens
   with a corrupt or unreadable file.
 - **Gate reading and writing** in `lib/gate.js`: the four read surfaces
-  (`settings.describe()`, `subagentModelSelection.current()`,
-  `configEditor.entries()`, the loader tree walk), the diagnostics it reports, and
-  the write that is supposed to happen only through the host config editor and only
-  with `manageGate` enabled. A path that writes the gate without those two
-  conditions is a finding.
+  (`settings.describe()`, the live `subagentModelSelection` service through
+  `current()` on DSH 0.3 or `allowedRoutes()` on DSH 0.4, `configEditor.entries()`,
+  the loader tree walk), the diagnostics it reports, and the write that is supposed
+  to happen only through the host config editor and only with `manageGate` enabled.
+  A path that writes the gate without those two conditions is a finding.
 - **The generated skill text**: content built from configuration and handed to a
   model.
 - **The shipped package**: what ends up inside the npm tarball (the workflow asserts

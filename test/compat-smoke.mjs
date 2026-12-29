@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Regression coverage for DSH 0.3.0-rc.4 / Agent Teams 0.1.34. Every check
-// here targets a contract that the 0.6.0 sources did not meet: defineTool
+// Regression coverage for DSH 0.3.0-rc.4 and 0.4.0-rc.1: defineTool
 // ValueSchemaSpec maps, a raw schema in the enforced subset, the client
 // manifest without the removed settings-plugins package, and engines.dsh.
+// The gate service's 0.4 allowedRoutes() shape is covered in gate-smoke.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -20,7 +20,7 @@ assert.equal(manifest.dsh.bundle.patch, "./cordis.patch.yml");
 assert.equal(manifest.dsh.client.platform, "web", "the client stays a web client");
 assert.equal(manifest.dsh.client.immediately, true, "the client still loads immediately");
 assert.equal(Object.hasOwn(manifest.dsh.client, "inject"), false, "no retired client package is injected");
-assert.equal(manifest.engines.dsh, "^0.3.0-rc.4", "the manifest declares the running DSH line");
+assert.equal(manifest.engines.dsh, "^0.3.0-rc.4 || ^0.4.0-rc.1", "the manifest accepts the verified DSH 0.3 and 0.4 lines");
 assert.equal(manifest.dependencies, undefined, "the repair adds no runtime dependency");
 const removedClientPackage = "@deepseek-ai/dsh-client-ui-" + "settings-plugins";
 assert.ok(!JSON.stringify(manifest).includes(removedClientPackage), "the absent settings-plugins package is not named by the manifest");
@@ -76,7 +76,7 @@ assert.equal(teamSpec.output.schema.properties.ok.required, true);
 assert.equal(teamSpec.output.schema.properties.plan.required, true);
 assert.equal(teamSpec.output.schema.properties.plan.additionalProperties, true);
 
-// --- raw ToolDefinition shape accepted by the 0.3.0-rc.4 registry -----------
+// --- raw ToolDefinition shape accepted by the 0.3 and 0.4 registries --------
 
 function assertRawSchema(node, path) {
   assert.ok(node && typeof node === "object" && !Array.isArray(node), `${path}: schema node is an object`);
@@ -171,4 +171,4 @@ await assert.rejects(
 );
 await assert.rejects(() => planTool.execute({}), Error, "missing team is rejected before the body runs");
 
-console.log("compat-smoke: DSH 0.3.0-rc.4 tool, manifest and slot contracts ok");
+console.log("compat-smoke: DSH 0.3.0-rc.4/0.4.0-rc.1 tool, manifest and slot contracts ok");
